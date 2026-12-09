@@ -528,7 +528,9 @@ export const scanStoredDomainUrls = internalQuery({
  * an apply would produce without writing. An apply
  * (`dryRun: false`) requires `confirm: "rewrite"` exactly; anything else
  * returns `{ applied: false, reason: "confirmation_required" }` and
- * writes nothing.
+ * writes nothing. Internal-only by design (dashboard-invoked, like the
+ * seed helper), so there is no `requireAdmin` gate; the exact-confirm
+ * check above is the write protection.
  */
 export const rewriteStoredDomainUrls = internalMutation({
   args: {

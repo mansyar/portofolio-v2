@@ -16,7 +16,7 @@ pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm build
 | static | `pnpm type-check` | PASS — clean, no errors |
 | static | `pnpm lint` | PASS (exit 0) — `biome check .`; 21 pre-existing warnings in untouched files (`convex/blog.ts`, `convex/projects.ts`, `src/components/...`, `src/routes/...`), none in new files |
 | static | `pnpm format:check` | PASS (exit 0) — same 21 pre-existing warnings, no format errors |
-| unit | `pnpm test` | PASS — 58 test files, 260 tests (includes the 4 new `domainRewrite` tests) |
+| unit | `pnpm test` | PASS — 58 test files, 260 tests at first run (includes the 4 new `domainRewrite` tests); 261 after the review-fix round added a fifth `domainRewrite` test (see `review.md`) |
 | build | `pnpm build` | PASS — client, SSR and Nitro builds completed; `.output/nitro.json` generated |
 
 ## Notes

@@ -347,4 +347,67 @@ describe("domainRewrite.rewriteStoredDomainUrls", () => {
     expect(second.totalFieldOccurrencesChanged).toBe(0);
     expect(await snapshot(t, ids)).toEqual(after);
   });
+
+  it("covers usesItems.imageUrl and siteSettings.key, and hardens scheme/port/case/lookalike cases", async () => {
+    const t = convexTest(schema, modules);
+
+    const ids = await t.run(async (ctx) => {
+      const usesId = await ctx.db.insert("usesItems", {
+        category: "editor",
+        name: "Image Tool",
+        url: "https://example.com/tool",
+        imageUrl: "https://api.ansyar-world.top/api/storage/tool1",
+        displayOrder: 1,
+        isVisible: true,
+      });
+      const settingId = await ctx.db.insert("siteSettings", {
+        key: "api.ansyar-world.top",
+        value: "clean",
+      });
+      const postId = await ctx.db.insert("blogPosts", {
+        slug: "edge-cases",
+        title: "Edge Cases",
+        content:
+          "port https://api.ansyar-world.top:8443/api/storage/p1 http http://demo.ansyar-world.top/a proto //cdn.ansyar-world.top/lib.js upper https://API.ANSYAR-WORLD.TOP/api/storage/up look1 https://xansyar-world.top/ look2 https://ansyar-world.top.evil.com/",
+        tagIds: [],
+        status: "draft",
+      });
+      return { usesId, settingId, postId };
+    });
+
+    const scan = await t.query(internal.domainRewrite.scanStoredDomainUrls, {});
+    expect(scan.totalOccurrences).toBe(6);
+    expect(scan.byRule).toEqual({ R1: 3, R2: 2, R3: 0, R4: 1 });
+
+    const usesItems = tableOf(scan.tables, "usesItems");
+    expect(fieldOf(usesItems, "imageUrl").byRule.R1).toBe(1);
+
+    const siteSettings = tableOf(scan.tables, "siteSettings");
+    const keyField = fieldOf(siteSettings, "key");
+    expect(keyField.occurrences).toBe(1);
+    expect(keyField.byRule.R4).toBe(1);
+
+    const result = await t.mutation(internal.domainRewrite.rewriteStoredDomainUrls, {
+      dryRun: false,
+      confirm: "rewrite",
+    });
+    expect(result.applied).toBe(true);
+
+    const after = await t.run(async (ctx) => ({
+      usesItem: await ctx.db.get("usesItems", ids.usesId),
+      setting: await ctx.db.get("siteSettings", ids.settingId),
+      post: await ctx.db.get("blogPosts", ids.postId),
+    }));
+
+    // Port, http:// scheme and protocol-relative prefix are preserved;
+    // the subdomain case is kept verbatim; lookalike hosts are untouched.
+    expect(after.usesItem?.imageUrl).toBe("https://api.ansyar.dev/api/storage/tool1");
+    expect(after.setting?.key).toBe("api.ansyar.dev");
+    expect(after.post?.content).toBe(
+      "port https://api.ansyar.dev:8443/api/storage/p1 http http://demo.ansyar.dev/a proto //cdn.ansyar.dev/lib.js upper https://API.ansyar.dev/api/storage/up look1 https://xansyar-world.top/ look2 https://ansyar-world.top.evil.com/"
+    );
+
+    const rescan = await t.query(internal.domainRewrite.scanStoredDomainUrls, {});
+    expect(rescan.totalOccurrences).toBe(0);
+  });
 });
