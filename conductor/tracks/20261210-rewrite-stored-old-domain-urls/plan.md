@@ -1,6 +1,6 @@
 # Rewrite stored ansyar-world.top URLs to ansyar.dev — Implementation Plan
 
-> **Branch:** `fix/20261210-rewrite-stored-old-domain-urls`
+> **Branch:** `t3/rewrite-old-domain-urls`
 > **Base:** `main` @ `d84c8aeaec6717cf6674785e722bd5b1ffdecaff`
 >
 > Phase states are `pending`, `in_progress`, `verified`, `failed`, or `blocked`.
