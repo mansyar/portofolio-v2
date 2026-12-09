@@ -17,3 +17,4 @@
 
 - [x] **Track: Blog Content API for Agent Authoring** — [20261027-agent-content-api](./archive/20261027-agent-content-api/index.md) — feature — medium
 - [x] **Track: Complete the ansyar.dev domain migration (fallbacks, env, stored URLs)** — [20261210-complete-ansyar-dev-domain-migration](./archive/20261210-complete-ansyar-dev-domain-migration/index.md) — bug — high
+- [ ] **Track: Rewrite stored ansyar-world.top URLs (storage images, demo links, blog content) to ansyar.dev** — [20261210-rewrite-stored-old-domain-urls](./tracks/20261210-rewrite-stored-old-domain-urls/index.md) — bug — medium
