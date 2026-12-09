@@ -16,4 +16,4 @@
 - [x] **Track: Public Mobile Navigation** — [20261027-public-mobile-navigation](./archive/20261027-public-mobile-navigation/index.md) — bug — high
 
 - [x] **Track: Blog Content API for Agent Authoring** — [20261027-agent-content-api](./archive/20261027-agent-content-api/index.md) — feature — medium
-- [x] **Track: Complete the ansyar.dev domain migration (fallbacks, env, stored URLs)** — [20261210-complete-ansyar-dev-domain-migration](./tracks/20261210-complete-ansyar-dev-domain-migration/index.md) — bug — high
+- [x] **Track: Complete the ansyar.dev domain migration (fallbacks, env, stored URLs)** — [20261210-complete-ansyar-dev-domain-migration](./archive/20261210-complete-ansyar-dev-domain-migration/index.md) — bug — high
