@@ -1,6 +1,6 @@
 # Conductor Roadmap
 
-<!-- next-rm-id: 8 -->
+<!-- next-rm-id: 9 -->
 
 > Planned and future work. The roadmap stores **intent** — ordering, priority,
 > and dependencies — not live state. `conductor-status` joins every entry whose
@@ -33,6 +33,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | RM-6 | Add blog full-text search | feature | medium | — | — | user |
 | RM-7 | Plan Vite 8 / Convex upgrades and add dependency-update automation | chore | medium | — | — | user |
+| RM-8 | Add Cmd+K command palette and keyboard navigation (Phase 11-lite) | feature | low | — | — | user |
 
 ## Dropped
 
