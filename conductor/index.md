@@ -28,6 +28,11 @@ custom CMS built with TanStack Start and self-hosted Convex.
   `metadata.json`, `review.md`, and `verification/`.
 - [Archive](./archive/) — completed tracks, moved here with their full history.
 
+## Roadmap
+
+- [Roadmap](./roadmap.md) — planned and future work (Now / Next / Later / Dropped);
+  intent only, joined to live track state by `conductor-status`.
+
 ## Capabilities
 
 - **Phase executor:** [`.opencode/agents/conductor-phase.md`](../.opencode/agents/conductor-phase.md)
