@@ -25,7 +25,7 @@
 | RM-3 | Add project case-study pages (PROGRESS Phase 10) | feature | high | RM-1 | — | user |
 | RM-4 | Add content-freshness signals to the admin dashboard | feature | medium | — | — | user |
 | RM-5 | Burn down open tech-debt issues and reconcile stale docs | chore | medium | — | — | user |
-| RM-9 | Rewrite stored ansyar-world.top URLs (storage images, demo links, blog content) to ansyar.dev | bug | medium | 20261210-complete-ansyar-dev-domain-migration | — | conductor-implement:20261210-complete-ansyar-dev-domain-migration |
+| RM-9 | Rewrite stored ansyar-world.top URLs (storage images, demo links, blog content) to ansyar.dev | bug | medium | 20261210-complete-ansyar-dev-domain-migration | [20261210-rewrite-stored-old-domain-urls](./tracks/20261210-rewrite-stored-old-domain-urls/index.md) | conductor-implement:20261210-complete-ansyar-dev-domain-migration |
 
 ## Later
 
