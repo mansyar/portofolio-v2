@@ -35,10 +35,14 @@
 - **Covers:** FR-5, FR-6, AC-5, AC-6
 - **Touches:** `conductor/tracks/20261210-rewrite-stored-old-domain-urls/verification/phase-2.md`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm build`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P2.T1: Dashboard runbook** — covers: FR-5 — write `verification/phase-2.md`: backup/export precondition, storage-ID spot-check on the new host, exact function names/args/order (scan → report counts to tower → dryRun → apply), per-field expected-counts table format from the fixture run, post-run re-crawl-zero checklist over all sitemap pages, and HTTP resolution checks for each swapped demo/analytics host
-- [ ] **P2.T2: Final verification run** — covers: FR-6, AC-5 — run the full Phase 2 Verification command exactly as written (including build), record results plus the post-merge manual-exception note (owner dashboard execution + re-crawl) in `verification/phase-2.md`
+- [x] **P2.T1: Dashboard runbook** — covers: FR-5 — write `verification/phase-2.md`: backup/export precondition, storage-ID spot-check on the new host, exact function names/args/order (scan → report counts to tower → dryRun → apply), per-field expected-counts table format from the fixture run, post-run re-crawl-zero checklist over all sitemap pages, and HTTP resolution checks for each swapped demo/analytics host
+- [x] **P2.T2: Final verification run** — covers: FR-6, AC-5 — run the full Phase 2 Verification command exactly as written (including build), record results plus the post-merge manual-exception note (owner dashboard execution + re-crawl) in `verification/phase-2.md`
+
+**Result:** verified
+**Checkpoint:** 491e360
+**Evidence:** conductor/tracks/20261210-rewrite-stored-old-domain-urls/verification/phase-2.md
 
 <!--
 Review fixes are appended by `conductor-review` as:
