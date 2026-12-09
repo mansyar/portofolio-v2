@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Card } from "./card";
 import { Button } from "./button";
-import { ExternalLink, Github } from "lucide-react";
+import { ArrowRight, ExternalLink, Github } from "lucide-react";
 import { OptimizedImage } from "./optimized-image";
 
 interface ProjectCardProps {
@@ -12,6 +12,11 @@ interface ProjectCardProps {
   techStack: string[];
   liveDemoUrl?: string;
   githubUrl?: string;
+  fullDescription?: string;
+  challenge?: string;
+  approach?: string;
+  outcome?: string;
+  metrics?: string;
 }
 
 export function ProjectCard({
@@ -22,7 +27,17 @@ export function ProjectCard({
   techStack,
   liveDemoUrl,
   githubUrl,
+  fullDescription,
+  challenge,
+  approach,
+  outcome,
+  metrics,
 }: ProjectCardProps) {
+  // A project has a case study when any narrative field has content beyond
+  // surrounding whitespace; metrics-only projects count too.
+  const hasNarrativeContent = [fullDescription, challenge, approach, outcome, metrics].some(
+    (value) => (value?.trim().length ?? 0) > 0
+  );
   return (
     <Card
       title={slug}
@@ -86,6 +101,19 @@ export function ProjectCard({
             </span>
           )}
         </div>
+
+        {hasNarrativeContent && (
+          <Link
+            to="/projects/$slug"
+            params={{ slug }}
+            className="mb-4 inline-flex items-center gap-1.5 font-mono text-sm text-(--color-ubuntu-orange) hover:underline"
+            data-umami-event="project-click"
+            data-umami-event-project={slug}
+          >
+            Read case study
+            <ArrowRight size={14} />
+          </Link>
+        )}
 
         <div className="mt-auto flex gap-3">
           {liveDemoUrl && (

@@ -33,6 +33,11 @@ export function RelatedProjects({ currentProjectId }: Props) {
             techStack={project.techStack}
             liveDemoUrl={project.liveDemoUrl}
             githubUrl={project.githubUrl}
+            fullDescription={project.fullDescription}
+            challenge={project.challenge}
+            approach={project.approach}
+            outcome={project.outcome}
+            metrics={project.metrics}
           />
         ))}
       </div>
