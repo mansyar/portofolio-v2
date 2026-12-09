@@ -16,7 +16,7 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-1 | Complete the ansyar.dev domain migration (fallbacks, env, stored URLs) | bug | high | — | — | user |
+| RM-1 | Complete the ansyar.dev domain migration (fallbacks, env, stored URLs) | bug | high | — | [20261210-complete-ansyar-dev-domain-migration](./tracks/20261210-complete-ansyar-dev-domain-migration/index.md) | user |
 | RM-2 | Fill conductor agent shell allowlists and clear doctor errors | chore | high | — | — | user |
 
 ## Next
