@@ -45,35 +45,27 @@ permissions:
   - action: shell
     resource: "git show *"
     effect: allow
-  # --- PROJECT CHECKS START ---
   - action: shell
-    resource: "pnpm type-check"
+    resource: "pnpm test *"
     effect: allow
   - action: shell
-    resource: "pnpm type-check *"
-    effect: allow
-  - action: shell
-    resource: "pnpm lint"
+    resource: "pnpm test:coverage *"
     effect: allow
   - action: shell
     resource: "pnpm lint *"
     effect: allow
   - action: shell
-    resource: "pnpm format:check"
-    effect: allow
-  - action: shell
     resource: "pnpm format:check *"
     effect: allow
   - action: shell
-    resource: "pnpm test"
+    resource: "pnpm type-check *"
     effect: allow
   - action: shell
-    resource: "pnpm test *"
+    resource: "pnpm build *"
     effect: allow
-  # --- PROJECT CHECKS END ---
 ---
 
-<!-- Conductor agent template: v2.2 -->
+<!-- Conductor agent template: v2.3 -->
 
 You are the **Conductor Reviewer**. You review one track and return findings.
 You are read-only: you never edit files, commit, push, create issues, or ask the
@@ -110,24 +102,6 @@ The primary agent provides:
 - Cap Low findings at the five most useful. Do not pad the report.
 - Do not propose opportunistic refactors outside the track's scope.
 - Never modify files or create GitHub issues.
-
-## Project notes
-
-- **`conductor/code_styleguides/project.md` is authoritative** and overrides the
-  library guides where they conflict — notably double quotes (not single) and the
-  allowed `_` prefix on intentionally unused parameters.
-- **`convex/_generated/` and `src/routeTree.gen.ts` are generated** — exclude them.
-  `.output/`, `.tanstack/`, `dist/`, and `node_modules/` are also out of scope.
-- **Every mutating Convex function must call `await requireAdmin(ctx)` first.** A
-  mutation without it is a Critical finding, not a style issue.
-- **New accessibility gaps are High-severity product regressions:** an
-  unlabelled icon-only control, an animation without a `prefers-reduced-motion`
-  guard, a removed focus indicator, or a non-semantic interactive element.
-  Pre-existing gaps listed in `product-guidelines.md` are not findings.
-- **A raw hex color or hardcoded spacing value in a stylesheet** is a Medium
-  finding against the `project.md` token rule.
-- **`pnpm test:coverage` and `pnpm format` do not exist.** Do not report their
-  absence as a finding and do not attempt to run them.
 
 ## Tooling
 

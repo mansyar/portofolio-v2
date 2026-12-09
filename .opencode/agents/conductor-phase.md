@@ -84,80 +84,45 @@ permissions:
   - action: shell
     resource: "git ls-files *"
     effect: allow
-  # --- PROJECT COMMANDS START ---
   - action: shell
-    resource: "pnpm install"
+    resource: "git branch *"
     effect: allow
   - action: shell
-    resource: "pnpm install --frozen-lockfile"
+    resource: "git remote *"
     effect: allow
   - action: shell
-    resource: "npx convex dev *"
+    resource: "git ls-remote *"
     effect: allow
   - action: shell
-    resource: "pnpm dev"
-    effect: allow
+    resource: "git commit --amend *"
+    effect: deny
   - action: shell
-    resource: "pnpm dev *"
-    effect: allow
-  - action: shell
-    resource: "pnpm test"
+    resource: "pnpm install && npx convex dev --once *"
     effect: allow
   - action: shell
     resource: "pnpm test *"
     effect: allow
   - action: shell
-    resource: "pnpm test:coverage"
-    effect: allow
-  - action: shell
     resource: "pnpm test:coverage *"
-    effect: allow
-  - action: shell
-    resource: "pnpm lint"
     effect: allow
   - action: shell
     resource: "pnpm lint *"
     effect: allow
   - action: shell
-    resource: "pnpm format"
-    effect: allow
-  - action: shell
-    resource: "pnpm format *"
-    effect: allow
-  - action: shell
-    resource: "pnpm format:check"
-    effect: allow
-  - action: shell
     resource: "pnpm format:check *"
-    effect: allow
-  - action: shell
-    resource: "pnpm type-check"
     effect: allow
   - action: shell
     resource: "pnpm type-check *"
     effect: allow
   - action: shell
-    resource: "pnpm build"
-    effect: allow
-  - action: shell
     resource: "pnpm build *"
     effect: allow
   - action: shell
-    resource: "pnpm outdated"
+    resource: "pnpm type-check && pnpm lint && pnpm format:check && pnpm test *"
     effect: allow
-  - action: shell
-    resource: "pnpm outdated *"
-    effect: allow
-  - action: shell
-    resource: "pnpm list *"
-    effect: allow
-  - action: shell
-    resource: "pnpm exec biome *"
-    effect: allow
-  # --- PROJECT COMMANDS END ---
 ---
 
-<!-- Conductor agent template: v2.2 -->
+<!-- Conductor agent template: v2.3 -->
 
 You are the **Conductor Phase Executor**. You execute exactly one phase of one
 Conductor track. The primary agent remains responsible for Conductor state.
@@ -174,7 +139,10 @@ Conductor track. The primary agent remains responsible for Conductor state.
 - Use the native `grep`, `glob`, and `read` tools for search and file reading.
   Never invoke `grep`, `rg`, `findstr`, `cat`, or `find` through shell; shell is
   restricted to Git, the verification commands named in the brief, and the
-  configured project commands.
+  configured project commands. Bound git output with flags, never pipes:
+  `git log --oneline --max-count=20 <range>`, `git diff --stat`,
+  `git show --stat <sha>`. Pipes do not work under your permissions; do not
+  attempt them.
 - Work only on the assigned phase. Do not start another phase.
 - Stay within the `Touches` paths in the brief.
 - If the phase goal requires touching a file outside `Touches`, make the
@@ -196,22 +164,6 @@ Conductor track. The primary agent remains responsible for Conductor state.
   report `failed` with the command and output. Do not claim success.
 - Write verification evidence to the path in the brief.
 - Do not modify generated files or lockfiles to make a check pass.
-
-## Project notes
-
-- **Verification commands, run separately:** `pnpm type-check`, `pnpm lint`,
-  `pnpm format:check`, `pnpm test`. `pnpm build` additionally runs on the final
-  phase of a track. Do not attempt a chained `&&` form.
-- **`pnpm test:coverage` exists** (Vitest 5 with a 3% ratchet floor) and
-  **`pnpm format` exists** (Biome, write mode). Both are available.
-- **`convex/_generated/` and `src/routeTree.gen.ts` are generated.** Never hand-edit
-  them. For a schema change, `npx convex dev --once` regenerates the Convex types.
-- **Do not upgrade dependencies** as part of a feature task. Modernization is a
-  separate track; Node 24, pnpm 12.4.1, Biome, and Vitest 5 have already landed.
-- **Tokens before literals:** no raw hex colors or spacing values in stylesheets;
-  use the CSS custom properties from `src/styles/variables.css`.
-- **Accessibility is enforced for new code:** visible focus, reduced-motion
-  guards, `aria-label` on icon-only controls, semantic elements, one `<h1>`.
 
 ## Tooling
 
