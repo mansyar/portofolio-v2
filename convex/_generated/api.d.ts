@@ -17,6 +17,7 @@ import type * as contact from "../contact.js";
 import type * as contentApi from "../contentApi.js";
 import type * as crons from "../crons.js";
 import type * as dashboard from "../dashboard.js";
+import type * as domainRewrite from "../domainRewrite.js";
 import type * as http from "../http.js";
 import type * as lib_auth from "../lib/auth.js";
 import type * as lib_clientIdentity from "../lib/clientIdentity.js";
@@ -52,6 +53,7 @@ declare const fullApi: ApiFromModules<{
   contentApi: typeof contentApi;
   crons: typeof crons;
   dashboard: typeof dashboard;
+  domainRewrite: typeof domainRewrite;
   http: typeof http;
   "lib/auth": typeof lib_auth;
   "lib/clientIdentity": typeof lib_clientIdentity;
