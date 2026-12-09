@@ -5,11 +5,11 @@
 - **Branch:** `fix/20261210-complete-ansyar-dev-domain-migration`
 - **Range:** `ff10ac985852d580510d4d472117c781b1f539a2..3a5cbff`
 - **Date:** `2026-12-10`
-- **Verdict:** `PASS WITH FINDINGS`
+- **Verdict:** `PASS`
 
 ## Summary
 
-The domain sweep is complete and correct against the spec: zero `ansyar-world.top` references in runtime code, tests, live docs, and built `.output/` (independent reviewer greps), with the stored-URL audit and dry-run proposal recorded and no production mutation (FR-5). One Medium finding (F1): the newsletter `from:` domain and AdminHeader display email literals changed in this track are not pinned by any test, so a regression would stay green. Strict review mode is on, so F1 is fixed in-track via the review-fix fast path rather than deferred.
+The domain sweep is complete and correct against the spec: zero `ansyar-world.top` references in runtime code, tests, live docs, and built `.output/` (independent reviewer greps), with the stored-URL audit and dry-run proposal recorded and no production mutation (FR-5). Round 1 found one Medium finding (F1): the newsletter `from:` domain and AdminHeader display email literals changed in this track were not pinned by any test. F1 was fixed in-track via the review-fix fast path (source-guard assertions added; full checks green — see `verification/phase-R1.md`), so the final verdict is PASS with no findings remaining.
 
 ## Verification
 
@@ -57,6 +57,7 @@ Checks reused from integrated verification (no non-`conductor/` code changed aft
   - **Fix:** Add literal source-guard assertions (`newsletter@ansyar.dev` in `convex/newsletter.ts`, `admin@ansyar.dev` in `AdminHeader.tsx`, and no old domain) in the style of `src/lib/__tests__/site.test.ts:40-50`.
   - **Requirement:** FR-2/AC-2
   - **Test gap:** New assertions pinning both literals.
+  - **Status:** fixed in round 1 (`verification/phase-R1.md`).
 
 ### Low
 
@@ -80,10 +81,11 @@ Phase 1 only; all tasks P1.T1–P1.T3 (10 checkboxes) marked `[x]` with `Result:
 
 ## Doc sync
 
-`pending` — product/tech-stack domain lines were updated in-phase; post-review sync confirmed at completion.
+`updated` — product/tech-stack domain lines were updated in-phase (P1.T2.2); post-review sync confirmed no further doc changes needed.
 
 ## History
 
 | Round | Verdict | Critical | High | Medium | Low | Fixed |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | PASS WITH FINDINGS | 0 | 0 | 1 | 0 | 0 |
+| 1 (fix) | PASS | 0 | 0 | 0 | 0 | 1 (F1 via `verification/phase-R1.md`; only Medium mechanical, no delta re-review required) |

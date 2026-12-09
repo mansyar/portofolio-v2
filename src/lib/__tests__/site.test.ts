@@ -37,6 +37,21 @@ describe("siteUrl", () => {
     expect(mailSiteUrl()).toBe(DEFAULT_SITE_ORIGIN);
   });
 
+  it("pins the newsletter sender and admin display email to the production domain", () => {
+    const projectRoot = process.cwd();
+
+    const newsletter = readFileSync(path.join(projectRoot, "convex/newsletter.ts"), "utf8");
+    expect(newsletter).toContain("Ansyar <newsletter@ansyar.dev>");
+    expect(newsletter).not.toMatch(/ansyar-world\.top/);
+
+    const adminHeader = readFileSync(
+      path.join(projectRoot, "src/components/layout/AdminHeader.tsx"),
+      "utf8"
+    );
+    expect(adminHeader).toContain("admin@ansyar.dev");
+    expect(adminHeader).not.toMatch(/ansyar-world\.top/);
+  });
+
   it("is the only origin the sitemap and feed consume", () => {
     const projectRoot = process.cwd();
 
