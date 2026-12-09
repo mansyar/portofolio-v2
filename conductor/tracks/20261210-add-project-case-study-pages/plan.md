@@ -44,12 +44,17 @@
   `src/components/ui/__tests__/project-card.test.tsx`,
   `conductor/tracks/20261210-add-project-case-study-pages/verification/phase-2.md`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm build`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P2.T1: Detail-page meta and metrics rendering** — covers: FR-3 — create `ProjectCaseStudyMeta` presentational component rendering the role/timeline meta row and the metrics Markdown block (trim-empty fields render nothing; metrics sits after the outcome section), and wire it into `src/routes/projects.$slug.tsx` without changing existing sections
-- [ ] **P2.T2: Card case-study CTA** — covers: FR-4 — derive narrative presence in `ProjectCard` (any of fullDescription/challenge/approach/outcome/metrics non-empty after trim) and render a "Read case study" CTA linking to the detail page only when present
-- [ ] **P2.T3: Presentation tests** — covers: FR-5 — test `ProjectCaseStudyMeta` present/absent rendering (including whitespace-only) and extend `project-card.test.tsx` for CTA present (including metrics-only) and absent (pitch-only) cases
-- [ ] **P2.T4: Authoring checklist and final verification** — covers: FR-6 — write `verification/phase-2.md` with the 7-project authoring checklist and the post-deploy manual-exception note, then run the full Phase 2 Verification command (including build) exactly as written and record the results
+- [x] **P2.T1: Detail-page meta and metrics rendering** — covers: FR-3 — create `ProjectCaseStudyMeta` presentational component rendering the role/timeline meta row and the metrics Markdown block (trim-empty fields render nothing; metrics sits after the outcome section), and wire it into `src/routes/projects.$slug.tsx` without changing existing sections
+- [x] **P2.T2: Card case-study CTA** — covers: FR-4 — derive narrative presence in `ProjectCard` (any of fullDescription/challenge/approach/outcome/metrics non-empty after trim) and render a "Read case study" CTA linking to the detail page only when present
+- [x] **P2.T3: Presentation tests** — covers: FR-5 — test `ProjectCaseStudyMeta` present/absent rendering (including whitespace-only) and extend `project-card.test.tsx` for CTA present (including metrics-only) and absent (pitch-only) cases
+- [x] **P2.T4: Authoring checklist and final verification** — covers: FR-6 — write `verification/phase-2.md` with the 7-project authoring checklist and the post-deploy manual-exception note, then run the full Phase 2 Verification command (including build) exactly as written and record the results
+
+**Result:** verified
+**Checkpoint:** 6ca642d
+**Evidence:** conductor/tracks/20261210-add-project-case-study-pages/verification/phase-2.md
+**Deviations:** caller wiring in `ProjectsGrid.tsx`, `ProjectsSection.tsx`, `RelatedProjects.tsx` (pass already-fetched narrative fields to `ProjectCard`; otherwise the CTA is unreachable in production) and static `MarkdownContent` import in `ProjectCaseStudyMeta` (lazy import stayed suspended under Vitest/jsdom; build passes with a chunking warning) — see phase-2 evidence.
 
 <!--
 Review fixes are appended by `conductor-review` as:
