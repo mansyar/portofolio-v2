@@ -20,18 +20,15 @@
   `src/routes/admin/projects/$id.tsx`, `src/routes/admin/projects/new.tsx`,
   `conductor/tracks/20261210-add-project-case-study-pages/verification/phase-1.md`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P1.T1: Schema and mutation args** — covers: FR-1 — add optional `role`, `timeline`, `metrics` strings to the `projects` table in `convex/schema.ts` and to both the create and update arg blocks in `convex/projects.ts`, following the existing optional narrative-field pattern
-- [ ] **P1.T2: Admin form and route mappings** — covers: FR-2 — add labelled role/timeline/metrics inputs to the narrative section group in `ProjectForm.tsx` (after outcome), wire initial values and submit mapping (empty → undefined), and map the fields in `src/routes/admin/projects/$id.tsx` (edit) and `src/routes/admin/projects/new.tsx` (defaults)
-- [ ] **P1.T3: Backend and form tests** — covers: FR-1, FR-2 — add `convex/__tests__/projects.caseStudy.test.ts` proving create/update persistence and `bySlug` return (including omitted → undefined and the `isVisible` gate), following existing convex-test patterns; extend `ProjectForm.test.tsx` for the three new fields' rendering, edit initials, and submit payload
+- [x] **P1.T1: Schema and mutation args** — covers: FR-1 — add optional `role`, `timeline`, `metrics` strings to the `projects` table in `convex/schema.ts` and to both the create and update arg blocks in `convex/projects.ts`, following the existing optional narrative-field pattern
+- [x] **P1.T2: Admin form and route mappings** — covers: FR-2 — add labelled role/timeline/metrics inputs to the narrative section group in `ProjectForm.tsx` (after outcome), wire initial values and submit mapping (empty → undefined), and map the fields in `src/routes/admin/projects/$id.tsx` (edit) and `src/routes/admin/projects/new.tsx` (defaults)
+- [x] **P1.T3: Backend and form tests** — covers: FR-1, FR-2 — add `convex/__tests__/projects.caseStudy.test.ts` proving create/update persistence and `bySlug` return (including omitted → undefined and the `isVisible` gate), following existing convex-test patterns; extend `ProjectForm.test.tsx` for the three new fields' rendering, edit initials, and submit payload
 
-<!--
-The primary appends after acceptance:
 **Result:** verified
-**Checkpoint:** <short-sha>
+**Checkpoint:** 4fe0197
 **Evidence:** conductor/tracks/20261210-add-project-case-study-pages/verification/phase-1.md
--->
 
 ## Phase 2: Presentation, card CTA, and authoring checklist
 
