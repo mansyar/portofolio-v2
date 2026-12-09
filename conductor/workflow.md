@@ -68,6 +68,10 @@ pr:
   watch_ci: true
   watch_timeout_minutes: 15
   merge_method: "squash"
+tower:
+  enabled: true
+  max_parallel: 3
+  report_mode: "queue"
 ```
 
 ### Coverage gate is a ratchet
