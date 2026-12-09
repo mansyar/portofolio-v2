@@ -15,7 +15,7 @@ API and stay in `/admin`.
 
 | Thing | Value |
 | --- | --- |
-| Base URL | `VITE_CONVEX_URL` — locally `https://api.ansyar-world.top`, routes at its **root** |
+| Base URL | `VITE_CONVEX_URL` — locally `https://api.ansyar.dev`, routes at its **root** |
 | Auth | `Authorization: Bearer <token>`, required on every route |
 | Token | 64 hex chars in `.env.local` (gitignored). Only its SHA-256 digest is on the deployment |
 
@@ -29,7 +29,7 @@ set -a; . ./.env.local; set +a          # keep the token in the environment only
 BASE="${VITE_CONVEX_URL%/}"             # note: no /http segment before the path
 ```
 
-> `https://api.ansyar-world.top/http/...` does not exist. HTTP routes sit at the bare
+> `https://api.ansyar.dev/http/...` does not exist. HTTP routes sit at the bare
 > origin (the same host the contact form posts to).
 
 ---

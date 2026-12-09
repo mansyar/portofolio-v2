@@ -225,21 +225,21 @@ describe("HTTP surface", () => {
 
   it("allows the production site origin even when SITE_URL is not an origin", async () => {
     // Production sets SITE_URL to the deployment's HTTP base
-    // (`https://api.ansyar-world.top/http`) so mail can build absolute links.
+    // (`https://api.ansyar.dev/http`) so mail can build absolute links.
     // Building the CORS allowlist from it silently blocked the live forms:
     // the site origin matched nothing and the browser refused the response.
-    vi.stubEnv("SITE_URL", "https://api.ansyar-world.top/http");
+    vi.stubEnv("SITE_URL", "https://api.ansyar.dev/http");
     const t = convexTest(schema, modules);
 
     const response = await t.fetch("/contact", {
       method: "OPTIONS",
       headers: {
-        origin: "https://ansyar-world.top",
+        origin: "https://ansyar.dev",
         "access-control-request-method": "POST",
       },
     });
 
     expect(response.status).toBe(204);
-    expect(response.headers.get("access-control-allow-origin")).toBe("https://ansyar-world.top");
+    expect(response.headers.get("access-control-allow-origin")).toBe("https://ansyar.dev");
   });
 });

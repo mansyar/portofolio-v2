@@ -22,7 +22,7 @@ export function UmamiScript({
       defer
       src={`${baseUrl}/script.js`}
       data-website-id={websiteId}
-      data-domains="ansyar-world.top,www.ansyar-world.top"
+      data-domains="ansyar.dev,www.ansyar.dev"
     />
   );
 }

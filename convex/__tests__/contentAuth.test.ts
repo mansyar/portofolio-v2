@@ -120,7 +120,7 @@ describe("content API token gate", () => {
   it("publishes no CORS headers on content routes", async () => {
     const t = convexTest(schema, modules);
 
-    const refused = await postBlog(t.fetch, { title: "x" }, { origin: "https://ansyar-world.top" });
+    const refused = await postBlog(t.fetch, { title: "x" }, { origin: "https://ansyar.dev" });
     expect(refused.headers.get("access-control-allow-origin")).toBeNull();
 
     const allowed = await postBlog(
@@ -128,7 +128,7 @@ describe("content API token gate", () => {
       { title: "x" },
       {
         ...authorized,
-        origin: "https://ansyar-world.top",
+        origin: "https://ansyar.dev",
       }
     );
     expect(allowed.headers.get("access-control-allow-origin")).toBeNull();

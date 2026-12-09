@@ -1,4 +1,4 @@
-const DEFAULT_SITE_URL = "https://ansyar-world.top";
+const DEFAULT_SITE_URL = "https://ansyar.dev";
 
 /**
  * Public origin used to build links in outgoing mail, without a trailing slash.

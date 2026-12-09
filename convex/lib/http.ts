@@ -10,11 +10,11 @@
 /**
  * The canonical public origin is always allowed. It must not be derived from
  * `SITE_URL`: that variable holds the deployment's HTTP base so mail can build
- * absolute links, and production sets it to `https://api.ansyar-world.top/http`.
+ * absolute links, and production sets it to `https://api.ansyar.dev/http`.
  * Deriving the allowlist from it matched no browser origin and silently blocked
  * both live forms — a config value that is not an origin cannot protect one.
  */
-const CANONICAL_SITE_ORIGIN = "https://ansyar-world.top";
+const CANONICAL_SITE_ORIGIN = "https://ansyar.dev";
 
 const LOOPBACK_ORIGINS = ["http://localhost:3000", "http://127.0.0.1:3000"];
 

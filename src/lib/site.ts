@@ -5,7 +5,7 @@
 export const DEFAULT_SITE_NAME = "Muhammad Ansyar Rafi Putra | Portfolio";
 
 /** Public origin used when nothing is configured, or when the config is a dev host. */
-export const DEFAULT_SITE_ORIGIN = "https://ansyar-world.top";
+export const DEFAULT_SITE_ORIGIN = "https://ansyar.dev";
 
 const LOOPBACK_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i;
 

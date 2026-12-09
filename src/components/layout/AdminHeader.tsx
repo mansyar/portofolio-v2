@@ -29,7 +29,7 @@ export function AdminHeader({ onToggleSidebar }: AdminHeaderProps) {
         ) : (
           <div className="flex items-center gap-2">
             <span className="text-sm text-(--color-text-secondary) font-mono">
-              admin@ansyar-world.top
+              admin@ansyar.dev
             </span>
             <div className="h-8 w-8 rounded bg-(--color-surface) border border-(--color-border) flex items-center justify-center text-(--color-ubuntu-orange) font-bold">
               A

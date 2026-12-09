@@ -36,7 +36,7 @@ describe("AdminLogin (Phase 1 a11y)", () => {
 
     const emailInput = screen.getByRole("textbox");
     expect(emailInput).toHaveAttribute("type", "email");
-    expect(screen.getByPlaceholderText("admin@ansyar-world.top")).toBe(emailInput);
+    expect(screen.getByPlaceholderText("admin@ansyar.dev")).toBe(emailInput);
     // FR-2: the visible labels are programmatically associated with the
     // inputs (htmlFor/id, landed in Phase 2).
     expect(screen.getByLabelText("Email")).toBe(emailInput);

@@ -112,7 +112,7 @@ Single Convex deployment, 16 tables declared in `convex/schema.ts`:
 
 ## Hosting and Deployment Target
 
-`ansyar-world.top` on a self-hosted VPS behind Coolify/Nginx.
+`ansyar.dev` on a self-hosted VPS behind Coolify/Nginx.
 
 - Multi-stage Docker build (`docker/Dockerfile`): `base` → `deps` → `builder` →
   `runner`, running as a non-root user, with a `/health` HTTP healthcheck and
@@ -196,7 +196,7 @@ content routes answer 401.
   title of their own.
 - **One origin.** `siteUrl()` in `src/lib/site.ts` is the only source for canonical, Open
   Graph, sitemap, and feed URLs. It rejects loopback values and falls back to
-  `https://ansyar-world.top`, because a canonical must never name a developer machine.
+  `https://ansyar.dev`, because a canonical must never name a developer machine.
 - **Mail keeps `SITE_URL`.** Convex functions cannot import `src/`, so `convex/lib/welcomeEmail.ts`
   reads `SITE_URL` with the same default and treats an empty value as unset. A test pins the
   two defaults together.
@@ -225,9 +225,9 @@ content routes answer 401.
   client connection would make every request arrive from its own address; that is a
   new design change, not a configuration tweak.
 - **CORS.** `convex/lib/http.ts` always allows the canonical
-  `https://ansyar-world.top`, adds the origin of `SITE_URL` when that value parses as a
+  `https://ansyar.dev`, adds the origin of `SITE_URL` when that value parses as a
   URL, and adds loopback development. The allowlist is never derived from `SITE_URL`
-  alone: production sets it to the HTTP base `https://api.ansyar-world.top/http`, and a
+  alone: production sets it to the HTTP base `https://api.ansyar.dev/http`, and a
   base URL is not an origin — deriving from it blocked both live forms until the
   canonical origin was allowed unconditionally. Responses carry `Vary: Origin` and
   preflight answers 204. A JSON `POST` preflights, so a missing handler fails in the
