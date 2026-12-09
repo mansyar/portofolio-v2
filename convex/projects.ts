@@ -130,6 +130,9 @@ export const create = mutation({
     challenge: v.optional(v.string()),
     approach: v.optional(v.string()),
     outcome: v.optional(v.string()),
+    role: v.optional(v.string()),
+    timeline: v.optional(v.string()),
+    metrics: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     await requireAdmin(ctx);
@@ -176,6 +179,9 @@ export const update = mutation({
     challenge: v.optional(v.string()),
     approach: v.optional(v.string()),
     outcome: v.optional(v.string()),
+    role: v.optional(v.string()),
+    timeline: v.optional(v.string()),
+    metrics: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     await requireAdmin(ctx);

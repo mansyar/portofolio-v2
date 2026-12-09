@@ -42,6 +42,9 @@ export default defineSchema({
     challenge: v.optional(v.string()),
     approach: v.optional(v.string()),
     outcome: v.optional(v.string()),
+    role: v.optional(v.string()),
+    timeline: v.optional(v.string()),
+    metrics: v.optional(v.string()),
   })
     .index("by_slug", ["slug"])
     .index("by_featured", ["isFeatured"])
