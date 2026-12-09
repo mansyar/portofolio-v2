@@ -8,7 +8,7 @@ export const Route = createFileRoute("/feed.xml" as any)({
   server: {
     handlers: {
       GET: async () => {
-        const convexUrl = process.env.VITE_CONVEX_URL || "https://convex.ansyar-world.top";
+        const convexUrl = process.env.VITE_CONVEX_URL || "https://api.ansyar.dev";
         const client = new ConvexClient(convexUrl);
 
         const posts = await client.query(api.blog.listForRss, {});

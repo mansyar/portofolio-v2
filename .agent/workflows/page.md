@@ -101,7 +101,7 @@ function PageNamePage() {
       <SEO
         title="Page Title | Ansyar's Portfolio"
         description="Page description for SEO."
-        canonical="https://ansyar-world.top/page-name"
+        canonical="https://ansyar.dev/page-name"
       />
 
       <main className="page page--page-name">
@@ -144,7 +144,7 @@ function ItemDetailPage() {
       <SEO
         title={`${item.title} | Ansyar's Portfolio`}
         description={item.shortDescription || ""}
-        canonical={`https://ansyar-world.top/items/${item.slug}`}
+        canonical={`https://ansyar.dev/items/${item.slug}`}
         ogImage={item.thumbnailUrl}
       />
 
@@ -178,7 +178,7 @@ export function SEO({
   title,
   description,
   canonical,
-  ogImage = "https://ansyar-world.top/og-default.png",
+  ogImage = "https://ansyar.dev/og-default.png",
   ogType = "website",
   publishedTime,
   modifiedTime,

@@ -83,8 +83,8 @@ VITE_APP_URL=http://localhost:3000
 # =============================================================================
 # Self-Hosted Convex (Required)
 # =============================================================================
-VITE_CONVEX_URL=https://convex.ansyar-world.top
-CONVEX_SELF_HOSTED_URL=https://convex.ansyar-world.top
+VITE_CONVEX_URL=https://api.ansyar.dev
+CONVEX_SELF_HOSTED_URL=https://api.ansyar.dev
 CONVEX_SELF_HOSTED_ADMIN_KEY=your-admin-key
 
 # =============================================================================
@@ -94,7 +94,7 @@ R2_ACCESS_KEY_ID=your-r2-access-key
 R2_SECRET_ACCESS_KEY=your-r2-secret-key
 R2_BUCKET_NAME=portfolio-media
 R2_ENDPOINT=https://your-account-id.r2.cloudflarestorage.com
-VITE_R2_PUBLIC_URL=https://media.ansyar-world.top
+VITE_R2_PUBLIC_URL=https://media.ansyar.dev
 
 # =============================================================================
 # Admin Authentication
@@ -105,7 +105,7 @@ ADMIN_EMAIL=your-email@example.com
 # Email Service (Resend)
 # =============================================================================
 RESEND_API_KEY=your-resend-key
-CONTACT_EMAIL=contact@ansyar-world.top
+CONTACT_EMAIL=contact@ansyar.dev
 ```
 
 Copy to `.env.local` and fill in actual values.

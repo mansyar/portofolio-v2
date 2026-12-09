@@ -2,7 +2,7 @@
 
 > A portfolio website + custom CMS built with TanStack Start, Convex, and an Ubuntu Terminal-inspired design.
 
-**Domain:** [ansyar-world.top](https://ansyar-world.top)  
+**Domain:** [ansyar.dev](https://ansyar.dev)  
 **Status:** ✅ Released (v1.0)
 
 ---
@@ -154,7 +154,7 @@ JWT_PRIVATE_KEY=your-jwt-private-key
 JWKS=your-jwks-json
 
 # App
-VITE_APP_URL=https://ansyar-world.top
+VITE_APP_URL=https://ansyar.dev
 ```
 
 ---
@@ -236,8 +236,8 @@ per hour per token and recorded in the activity log as `agent@content-api`.
 
 ```bash
 # The deployment origin, i.e. VITE_CONVEX_URL. HTTP routes sit at its root:
-# https://api.ansyar-world.top/contact, never .../http/contact.
-BASE=https://api.ansyar-world.top
+# https://api.ansyar.dev/contact, never .../http/contact.
+BASE=https://api.ansyar.dev
 
 curl -X POST "$BASE/content/blog" \
   -H "Authorization: Bearer $CONTENT_API_TOKEN" \

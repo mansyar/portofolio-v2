@@ -15,7 +15,7 @@ describe("UmamiScript", () => {
     expect(script).toBeTruthy();
     expect(script?.getAttribute("data-website-id")).toBe("test-id");
     expect(script?.getAttribute("src")).toBe("https://analytics.test.com/script.js");
-    expect(script?.getAttribute("data-domains")).toBe("ansyar-world.top,www.ansyar-world.top");
+    expect(script?.getAttribute("data-domains")).toBe("ansyar.dev,www.ansyar.dev");
   });
 
   it("returns null when props/env are missing", async () => {

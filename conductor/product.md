@@ -1,7 +1,7 @@
 # Product Definition — Ansyar's Portfolio
 
 **Product:** Portfolio Website + Custom CMS
-**Domain:** ansyar-world.top
+**Domain:** ansyar.dev
 **Status:** v1.0 released (Phases 0–4 complete)
 **Owner:** Single maintainer (DevOps Engineer & Web Developer)
 

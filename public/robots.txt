@@ -2,4 +2,4 @@
 User-agent: *
 Disallow: /admin/
 
-Sitemap: https://ansyar-world.top/sitemap.xml
+Sitemap: https://ansyar.dev/sitemap.xml

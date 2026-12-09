@@ -45,7 +45,7 @@ describe("siteUrl", () => {
 
       expect(source, route).toMatch(/from "\.\.\/lib\/site"/);
       // The production site origin must not be hardcoded; the Convex host is separate.
-      expect(source, route).not.toMatch(/"https:\/\/ansyar-world\.top"/);
+      expect(source, route).not.toMatch(/"https:\/\/ansyar\.dev"/);
     }
   });
 });

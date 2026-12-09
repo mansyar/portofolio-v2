@@ -236,7 +236,7 @@ export const sendWelcomeEmail = internalAction({
 
     try {
       await resend.emails.send({
-        from: "Ansyar <newsletter@ansyar-world.top>",
+        from: "Ansyar <newsletter@ansyar.dev>",
         to: email,
         subject: "Welcome to Ansyar's Newsletter!",
         html: buildWelcomeEmailHtml(token),

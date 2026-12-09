@@ -94,7 +94,7 @@ export function AdminLogin() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="terminal-input w-full"
-                  placeholder="admin@ansyar-world.top"
+                  placeholder="admin@ansyar.dev"
                   required
                 />
               </div>

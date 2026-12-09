@@ -8,7 +8,7 @@ export const Route = createFileRoute("/sitemap.xml" as any)({
   server: {
     handlers: {
       GET: async () => {
-        const convexUrl = process.env.VITE_CONVEX_URL || "https://convex.ansyar-world.top";
+        const convexUrl = process.env.VITE_CONVEX_URL || "https://api.ansyar.dev";
         const client = new ConvexClient(convexUrl);
 
         const data = await client.query(api.sitemap.getSitemapData, {});
