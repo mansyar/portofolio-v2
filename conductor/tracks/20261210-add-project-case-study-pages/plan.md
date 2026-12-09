@@ -1,6 +1,6 @@
 # Add project case-study pages (PROGRESS Phase 10) — Implementation Plan
 
-> **Branch:** `feat/20261210-add-project-case-study-pages`
+> **Branch:** `t3/conductor-implement-project-case-study-pages`
 > **Base:** `main` @ `47a93ab86a4fc6c82b7fbc96e009ef9a15f367f7`
 >
 > Phase states are `pending`, `in_progress`, `verified`, `failed`, or `blocked`.
