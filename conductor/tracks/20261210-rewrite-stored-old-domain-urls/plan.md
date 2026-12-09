@@ -17,18 +17,15 @@
 - **Touches:** `convex/domainRewrite.ts`, `convex/__tests__/domainRewrite.test.ts`,
   `conductor/tracks/20261210-rewrite-stored-old-domain-urls/verification/phase-1.md`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P1.T1: Scanner internalQuery** — covers: FR-1 — inspect the schema first (confirm `siteSettings` shape, then cover all string values generically); implement `scanStoredDomainUrls` returning per-table/per-field counts with document ids/slugs and URL-scheme vs bare-host classification; strictly read-only
-- [ ] **P1.T2: Rewrite internalMutation** — covers: FR-2, FR-3 — implement `rewriteStoredDomainUrls` with rules R1 storage host, R2 any subdomain, R3 apex, R4 bare remainder (in that order); args `dryRun` (returns would-change counts, no writes) and `confirm` (exact value required to write); per-field change counts; patch only changed string fields, never delete
-- [ ] **P1.T3: Fixture tests** — covers: FR-4 — seed old-domain URLs across all in-scope fields (storage URLs, apex links, all four demo subdomains, analytics embed, bare mentions, HTML content); assert exact scan counts, dry-run DB unchanged, wrong/no confirm writes nothing, apply rewrites all, re-scan 0, second apply 0 changes
+- [x] **P1.T1: Scanner internalQuery** — covers: FR-1 — inspect the schema first (confirm `siteSettings` shape, then cover all string values generically); implement `scanStoredDomainUrls` returning per-table/per-field counts with document ids/slugs and URL-scheme vs bare-host classification; strictly read-only
+- [x] **P1.T2: Rewrite internalMutation** — covers: FR-2, FR-3 — implement `rewriteStoredDomainUrls` with rules R1 storage host, R2 any subdomain, R3 apex, R4 bare remainder (in that order); args `dryRun` (returns would-change counts, no writes) and `confirm` (exact value required to write); per-field change counts; patch only changed string fields, never delete
+- [x] **P1.T3: Fixture tests** — covers: FR-4 — seed old-domain URLs across all in-scope fields (storage URLs, apex links, all four demo subdomains, analytics embed, bare mentions, HTML content); assert exact scan counts, dry-run DB unchanged, wrong/no confirm writes nothing, apply rewrites all, re-scan 0, second apply 0 changes
 
-<!--
-The primary appends after acceptance:
 **Result:** verified
-**Checkpoint:** <short-sha>
+**Checkpoint:** 212ccdc
 **Evidence:** conductor/tracks/20261210-rewrite-stored-old-domain-urls/verification/phase-1.md
--->
 
 ## Phase 2: Runbook and final gate
 
