@@ -23,7 +23,7 @@
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
 | RM-4 | Add content-freshness signals to the admin dashboard | feature | medium | — | — | user |
-| RM-5 | Burn down open tech-debt issues and reconcile stale docs | chore | medium | — | — | user |
+| RM-5 | Burn down open tech-debt issues and reconcile stale docs | chore | medium | — | [20261210-burn-down-tech-debt-issues](./tracks/20261210-burn-down-tech-debt-issues/index.md) | user |
 
 ## Later
 
