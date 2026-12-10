@@ -15,17 +15,14 @@
 - **Covers:** FR-1, FR-2, AC-1
 - **Touches:** `conductor/tracks/20261211-fix-vite8-production-deploy/verification/phase-1.md`
 - **Verification:** `pnpm type-check` (sanity: tree unchanged expected green)
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P1.T1: Diagnosis inventory** — covers: FR-1 — extract the failed-run evidence (`gh run view 48552097637 --log-failed`, plus the capture-push run on 805d319), inventory `.github/workflows/deploy.yml` (triggers per job, branch filters, concurrency, timeouts) and dependabot-branch/PR run behavior, and record the table in phase evidence
-- [ ] **P1.T2: Recovery decision** — covers: FR-2 — obtain the current production backend version and bump timing from the owner via the primary agent (question tool), decide backend-first vs deploy-step CLI pin, and record the decision, rationale, and exact owner steps (if any) in phase evidence before any workflow edit
+- [x] **P1.T1: Diagnosis inventory** — covers: FR-1 — extract the failed-run evidence (`gh run view 48552097637 --log-failed`, plus the capture-push run on 805d319), inventory `.github/workflows/deploy.yml` (triggers per job, branch filters, concurrency, timeouts) and dependabot-branch/PR run behavior, and record the table in phase evidence
+- [x] **P1.T2: Recovery decision** — covers: FR-2 — obtain the current production backend version and bump timing from the owner via the primary agent (question tool), decide backend-first vs deploy-step CLI pin, and record the decision, rationale, and exact owner steps (if any) in phase evidence before any workflow edit
 
-<!--
-The primary appends after acceptance:
 **Result:** verified
-**Checkpoint:** <short-sha>
+**Checkpoint:** eeab8e4
 **Evidence:** conductor/tracks/20261211-fix-vite8-production-deploy/verification/phase-1.md
--->
 
 ## Phase 2: Harden the workflow and recover the deploy
 

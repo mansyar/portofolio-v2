@@ -6,7 +6,7 @@
   "priority": "high",
   "depends_on": [],
   "created_at": "2026-12-10T13:10:56Z",
-  "updated_at": "2026-12-10T13:16:23Z",
+  "updated_at": "2026-12-10T13:43:48Z",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "t3/fix-vite8-production-deploy",
@@ -14,11 +14,11 @@
   "base_sha": "805d319190b172c2edb5f3017a32b4aa07e3e535",
   "progress": {
     "phases_total": 3,
-    "phases_verified": 0,
+    "phases_verified": 1,
     "tasks_total": 7,
-    "tasks_done": 0
+    "tasks_done": 2
   },
-  "last_checkpoint": null,
+  "last_checkpoint": "eeab8e4",
   "review_verdict": null,
   "review_rounds": 0,
   "doc_sync": "pending",
