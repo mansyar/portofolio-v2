@@ -23,11 +23,11 @@
 | AC | Result | Evidence pointer |
 | --- | --- | --- |
 | AC-1 (RM-2 dropped; RM-5 retires at completion) | PASS | `conductor/roadmap.md` Dropped row; RM-5 Now/Next row still present, retired in the completion commit |
-| AC-2 (desktop header parity, #15) | PASS | `src/components/Header.tsx:46` `aria-current`; phase-1 evidence |
+| AC-6 (desktop header parity, #15) | PASS | `src/components/Header.tsx:46` `aria-current`; phase-1 evidence |
 | AC-3 (R1–R7 AA both themes, #3) | PASS | phase-2 evidence measured ratios, primary-recomputed |
 | AC-4 (bounded hasNext + prev/next, #6) | PASS | phase-3 evidence; `totalPages` survives only as a negative test assertion |
 | AC-5 (fade-in defined, #13) | PASS | `src/styles/variables.css` `.animate-fade-in` (3 hits incl. reduced-motion) |
-| AC-6 (coverage docs reconciled, #14) | PASS | tech-stack/workflow/prose all 40/30, `vite.config.ts` named source of truth |
+| AC-2 (coverage docs reconciled, #14) | PASS | tech-stack/workflow/prose all 40/30, `vite.config.ts` named source of truth |
 | AC-7 (branch hygiene, #14) | PASS | only `main`, `backup/local-main-before-reconcile`, track + live worktree branches remain; origin has `main` only |
 | AC-8 (final verification incl. build) | PASS | this file |
 
