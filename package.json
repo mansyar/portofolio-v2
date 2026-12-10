@@ -36,7 +36,7 @@
     "clsx": "^2.1.1",
     "convex": "1.51.2",
     "date-fns": "^4.4.0",
-    "isomorphic-dompurify": "^2.36.0",
+    "isomorphic-dompurify": "^4.10.0",
     "lowlight": "^3.3.0",
     "lucide-react": "^0.561.0",
     "marked": "^16.4.2",
