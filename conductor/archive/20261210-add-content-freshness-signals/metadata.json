@@ -1,0 +1,31 @@
+{
+  "id": "20261210-add-content-freshness-signals",
+  "title": "Add content-freshness signals to the admin dashboard",
+  "type": "feature",
+  "status": "complete",
+  "priority": "medium",
+  "depends_on": [],
+  "created_at": "2026-12-10T04:05:14Z",
+  "updated_at": "2026-12-10T05:05:00Z",
+  "spec": "spec.md",
+  "plan": "plan.md",
+  "branch": "t3/content-freshness-signals",
+  "base_branch": "main",
+  "base_sha": "4c360eb0ff59974c0305f848e7c681ac04d370cc",
+  "progress": {
+    "phases_total": 2,
+    "phases_verified": 2,
+    "tasks_total": 7,
+    "tasks_done": 7
+  },
+  "last_checkpoint": "a0796527c29e1d1a25f5d7b687e199175a8ef2c5",
+  "review_verdict": "PASS",
+  "review_rounds": 1,
+  "doc_sync": "updated",
+  "pr_url": "https://github.com/mansyar/portofolio-v2/pull/22",
+  "reverted_at": null,
+  "revert_commit": null,
+  "revert_pr_url": null,
+  "archived_at": "2026-12-10T05:05:00Z",
+  "archive_path": "conductor/archive/20261210-add-content-freshness-signals"
+}

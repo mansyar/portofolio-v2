@@ -62,6 +62,8 @@ There is one role: administrator.
   certifications), media files, contact messages, newsletter subscribers, and site
   settings.
 - Review dashboard statistics, recent messages, analytics, and the activity log.
+- Review content freshness: a stale-content queue on the dashboard (oldest first,
+  with edit links) and stale/fresh badges on the project and blog lists.
 
 ## Goals & Success Metrics
 
@@ -155,8 +157,11 @@ conflict, quality wins — but a constraint is never a reason to refuse a change
   sufficient; the trigger for revisiting is unclear.
 - **Roadmap prioritization:** Phases 6–12 in `docs/PROGRESS.md` have not been
   reconciled into a committed backlog; which of them are real is unresolved.
-- **Content freshness mechanism:** no reminder, scheduled review, or staleness signal
-  exists to prompt content updates.
+- **Content freshness mechanism:** resolved by track
+  `20261210-add-content-freshness-signals` — the admin dashboard lists stale projects
+  (90d), posts (180d), and resume (90d) oldest-first with edit links, and admin lists
+  badge each row's freshness. Signals are passive: no notifications or scheduled
+  reviews.
 
 **Recorded assumptions**
 

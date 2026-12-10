@@ -147,7 +147,7 @@ export const create = mutation({
       throw new Error(`Slug "${args.slug}" is already in use.`);
     }
 
-    const id = await ctx.db.insert("projects", args);
+    const id = await ctx.db.insert("projects", { ...args, updatedAt: Date.now() });
 
     await ctx.runMutation(internal.activity.log, {
       actorEmail: (await requireAdmin(ctx)).email,
@@ -208,7 +208,7 @@ export const update = mutation({
     );
 
     if (Object.keys(cleanUpdates).length > 0) {
-      await ctx.db.patch(id, cleanUpdates);
+      await ctx.db.patch(id, { ...cleanUpdates, updatedAt: Date.now() });
 
       const project = await ctx.db.get(id);
       await ctx.runMutation(internal.activity.log, {

@@ -4,6 +4,7 @@ import { api } from "../../../convex/_generated/api";
 import { StatCard } from "@/components/ui/stat-card";
 import { Briefcase, Code2, PenTool, MessageSquare, Plus, ArrowRight, Clock } from "lucide-react";
 import { AnalyticsWidget } from "@/components/features/AnalyticsWidget";
+import { format } from "date-fns";
 
 export const Route = createFileRoute("/admin/")({
   component: Dashboard,
@@ -12,6 +13,7 @@ export const Route = createFileRoute("/admin/")({
 export function Dashboard() {
   const stats = useQuery(api.dashboard.getStats);
   const recentMessages = useQuery(api.dashboard.getRecentMessages);
+  const freshness = useQuery(api.dashboard.getFreshnessSummary, {});
 
   if (!stats) {
     return (
@@ -62,6 +64,107 @@ export function Dashboard() {
             stats.unreadMessages > 0 ? "var(--color-terminal-red)" : "var(--color-terminal-green)"
           }
         />
+      </section>
+
+      {/* Content Freshness */}
+      <section aria-labelledby="content-freshness-heading" className="space-y-4">
+        <h2
+          id="content-freshness-heading"
+          className="text-xl font-bold font-mono text-(--color-ubuntu-orange)"
+        >
+          Content Freshness
+        </h2>
+
+        {freshness === undefined ? (
+          <div
+            data-testid="freshness-skeleton"
+            className="h-48 bg-(--color-surface) rounded-lg border border-(--color-border) animate-pulse"
+          />
+        ) : (
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="card p-4">
+                <p className="text-xs font-mono text-(--color-text-secondary)">Projects</p>
+                <p className="mt-1 font-bold">
+                  {freshness.projects.staleCount} stale / {freshness.projects.total} total
+                </p>
+              </div>
+              <div className="card p-4">
+                <p className="text-xs font-mono text-(--color-text-secondary)">Posts</p>
+                <p className="mt-1 font-bold">
+                  {freshness.posts.staleCount} stale / {freshness.posts.total} total
+                </p>
+              </div>
+              <div className="card p-4">
+                <p className="text-xs font-mono text-(--color-text-secondary)">Resume</p>
+                <p className="mt-1 font-bold">
+                  {freshness.resume.present
+                    ? `${freshness.resume.staleCount} stale / ${freshness.resume.total} total`
+                    : "Absent"}
+                </p>
+              </div>
+            </div>
+
+            {freshness.staleItems.length === 0 ? (
+              <div className="card p-8 text-center text-(--color-text-secondary) font-mono text-sm">
+                All fresh — no stale content to review.
+              </div>
+            ) : (
+              <div className="card p-0 overflow-hidden">
+                <div className="divide-y divide-(--color-border)">
+                  {freshness.staleItems.map((item) => (
+                    <div
+                      key={`${item.type}-${item.id}`}
+                      className="p-4 flex items-center justify-between gap-4 hover:bg-(--color-surface) transition-colors"
+                    >
+                      <div className="min-w-0">
+                        <div className="font-bold text-(--color-text-primary) truncate">
+                          {item.title}
+                        </div>
+                        <div className="text-xs font-mono text-(--color-text-secondary) mt-1">
+                          {item.type === "project"
+                            ? "Project"
+                            : item.type === "post"
+                              ? "Post"
+                              : "Resume"}{" "}
+                          · {item.ageDays}d · Updated{" "}
+                          {format(item.effectiveTimestamp, "d MMM yyyy")}
+                        </div>
+                      </div>
+                      {item.type === "project" ? (
+                        <Link
+                          to="/admin/projects/$id"
+                          params={{ id: item.id }}
+                          className="shrink-0 text-xs text-(--color-text-secondary) hover:text-(--color-ubuntu-orange) transition-colors font-mono"
+                          aria-label={`Edit ${item.title}`}
+                        >
+                          [edit]
+                        </Link>
+                      ) : item.type === "post" ? (
+                        <Link
+                          to="/admin/blog/$id"
+                          params={{ id: item.id }}
+                          className="shrink-0 text-xs text-(--color-text-secondary) hover:text-(--color-ubuntu-orange) transition-colors font-mono"
+                          aria-label={`Edit ${item.title}`}
+                        >
+                          [edit]
+                        </Link>
+                      ) : (
+                        <Link
+                          to="/admin/resume"
+                          className="shrink-0 text-xs text-(--color-text-secondary) hover:text-(--color-ubuntu-orange) transition-colors font-mono"
+                          aria-label={`Edit ${item.title}`}
+                        >
+                          [edit]
+                        </Link>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
+        )}
       </section>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

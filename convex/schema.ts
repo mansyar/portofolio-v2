@@ -45,6 +45,7 @@ export default defineSchema({
     role: v.optional(v.string()),
     timeline: v.optional(v.string()),
     metrics: v.optional(v.string()),
+    updatedAt: v.optional(v.number()),
   })
     .index("by_slug", ["slug"])
     .index("by_featured", ["isFeatured"])
@@ -79,6 +80,7 @@ export default defineSchema({
     readingTime: v.optional(v.number()),
     publishedAt: v.optional(v.number()), // timestamp
     scheduledAt: v.optional(v.number()), // timestamp for scheduled publish
+    updatedAt: v.optional(v.number()),
   })
     .index("by_slug", ["slug"])
     .index("by_status", ["status"])
@@ -112,6 +114,7 @@ export default defineSchema({
     websiteUrl: v.optional(v.string()),
     services: v.optional(v.array(v.string())),
     interests: v.optional(v.array(v.string())),
+    updatedAt: v.optional(v.number()),
   }),
 
   // Work Experiences

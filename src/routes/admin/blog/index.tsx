@@ -7,6 +7,7 @@ import { format } from "date-fns";
 import { useSelection } from "@/hooks/use-selection";
 import { BulkActionBar } from "@/components/ui/BulkActionBar";
 import { useToastMutation } from "@/hooks/use-toast-mutation";
+import { FreshnessBadge } from "@/components/features/FreshnessBadge";
 
 export const Route = createFileRoute("/admin/blog/")({
   component: BlogAdmin,
@@ -166,14 +167,17 @@ function BlogAdmin() {
                     </div>
                   </td>
                   <td className="p-4">
-                    <button
-                      type="button"
-                      onClick={() => handleToggle(post._id)}
-                      className={`admin-badge ${post.status === "published" ? "success" : "neutral"} cursor-pointer flex items-center gap-1`}
-                    >
-                      {post.status === "published" ? <Globe size={10} /> : <EyeOff size={10} />}
-                      {post.status.toUpperCase()}
-                    </button>
+                    <div className="flex flex-col gap-1 items-start">
+                      <button
+                        type="button"
+                        onClick={() => handleToggle(post._id)}
+                        className={`admin-badge ${post.status === "published" ? "success" : "neutral"} cursor-pointer flex items-center gap-1`}
+                      >
+                        {post.status === "published" ? <Globe size={10} /> : <EyeOff size={10} />}
+                        {post.status.toUpperCase()}
+                      </button>
+                      <FreshnessBadge item={post} kind="post" />
+                    </div>
                   </td>
                   <td className="p-4">
                     <div className="flex items-center gap-2 text-xs text-(--color-text-secondary) font-mono">
