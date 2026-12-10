@@ -37,18 +37,15 @@
   `.github/workflows/`, `src/`,
   `conductor/tracks/20261210-vite8-convex-upgrades-dependabot/verification/phase-2.md`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm build && docker build -f docker/Dockerfile .`
-- **Status:** in_progress
+- **Status:** verified
 
-- [ ] **P2.T1: Upgrade inventory** — covers: FR-3 — re-verify environment gates (Node ≥22.12 in CI/Dockerfiles/workflows), grep for removed APIs (`useSession`, `.inputValidator()`, `@tanstack/nitro-v2-vite-plugin`) across `src/`/`convex/`/config, and record the target coherent `@tanstack/*` snapshot (latest react-start + its pinned siblings) and plugin compat versions in phase evidence before bumping anything
-- [ ] **P2.T2: Coherent family bump** — covers: FR-3 — bump `vite` to ^8.x and the `@tanstack/*` router/start family together to the inventoried snapshot (preserving exact-pin style), align `@vitejs/plugin-react`, `@tailwindcss/vite`, and `vite-tsconfig-paths` as required, and apply any Vite 8 breaking config changes in `vite.config.ts`; review the lockfile diff for family coherence (no skipped siblings)
-- [ ] **P2.T3: Gate, Docker, and SSR smoke** — covers: FR-3, FR-6, FR-7 — run the Phase 2 Verification exactly as written (including Docker build), then smoke the built app (preview/boot the built server and record `GET /` status plus a server-function-backed route); on failure after documented attempts, stop and report blocked with evidence instead of forcing
+- [x] **P2.T1: Upgrade inventory** — covers: FR-3 — re-verify environment gates (Node ≥22.12 in CI/Dockerfiles/workflows), grep for removed APIs (`useSession`, `.inputValidator()`, `@tanstack/nitro-v2-vite-plugin`) across `src/`/`convex/`/config, and record the target coherent `@tanstack/*` snapshot (latest react-start + its pinned siblings) and plugin compat versions in phase evidence before bumping anything
+- [x] **P2.T2: Coherent family bump** — covers: FR-3 — bump `vite` to ^8.x and the `@tanstack/*` router/start family together to the inventoried snapshot (preserving exact-pin style), align `@vitejs/plugin-react`, `@tailwindcss/vite`, and `vite-tsconfig-paths` as required, and apply any Vite 8 breaking config changes in `vite.config.ts`; review the lockfile diff for family coherence (no skipped siblings)
+- [x] **P2.T3: Gate, Docker, and SSR smoke** — covers: FR-3, FR-6, FR-7 — run the Phase 2 Verification exactly as written (including Docker build), then smoke the built app (preview/boot the built server and record `GET /` status plus a server-function-backed route); on failure after documented attempts, stop and report blocked with evidence instead of forcing
 
-<!--
-The primary appends after acceptance:
-**Result:** verified
-**Checkpoint:** <short-sha>
+**Result:** verified (implementer chain exit 0 ×2 + SSR smoke; independent verifier pass, attempt 1)
+**Checkpoint:** 48bfbd1
 **Evidence:** conductor/tracks/20261210-vite8-convex-upgrades-dependabot/verification/phase-2.md
--->
 
 ## Phase 3: Convex bump, backend runbook, and docs
 
@@ -60,7 +57,7 @@ The primary appends after acceptance:
 - **Touches:** `package.json`, `pnpm-lock.yaml`, `convex/`, `conductor/tech-stack.md`,
   `conductor/tracks/20261210-vite8-convex-upgrades-dependabot/verification/phase-3.md`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm build && docker build -f docker/Dockerfile .`
-- **Status:** pending
+- **Status:** in_progress
 
 - [ ] **P3.T1: Convex client bump** — covers: FR-4 — bump `convex` to the latest compatible 1.x and align `@convex-dev/auth`, `@convex-dev/react-query`, and `convex-test` to compatible versions; fix any deprecated-API fallout surfaced by type-check/tests
 - [ ] **P3.T2: Compat verification** — covers: FR-4, FR-6, FR-7 — run the Phase 3 Verification exactly as written (including Docker build and coverage gate); record the client↔backend compatibility evidence available in-track (local/CI deploy path) and any blocked findings with evidence
