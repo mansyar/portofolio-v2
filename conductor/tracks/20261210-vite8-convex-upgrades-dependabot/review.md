@@ -91,10 +91,10 @@ All 9 tasks (P1.T1–P3.T3) checked `[x]` and actually implemented; each phase v
 
 ## Doc sync
 
-`pending` — post-review sync: F-2 tech-stack corrections (this fix round) complete the sync; field updated on fix commit.
+`updated` — F-2 corrections applied in fix round 1 (Constraints, workspace bullet, Upgrade Policy, Open Questions 1/4/5 → Resolved), on top of the pre-review doc-sync commit `15782cf`. Evidence: `verification/phase-R1.md`.
 
 ## History
 
 | Round | Verdict | Critical | High | Medium | Low | Fixed |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | PASS WITH FINDINGS | 0 | 0 | 0 | 2 | 0 |
+| 1 | PASS WITH FINDINGS | 0 | 0 | 0 | 2 | 2 (F-1, F-2 via trivial-fix fast path; verification/phase-R1.md) |

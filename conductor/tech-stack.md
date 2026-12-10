@@ -292,12 +292,14 @@ content routes answer 401.
 
 - **Self-hosting is load-bearing.** Convex, R2, Umami, and Coolify are all
   owner-operated. There is no managed fallback for any of them.
-- **The `convex` CLI is pinned to `1.31.2`, matching the self-hosted backend.** Do not
-  upgrade it on its own. `convex deploy` pushes an `appDefinition` whose schema is tied
-  to the backend's protocol; a newer CLI against an older backend fails with
-  `BadJsonBody: appDefinition: missing field 'functions'`. `docs/PROGRESS.md` records the
-  same class of failure ("Convex Version Alignment") from an earlier misalignment.
-  Upgrading requires upgrading the self-hosted backend first, then the CLI.
+- **Convex client and backend are version-paired.** The client is at `convex` 1.51.2
+  (track `20261210-vite8-convex-upgrades-dependabot` Phase 3); the self-hosted backend
+  bump is pending and owner-operated via that track's Phase 3 runbook (backup/export →
+  bump the `convex-backend` image → `convex deploy` → smoke checks). Until the backend
+  is bumped, do not `convex deploy` functions with the new CLI: a newer CLI against an
+  older backend fails with `BadJsonBody: appDefinition: missing field 'functions'`
+  (`docs/PROGRESS.md` records the same class of failure from an earlier misalignment).
+  Any future upgrade requires upgrading the self-hosted backend first, then the CLI.
 - **No `any`.** Enforced at error level by Biome (`noExplicitAny`); keep it an error,
   never a warning.
 - **Committed generated code.** `convex/_generated/` and `src/routeTree.gen.ts` are
@@ -308,8 +310,9 @@ content routes answer 401.
   `use-toast-mutation`, except the two public writes above, which must reach Convex
   over HTTP so their limit can be keyed on the connection. Deviating elsewhere breaks
   the SSR + reactivity model.
-- **Single package, no workspace.** `pnpm-workspace.yaml` exists solely to carry
-  `allowBuilds` (esbuild, sharp) and declares no `packages:`. Do not add a `packages:` key
+- **Single package, no workspace.** `pnpm-workspace.yaml` carries `allowBuilds`
+  (esbuild, sharp) and `minimumReleaseAgeExclude` entries for freshly released pins
+  (`convex`, `@convex-dev/auth`); it declares no `packages:`. Do not add a `packages:` key
   or introduce a monorepo without a product-level decision.
 
 ## Rejected Alternatives and Why
@@ -325,13 +328,16 @@ content routes answer 401.
 
 ## Upgrade and Maintenance Policy
 
-- **Reactive, not scheduled.** Dependencies are bumped when work touches them. There is
-  no Renovate/Dependabot configuration; adding one is an open question.
+- **Dependabot proposals, green-gate merges.** `.github/dependabot.yml` (landed in
+  track `20261210-vite8-convex-upgrades-dependabot` Phase 1) opens weekly npm PRs —
+  minor/patch grouped, majors individual, open-PR limit 5, no auto-merge. Proposals
+  merge only behind the green-baseline gate below.
 - **Modernization is complete but bounded.** Track `20261024-tooling-modernization`
-  closed the staged work in the table above. What remains is a hard boundary, not a
-  preference: the TanStack Router family cannot advance past its current versions until
-  **Vite 8** lands, because `@tanstack/react-start` 1.169 declares `vite: ">=8.0.0"` as a
-  peer. That upgrade is its own track.
+  closed the staged work in the table above, and track
+  `20261210-vite8-convex-upgrades-dependabot` lifted the two held families (Vite 8 /
+  TanStack Start, then the Convex client). What remains bounded: the owner-operated
+  backend bump follows the Phase 3 runbook, and Nitro stays on its alpha pin until
+  stabilization (see the modernization table).
 - **Convex schema changes** ship through `convex deploy` in the CI deploy stage; there is
   no manual production migration path.
 - **Breaking upgrades require a green baseline first.** Verify with
@@ -341,23 +347,25 @@ content routes answer 401.
 
 **Open questions**
 
-1. **Automated dependency updates.** No Renovate or Dependabot config exists. Should
-   one be added, and at what cadence?
-2. **Coverage threshold trajectory.** The floor is now a ratchet at 40% lines / 30%
+1. **Coverage threshold trajectory.** The floor is now a ratchet at 40% lines / 30%
    functions, enforced by `vite.config.ts` (the source of truth). What is the intended destination, and should it apply to new code only
    (changed lines) rather than the whole project?
-3. **`convex` script wrapper.** `convex dev` and `convex deploy` are invoked directly by
+2. **`convex` script wrapper.** `convex dev` and `convex deploy` are invoked directly by
    README and CI. Should they get `package.json` scripts?
-4. **Vite 8 migration.** The TanStack Router family is held back by `react-start` 1.169's
-   Vite 8 peer requirement. When should that upgrade happen, and what does it cost - the
-   router generator also rejects `createFileRoute("/feed.xml" as any)`, so the two
-   XML routes may need converting to Escape routes first.
-5. **Convex CLI/backend upgrade.** The CLI is pinned to `1.31.2` to match the self-hosted
-   backend. When the backend is upgraded, the CLI follows in the same change; until then
-   `convex deploy` fails with `appDefinition: missing field 'functions'`.
 
 **Resolved**
 
+- *Automated dependency updates.* Dependabot landed in track
+  `20261210-vite8-convex-upgrades-dependabot` Phase 1: `.github/dependabot.yml`, npm
+  at `/`, weekly, minor/patch grouped, majors individual, no auto-merge.
+- *Vite 8 migration.* Landed in the same track's Phase 2: Vite `^8.4.2` with
+  `@tanstack/react-start` 1.170.1 (exact snapshot). The router generator's rejection of
+  `createFileRoute("/feed.xml" as any)` was resolved by dropping the casts; both XML
+  routes serve 200 in SSR smoke.
+- *Convex CLI/backend upgrade.* Client landed at `convex` 1.51.2 in Phase 3 of the
+  same track; the backend bump is owner-operated via the Phase 3 runbook and remains
+  pending (see Constraints). `@convex-dev/auth` 2.x was trialled and rejected (breaks
+  the current API surface); 0.0.100 is the adopted line.
 - *TypeScript 7 readiness.* TypeScript 7.0.2 type-checks the whole project - TanStack
   Start generated route types, Convex codegen, and `vite-tsconfig-paths` - with no source
   changes. The single incompatibility was `baseUrl`, which TypeScript 7 removed; `paths`

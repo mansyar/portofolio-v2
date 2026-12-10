@@ -12,11 +12,12 @@ interface ErrorFallbackProps {
 export function ErrorFallback({ error, reset, title = "SYSTEM_ERROR" }: ErrorFallbackProps) {
   const message =
     error instanceof Error
-      ? error.message
+      ? error.message || "An unexpected error occurred."
       : typeof error === "string" && error
         ? error
         : "An unexpected error occurred.";
-  const digestValue = (error as { digest?: unknown } | null | undefined)?.digest;
+  const digestValue =
+    typeof error === "object" && error !== null && "digest" in error ? error.digest : undefined;
   const digest = typeof digestValue === "string" ? digestValue : undefined;
   return (
     <div className="flex min-h-[400px] flex-col items-center justify-center p-6 text-center animate-in fade-in duration-500">
