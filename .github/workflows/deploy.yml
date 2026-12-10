@@ -84,8 +84,9 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       # Pinned to the last proven backend pairing (RM-10); remove the pin after the owner bumps the backend per the RM-7 runbook.
+      # Via npx, not pnpm dlx: dlx refuses esbuild's build script in CI (ERR_PNPM_IGNORED_BUILDS).
       - name: Deploy Convex Schema
-        run: pnpm dlx convex@1.31.2 deploy --cmd 'echo deployed'
+        run: npx -y convex@1.31.2 deploy --cmd 'echo deployed'
         env:
           CONVEX_SELF_HOSTED_URL: ${{ secrets.CONVEX_SELF_HOSTED_URL }}
           CONVEX_SELF_HOSTED_ADMIN_KEY: ${{ secrets.CONVEX_SELF_HOSTED_ADMIN_KEY }}
