@@ -3,12 +3,21 @@ import { Button } from "./button";
 import { Link } from "@tanstack/react-router";
 
 interface ErrorFallbackProps {
-  error: Error & { digest?: string };
+  // TanStack Router now types errorComponent props as `unknown`.
+  error: unknown;
   reset?: () => void;
   title?: string;
 }
 
 export function ErrorFallback({ error, reset, title = "SYSTEM_ERROR" }: ErrorFallbackProps) {
+  const message =
+    error instanceof Error
+      ? error.message
+      : typeof error === "string" && error
+        ? error
+        : "An unexpected error occurred.";
+  const digestValue = (error as { digest?: unknown } | null | undefined)?.digest;
+  const digest = typeof digestValue === "string" ? digestValue : undefined;
   return (
     <div className="flex min-h-[400px] flex-col items-center justify-center p-6 text-center animate-in fade-in duration-500">
       <div className="mb-6 rounded-full border border-(--color-border) bg-(--color-surface-dark) p-4 shadow-lg shadow-red-500/10">
@@ -29,10 +38,8 @@ export function ErrorFallback({ error, reset, title = "SYSTEM_ERROR" }: ErrorFal
           <span>error_stack.log</span>
         </div>
         <pre className="overflow-x-auto font-mono text-xs leading-relaxed text-(--color-terminal-red)">
-          <code>{error.message || "An unexpected error occurred."}</code>
-          {error.digest && (
-            <div className="mt-2 text-(--color-text-secondary)">Digest: {error.digest}</div>
-          )}
+          <code>{message}</code>
+          {digest && <div className="mt-2 text-(--color-text-secondary)">Digest: {digest}</div>}
         </pre>
       </div>
 
