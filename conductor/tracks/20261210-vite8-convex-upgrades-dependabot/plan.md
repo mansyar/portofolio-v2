@@ -1,6 +1,6 @@
 # Plan Vite 8 / Convex upgrades and add dependency-update automation — Implementation Plan
 
-> **Branch:** `chore/20261210-vite8-convex-upgrades-dependabot`
+> **Branch:** `t3/vite8-convex-upgrades-dependabot`
 > **Base:** `main` @ `272956fdb89460afe0b21c4c95eda12d5dc60af0`
 >
 > Phase states are `pending`, `in_progress`, `verified`, `failed`, or `blocked`.

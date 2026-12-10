@@ -6,7 +6,7 @@
 
 **Type:** `chore`
 **Priority:** `medium`
-**Branch:** `chore/20261210-vite8-convex-upgrades-dependabot`
+**Branch:** `t3/vite8-convex-upgrades-dependabot`
 **Depends on:** `none`
 
 ## Artifacts
