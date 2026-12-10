@@ -21,7 +21,7 @@ export function NotFound() {
         <div className="flex justify-center">
           <Link
             to="/"
-            className="px-6 py-2 bg-(--color-ubuntu-orange) text-white font-bold rounded hover:opacity-90 transition-opacity"
+            className="px-6 py-2 bg-(--color-ubuntu-orange-filled) text-white font-bold rounded hover:opacity-90 transition-opacity"
           >
             Return Home
           </Link>

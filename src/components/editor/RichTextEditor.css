@@ -63,7 +63,8 @@
 }
 
 .toolbar-btn.is-active {
-  background: var(--color-ubuntu-orange);
+  /* R4: filled-orange token so the white label clears AA (5.36:1). */
+  background: var(--color-ubuntu-orange-filled);
   color: white;
 }
 

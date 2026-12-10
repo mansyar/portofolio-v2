@@ -201,6 +201,9 @@ function Contact() {
                 >
                   Message
                 </label>
+                {/* R6: this textarea keeps the fixed-dark surface in both
+                    themes, so its text/placeholder pin to the dark values
+                    (white 16.39:1, warm grey 6.89:1 on #3d0a2e). */}
                 <textarea
                   id="message"
                   name="message"
@@ -208,7 +211,7 @@ function Contact() {
                   onChange={handleChange}
                   required
                   rows={5}
-                  className="flex w-full rounded-md border border-(--color-border) bg-(--color-surface-dark) px-3 py-2 font-sans text-sm text-(--color-text-primary) placeholder:text-gray-500 focus-visible:ring-1 focus-visible:ring-(--color-ubuntu-orange) focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex w-full rounded-md border border-(--color-border) bg-(--color-surface-dark) px-3 py-2 font-sans text-sm text-(--color-text-primary-dark) placeholder:text-(--color-warm-grey) focus-visible:ring-1 focus-visible:ring-(--color-ubuntu-orange) focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                   placeholder="Tell me about your project..."
                 />
               </div>

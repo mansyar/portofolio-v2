@@ -1,6 +1,18 @@
 :root {
   /* Primary Colors (Ubuntu-inspired) */
-  --color-ubuntu-orange: #e95420;
+  --color-ubuntu-orange: #ea5927;
+  /* R1/R4 (issue #3): one orange cannot clear 4.5:1 both as text on the dark
+     surfaces (needs L >= 0.219) and under white label text (needs L <= 0.183),
+     so the roles split. -dark/-light are the accent-text values per theme
+     (light = the darker #c03d10 hover precedent: 5.36:1 on #ffffff;
+     -dark is nudged from #e95420 to #ea5927 so accent text also clears 4.5:1
+     on the dark surface #3d0a2e, where #e95420 measured 4.49:1);
+     -filled is the surface value wherever white text sits on orange, in both
+     themes. Fixed-dark surfaces pin to -dark (see globals.css admin pin). */
+  --color-ubuntu-orange-dark: #ea5927;
+  --color-ubuntu-orange-light: #c03d10;
+  --color-ubuntu-orange-filled: #c03d10;
+  --color-ubuntu-orange-filled-hover: #a9340b;
   --color-ubuntu-purple: #772953;
   --color-aubergine: #2c001e;
   --color-warm-grey: #aea79f;
@@ -9,9 +21,22 @@
   --color-terminal-bg-dark: #300a24;
   --color-terminal-bg-light: #ffffff;
   --color-terminal-green: #4e9a06;
-  --color-terminal-red: #cc0000;
+  /* R3: light-theme green is darkened (5.23:1 on #f5f5f5) because #4e9a06
+     falls to 3.24:1 there; fixed-dark surfaces pin to -dark. */
+  --color-terminal-green-dark: #4e9a06;
+  --color-terminal-green-light: #3a7404;
+  /* R5: the base red is the dark-theme value — #cc0000 reaches only 2.32:1 on
+     the admin badge-error blend over #3d0a2e, while #e68080 clears 5.05:1.
+     -light keeps the original #cc0000 for light surfaces (5.40:1+) and as the
+     fill under white text (5.89:1, see BulkActionBar.css). */
+  --color-terminal-red: #e68080;
+  --color-terminal-red-dark: #e68080;
+  --color-terminal-red-light: #cc0000;
   --color-terminal-yellow: #c4a000;
   --color-terminal-cyan: #06989a;
+  /* R2: light-theme cyan darkened to #05767a (4.97:1 on #f5f5f5). */
+  --color-terminal-cyan-dark: #06989a;
+  --color-terminal-cyan-light: #05767a;
 
   /* Neutral Colors */
   --color-text-primary-dark: #ffffff;
@@ -25,6 +50,17 @@
      luminance): 5.1:1 on #f5f5f5, 5.6:1 on #ffffff. */
   --color-text-secondary-light: #6e675f;
   --color-text-secondary-dark: #aea79f;
+  /* R6: placeholders render at full opacity (input.css); the light value must
+     also clear 4.5:1 on the darkened input-wrapper blend (rgba(0,0,0,.2) over
+     #f5f5f5 = #c4c4c4), where the secondary-light grey only reaches 3.20:1.
+     #524c45 clears 4.86:1 there and stays visibly lighter than typed text. */
+  --color-placeholder-text-dark: #aea79f;
+  --color-placeholder-text-light: #524c45;
+  --color-placeholder-text: var(--color-placeholder-text-dark);
+  /* R7: admin badge-success text — #4e9a06 reaches only 3.88:1 on its own
+     rgba(46,204,113,.15) blend over #3d0a2e; this brightened green clears
+     4.77:1 on the same blend. Admin-only (the shell is always dark). */
+  --color-badge-success-text: #69a92b;
   --color-border: #5e2750;
   --color-surface-dark: #3d0a2e;
   --color-surface-light: #f5f5f5;
@@ -54,8 +90,9 @@
   --animation-blink-interval: 500ms;
 
   /* Focus Ring (FR-7): Ubuntu orange clears 3:1 against every surface in both
-     themes — dark #300a24: 4.8:1, dark surface #3d0a2e: 4.5:1, aubergine
-     #2c001e: 5.1:1, light #ffffff: 3.7:1, light surface #f5f5f5: 3.3:1.
+     themes — dark #300a24: 5.0:1, dark surface #3d0a2e: 4.7:1, aubergine
+     #2c001e: 5.3:1; light uses --color-ubuntu-orange-light (#c03d10):
+     #ffffff: 5.4:1, #f5f5f5: 4.9:1.
      Pair: the ring colour and its visible offset; components must use these
      tokens, never raw hex. */
   --focus-ring-color: var(--color-ubuntu-orange);
@@ -105,6 +142,13 @@
     --color-surface: var(--color-surface-light);
     /* FR-9: darker warm grey so muted text clears 4.5:1 on the light surfaces. */
     --color-text-secondary: var(--color-text-secondary-light);
+    /* R1/R2/R3/R5/R6: darker accents/placeholder so they clear AA on light
+       surfaces (see the token comments at the top of this file). */
+    --color-ubuntu-orange: var(--color-ubuntu-orange-light);
+    --color-terminal-green: var(--color-terminal-green-light);
+    --color-terminal-cyan: var(--color-terminal-cyan-light);
+    --color-terminal-red: var(--color-terminal-red-light);
+    --color-placeholder-text: var(--color-placeholder-text-light);
   }
 }
 
@@ -115,6 +159,12 @@
   --color-surface: var(--color-surface-light);
   /* FR-9: darker warm grey so muted text clears 4.5:1 on the light surfaces. */
   --color-text-secondary: var(--color-text-secondary-light);
+  /* R1/R2/R3/R5/R6: same light accent values as the media block above. */
+  --color-ubuntu-orange: var(--color-ubuntu-orange-light);
+  --color-terminal-green: var(--color-terminal-green-light);
+  --color-terminal-cyan: var(--color-terminal-cyan-light);
+  --color-terminal-red: var(--color-terminal-red-light);
+  --color-placeholder-text: var(--color-placeholder-text-light);
 }
 
 /* Manual Dark Mode Override */
@@ -128,4 +178,12 @@
      overrode the base :root because of source order. #aea79f is
      ~7.39:1 on #300a24; the leaked light value was ~3.15:1. */
   --color-text-secondary: var(--color-text-secondary-dark);
+  /* R1/R2/R3/R5/R6: re-pin every accent the light blocks override, for the
+     same manual-dark-under-OS-light reason — otherwise the darker light
+     accents (and the original #cc0000 red) leak onto the dark surfaces. */
+  --color-ubuntu-orange: var(--color-ubuntu-orange-dark);
+  --color-terminal-green: var(--color-terminal-green-dark);
+  --color-terminal-cyan: var(--color-terminal-cyan-dark);
+  --color-terminal-red: var(--color-terminal-red-dark);
+  --color-placeholder-text: var(--color-placeholder-text-dark);
 }

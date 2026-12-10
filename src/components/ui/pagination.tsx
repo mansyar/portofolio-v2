@@ -42,7 +42,7 @@ export function Pagination({
           className={cn(
             "px-3 py-1 border rounded transition-colors",
             currentPage === page
-              ? "bg-(--color-ubuntu-orange) text-white border-(--color-ubuntu-orange)"
+              ? "bg-(--color-ubuntu-orange-filled) text-white border-(--color-ubuntu-orange-filled)"
               : "border-(--color-border) hover:bg-(--color-surface)"
           )}
         >
