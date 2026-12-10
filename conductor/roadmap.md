@@ -21,7 +21,7 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-4 | Add content-freshness signals to the admin dashboard | feature | medium | — | — | user |
+| RM-4 | Add content-freshness signals to the admin dashboard | feature | medium | — | [20261210-add-content-freshness-signals](./tracks/20261210-add-content-freshness-signals/index.md) | user |
 
 ## Later
 
