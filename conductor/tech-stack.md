@@ -268,8 +268,9 @@ content routes answer 401.
 
 - **`updatedAt` maintenance.** `projects`, `blogPosts`, and `resumeProfile` carry an
   optional `updatedAt` set on create and bumped by content-edit mutations only
-  (project create/update, post create/update/scheduled-publish, resume profile
-  update). Bulk visibility/feature toggles deliberately do not bump it. No backfill:
+  (project create/update, post create/update/scheduled-publish — including the agent
+  content-API create/update — resume profile update). Bulk visibility/feature
+  toggles deliberately do not bump it. No backfill:
   pre-existing rows fall back to `publishedAt` (posts) or `_creationTime`.
 - **One pure shared module.** `convex/lib/freshness.ts` has no Convex imports and is
   imported by both server queries and client components: thresholds (90d

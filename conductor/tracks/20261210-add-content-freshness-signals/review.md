@@ -5,7 +5,7 @@
 - **Branch:** `t3/content-freshness-signals`
 - **Range:** `4c360eb0ff59974c0305f848e7c681ac04d370cc..a0796527c29e1d1a25f5d7b687e199175a8ef2c5`
 - **Date:** `2026-12-10`
-- **Verdict:** `PASS WITH FINDINGS`
+- **Verdict:** `PASS`
 
 ## Summary
 
@@ -94,10 +94,10 @@ Both phases carry Result/Checkpoint/Evidence; all 7 tasks are `[x]` and implemen
 
 ## Doc sync
 
-`pending`
+`updated` — pre-review sync (`7d71841`) added the freshness capability to `product.md` and a dated tech-stack note; post-review sync amended the tech-stack note to name agent content-API `updatedAt` maintenance (F1 fix).
 
 ## History
 
 | Round | Verdict | Critical | High | Medium | Low | Fixed |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | PASS WITH FINDINGS | 0 | 0 | 1 | 1 | 0 |
+| 1 | PASS WITH FINDINGS → PASS | 0 | 0 | 1 | 1 | 2 (F1, F2 fixed via trivial-fix fast path, `verification/phase-R1.md`; no delta re-review required — Medium/Low only) |
