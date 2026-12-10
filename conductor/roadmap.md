@@ -16,7 +16,6 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-10 | Fix failed Vite 8 production deploy and add post-deploy smoke checks | bug | high | — | [20261211-fix-vite8-production-deploy](./tracks/20261211-fix-vite8-production-deploy/index.md) | user |
 
 ## Next
 
