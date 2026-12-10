@@ -57,6 +57,18 @@ describe("ProjectForm", () => {
     expect(screen.getByLabelText(/Challenge \(Markdown\)/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Approach \(Markdown\)/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Outcome \(Markdown\)/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Role/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Timeline/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Metrics \(Markdown\)/i)).toBeInTheDocument();
+
+    // The new fields sit after Outcome in the narrative group.
+    const outcome = screen.getByLabelText(/Outcome \(Markdown\)/i);
+    for (const label of [/Role/i, /Timeline/i, /Metrics \(Markdown\)/i]) {
+      expect(
+        outcome.compareDocumentPosition(screen.getByLabelText(label)) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
+    }
   });
 
   it("populates case study fields in edit mode", () => {
@@ -77,6 +89,9 @@ describe("ProjectForm", () => {
       challenge: "Hard problem",
       approach: "Smart solution",
       outcome: "Great success",
+      role: "Solo developer",
+      timeline: "Jan 2026 - Mar 2026",
+      metrics: "- Cut build time by 50%",
     };
 
     render(<ProjectForm mode="edit" initialData={initialData} />);
@@ -84,6 +99,9 @@ describe("ProjectForm", () => {
     expect(screen.getByLabelText(/Challenge/i)).toHaveValue("Hard problem");
     expect(screen.getByLabelText(/Approach/i)).toHaveValue("Smart solution");
     expect(screen.getByLabelText(/Outcome/i)).toHaveValue("Great success");
+    expect(screen.getByLabelText(/Role/i)).toHaveValue("Solo developer");
+    expect(screen.getByLabelText(/Timeline/i)).toHaveValue("Jan 2026 - Mar 2026");
+    expect(screen.getByLabelText(/Metrics/i)).toHaveValue("- Cut build time by 50%");
   });
 
   it("submits case study data", async () => {
@@ -97,6 +115,13 @@ describe("ProjectForm", () => {
     fireEvent.change(screen.getByLabelText(/Challenge/i), { target: { value: "The Challenge" } });
     fireEvent.change(screen.getByLabelText(/Approach/i), { target: { value: "The Approach" } });
     fireEvent.change(screen.getByLabelText(/Outcome/i), { target: { value: "The Outcome" } });
+    fireEvent.change(screen.getByLabelText(/Role/i), { target: { value: "  Solo developer  " } });
+    fireEvent.change(screen.getByLabelText(/Timeline/i), {
+      target: { value: "  Jan 2026 - Mar 2026  " },
+    });
+    fireEvent.change(screen.getByLabelText(/Metrics/i), {
+      target: { value: "  - Cut build time by 50%  " },
+    });
 
     fireEvent.click(screen.getByRole("button", { name: /Create Project/i }));
 
@@ -109,6 +134,30 @@ describe("ProjectForm", () => {
           challenge: "The Challenge",
           approach: "The Approach",
           outcome: "The Outcome",
+          role: "Solo developer",
+          timeline: "Jan 2026 - Mar 2026",
+          metrics: "- Cut build time by 50%",
+        })
+      );
+    });
+  });
+
+  it("omits empty role, timeline, and metrics on submit", async () => {
+    render(<ProjectForm {...defaultProps} />);
+
+    fireEvent.change(screen.getByLabelText(/Title/i), { target: { value: "New Case Study" } });
+    fireEvent.change(screen.getByLabelText(/Role/i), { target: { value: "   " } });
+    fireEvent.change(screen.getByLabelText(/Metrics/i), { target: { value: "   " } });
+
+    fireEvent.click(screen.getByRole("button", { name: /Create Project/i }));
+
+    await waitFor(() => {
+      expect(mockMutate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: "New Case Study",
+          role: undefined,
+          timeline: undefined,
+          metrics: undefined,
         })
       );
     });

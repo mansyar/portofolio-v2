@@ -20,6 +20,9 @@ export interface ProjectFormData {
   challenge?: string;
   approach?: string;
   outcome?: string;
+  role?: string;
+  timeline?: string;
+  metrics?: string;
 }
 
 interface ProjectFormProps {
@@ -64,6 +67,9 @@ export function ProjectForm({ initialData, mode }: ProjectFormProps) {
     challenge: initialData?.challenge || "",
     approach: initialData?.approach || "",
     outcome: initialData?.outcome || "",
+    role: initialData?.role || "",
+    timeline: initialData?.timeline || "",
+    metrics: initialData?.metrics || "",
   }));
 
   // Raw text state for array fields to allow typing commas/newlines
@@ -118,6 +124,9 @@ export function ProjectForm({ initialData, mode }: ProjectFormProps) {
         thumbnailUrl: formData.thumbnailUrl || undefined,
         liveDemoUrl: formData.liveDemoUrl || undefined,
         githubUrl: formData.githubUrl || undefined,
+        role: formData.role?.trim() || undefined,
+        timeline: formData.timeline?.trim() || undefined,
+        metrics: formData.metrics?.trim() || undefined,
       };
 
       if (mode === "create") {
@@ -444,6 +453,66 @@ export function ProjectForm({ initialData, mode }: ProjectFormProps) {
                 onChange={handleChange}
                 className="w-full bg-(--color-terminal-bg) border border-(--color-border) rounded p-3 text-(--color-text-primary) focus:border-(--color-ubuntu-orange) focus:outline-hidden font-mono text-sm"
                 placeholder="What were the results? (Improvements, metrics, lessons learned)"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label
+                htmlFor="role"
+                className="block text-xs font-mono text-(--color-text-secondary)"
+              >
+                Role
+              </label>
+              <div className="terminal-input-wrapper">
+                <span className="terminal-prompt">&gt;</span>
+                <input
+                  id="role"
+                  name="role"
+                  type="text"
+                  value={formData.role}
+                  onChange={handleChange}
+                  className="terminal-input w-full"
+                  placeholder="Your role on this project"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label
+                htmlFor="timeline"
+                className="block text-xs font-mono text-(--color-text-secondary)"
+              >
+                Timeline
+              </label>
+              <div className="terminal-input-wrapper">
+                <span className="terminal-prompt">&gt;</span>
+                <input
+                  id="timeline"
+                  name="timeline"
+                  type="text"
+                  value={formData.timeline}
+                  onChange={handleChange}
+                  className="terminal-input w-full"
+                  placeholder="e.g. Jan 2026 – Mar 2026"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label
+                htmlFor="metrics"
+                className="block text-xs font-mono text-(--color-text-secondary)"
+              >
+                Metrics (Markdown)
+              </label>
+              <textarea
+                id="metrics"
+                name="metrics"
+                rows={4}
+                value={formData.metrics}
+                onChange={handleChange}
+                className="w-full bg-(--color-terminal-bg) border border-(--color-border) rounded p-3 text-(--color-text-primary) focus:border-(--color-ubuntu-orange) focus:outline-hidden font-mono text-sm"
+                placeholder="Quantified results (e.g. load time, users, cost saved)"
               />
             </div>
           </div>

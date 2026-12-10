@@ -56,6 +56,12 @@ function EditProjectPage() {
           isFeatured: project.isFeatured,
           displayOrder: project.displayOrder,
           isVisible: project.isVisible,
+          challenge: project.challenge || "",
+          approach: project.approach || "",
+          outcome: project.outcome || "",
+          role: project.role || "",
+          timeline: project.timeline || "",
+          metrics: project.metrics || "",
         }}
       />
     </div>

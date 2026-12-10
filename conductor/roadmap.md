@@ -22,7 +22,6 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-3 | Add project case-study pages (PROGRESS Phase 10) | feature | high | RM-1 | — | user |
 | RM-4 | Add content-freshness signals to the admin dashboard | feature | medium | — | — | user |
 | RM-5 | Burn down open tech-debt issues and reconcile stale docs | chore | medium | — | — | user |
 

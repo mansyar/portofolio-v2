@@ -36,6 +36,12 @@ function NewProjectPage() {
           isFeatured: false,
           displayOrder: nextDisplayOrder,
           isVisible: true,
+          challenge: "",
+          approach: "",
+          outcome: "",
+          role: "",
+          timeline: "",
+          metrics: "",
         }}
       />
     </div>

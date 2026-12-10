@@ -25,6 +25,7 @@ const MarkdownContent = lazy(() =>
 
 import { OptimizedImage } from "../components/ui/optimized-image";
 import { RelatedProjects } from "../components/features/RelatedProjects";
+import { ProjectCaseStudyMeta } from "../components/features/ProjectCaseStudyMeta";
 
 export const Route = createFileRoute("/projects/$slug")({
   component: ProjectDetail,
@@ -168,6 +169,12 @@ function ProjectDetail() {
               </Suspense>
             </div>
           )}
+
+          <ProjectCaseStudyMeta
+            role={project.role}
+            timeline={project.timeline}
+            metrics={project.metrics}
+          />
         </div>
 
         <div className="space-y-6">
