@@ -19,3 +19,4 @@
 - [x] **Track: Complete the ansyar.dev domain migration (fallbacks, env, stored URLs)** — [20261210-complete-ansyar-dev-domain-migration](./archive/20261210-complete-ansyar-dev-domain-migration/index.md) — bug — high
 - [x] **Track: Rewrite stored ansyar-world.top URLs (storage images, demo links, blog content) to ansyar.dev** — [20261210-rewrite-stored-old-domain-urls](./archive/20261210-rewrite-stored-old-domain-urls/index.md) — bug — medium
 - [x] **Track: Add project case-study pages (PROGRESS Phase 10)** — [20261210-add-project-case-study-pages](./archive/20261210-add-project-case-study-pages/index.md) — feature — high
+- [ ] **Track: Burn down open tech-debt issues and reconcile stale docs** — [20261210-burn-down-tech-debt-issues](./tracks/20261210-burn-down-tech-debt-issues/index.md) — chore — medium
