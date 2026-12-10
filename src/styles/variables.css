@@ -72,6 +72,10 @@
   100% { transform: translateY(100%); }
 }
 
+.animate-fade-in {
+  animation: fade-in 300ms ease-out;
+}
+
 .animate-scanline {
   animation: scanline 8s linear infinite;
 }

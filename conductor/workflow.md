@@ -39,8 +39,8 @@ commands:
 coverage:
   gate: true
   thresholds:
-    lines: 29                         # ratcheting floor, not a target - raise as tests land
-    functions: 21
+    lines: 40                         # ratcheting floor, not a target - raise as tests land
+    functions: 30
   scope: "project"
 verification:
   layers: ["static", "unit", "build"]

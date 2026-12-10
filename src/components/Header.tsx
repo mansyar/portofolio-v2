@@ -43,6 +43,7 @@ export default function Header() {
               <Link
                 key={link.path}
                 to={link.path}
+                aria-current={isActive ? "page" : undefined}
                 className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
                   isActive
                     ? "border border-(--color-border) bg-(--color-surface-dark) text-(--color-ubuntu-orange)"

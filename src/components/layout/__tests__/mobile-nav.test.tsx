@@ -247,6 +247,23 @@ describe("active destination", () => {
     expect(marked).toHaveLength(1);
     expect(marked[0]?.textContent?.trim()).toBe("Projects");
   });
+
+  it("marks the active destination in the desktop row with the same semantics", () => {
+    mockedUseLocation.mockReturnValue({ pathname: "/projects/ansyar-world" });
+    render(<Header />);
+
+    const desktopNav = screen.getByRole("navigation");
+    const marked = within(desktopNav)
+      .getAllByRole("link")
+      .filter((link) => link.getAttribute("aria-current") === "page");
+
+    expect(marked).toHaveLength(1);
+    expect(marked[0]?.textContent?.trim()).toBe("Projects");
+    // Active styling parity: the desktop row's active indicator (border, surface,
+    // accent text), driven by the same isActiveDestination helper as the panel.
+    expect(marked[0]?.className).toMatch(/text-\(--color-ubuntu-orange\)/);
+    expect(marked[0]?.className).toMatch(/\bborder\b/);
+  });
 });
 
 describe("navigation exposure", () => {
