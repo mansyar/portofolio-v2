@@ -73,5 +73,20 @@ Review fixes are appended by `conductor-review` as:
 - **Verification:** ...
 - **Status:** pending
 
-- [ ] **R1.T1: Resolve <finding ID>** — covers: <finding ID>
+- [ ] **R1.T1: Resolve <finding ID>** - covers: <finding ID>
 -->
+
+## Phase R1: Review Fixes
+
+- **Goal:** Resolve review findings F1–F6 from `review.md` round 1.
+- **Depends on:** Phase 3
+- **Covers:** F1, F2, F3, F4, F5, F6
+- **Touches:** `.github/workflows/smoke.yml`, `conductor/workflow.md`, `conductor/tracks/20261211-fix-vite8-production-deploy/plan.md`, `conductor/tracks/20261211-fix-vite8-production-deploy/verification/integrated.md`, `conductor/tracks/20261211-fix-vite8-production-deploy/verification/phase-2.md`
+- **Verification:** YAML parse of both workflows; live smoke assertion mirror incl. same-tag canonical grep and synthetic wrong-canonical negative test; `pnpm type-check && pnpm lint && pnpm format:check && pnpm test`
+- **Status:** pending
+
+- [ ] **R1.T1: Bind canonical assertion to one tag (F1)** — covers: F1
+- [ ] **R1.T2: Pending-post-merge annotations and manual-exception registration (F2)** — covers: F2
+- [ ] **R1.T3: Downgrade AC-1/FR-1/FR-2 wording in integrated evidence (F3)** — covers: F3
+- [ ] **R1.T4: Correct pending-cancellation wording (F4)** — covers: F4
+- [ ] **R1.T5: Curl timeouts and smoke concurrency serialization (F5, F6)** — covers: F5, F6
