@@ -1,3 +1,6 @@
 allowBuilds:
   esbuild: true
   sharp: true
+minimumReleaseAgeExclude:
+  - convex@1.51.2
+  - '@convex-dev/auth@0.0.100'
