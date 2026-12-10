@@ -39,12 +39,16 @@
   `src/routes/__tests__/admin-dashboard.test.tsx`,
   `conductor/tracks/20261210-add-content-freshness-signals/verification/phase-2.md`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm build`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P2.T1: FreshnessBadge component** — covers: FR-4 — create `src/components/features/FreshnessBadge.tsx` rendering text-carried stale/fresh state with age (e.g. “Stale · 214d” vs fresh age) from the shared `convex/lib/freshness` helpers, following existing badge patterns
-- [ ] **P2.T2: Dashboard queue section** — covers: FR-3 — add a freshness section to `src/routes/admin/index.tsx` consuming `getFreshnessSummary`: per-type stale/total summary, oldest-first stale rows (title, type, age, last-updated date, edit link to `/admin/projects/$id`, `/admin/blog/$id`, or `/admin/resume`), all-fresh empty state, and loading skeleton consistent with the existing dashboard
-- [ ] **P2.T3: Admin list badges** — covers: FR-4 — render `FreshnessBadge` in each row of `src/routes/admin/projects/index.tsx` and `src/routes/admin/blog/index.tsx` using the effective timestamps already returned by the admin list queries
-- [ ] **P2.T4: UI tests and final verification** — covers: FR-6 — extend `src/routes/__tests__/admin-dashboard.test.tsx` (queue rows, edit-link targets, all-fresh empty state, loading state) and admin list tests (stale/fresh badge text), then run the full Phase 2 Verification command including build and record results in phase evidence
+- [x] **P2.T1: FreshnessBadge component** — covers: FR-4 — create `src/components/features/FreshnessBadge.tsx` rendering text-carried stale/fresh state with age (e.g. “Stale · 214d” vs fresh age) from the shared `convex/lib/freshness` helpers, following existing badge patterns
+- [x] **P2.T2: Dashboard queue section** — covers: FR-3 — add a freshness section to `src/routes/admin/index.tsx` consuming `getFreshnessSummary`: per-type stale/total summary, oldest-first stale rows (title, type, age, last-updated date, edit link to `/admin/projects/$id`, `/admin/blog/$id`, or `/admin/resume`), all-fresh empty state, and loading skeleton consistent with the existing dashboard
+- [x] **P2.T3: Admin list badges** — covers: FR-4 — render `FreshnessBadge` in each row of `src/routes/admin/projects/index.tsx` and `src/routes/admin/blog/index.tsx` using the effective timestamps already returned by the admin list queries
+- [x] **P2.T4: UI tests and final verification** — covers: FR-6 — extend `src/routes/__tests__/admin-dashboard.test.tsx` (queue rows, edit-link targets, all-fresh empty state, loading state) and admin list tests (stale/fresh badge text), then run the full Phase 2 Verification command including build and record results in phase evidence
+
+**Result:** verified
+**Checkpoint:** a079652
+**Evidence:** conductor/tracks/20261210-add-content-freshness-signals/verification/phase-2.md
 
 <!--
 Review fixes are appended by `conductor-review` as:
