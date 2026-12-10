@@ -21,4 +21,4 @@
 - [x] **Track: Add project case-study pages (PROGRESS Phase 10)** — [20261210-add-project-case-study-pages](./archive/20261210-add-project-case-study-pages/index.md) — feature — high
 - [x] **Track: Burn down open tech-debt issues and reconcile stale docs** — [20261210-burn-down-tech-debt-issues](./archive/20261210-burn-down-tech-debt-issues/index.md) — chore — medium
 - [x] **Track: Add content-freshness signals to the admin dashboard** — [20261210-add-content-freshness-signals](./archive/20261210-add-content-freshness-signals/index.md) — feature — medium
-- [~] **Track: Plan Vite 8 / Convex upgrades and add dependency-update automation** — [20261210-vite8-convex-upgrades-dependabot](./tracks/20261210-vite8-convex-upgrades-dependabot/index.md) — chore — medium
+- [x] **Track: Plan Vite 8 / Convex upgrades and add dependency-update automation** - [20261210-vite8-convex-upgrades-dependabot](./archive/20261210-vite8-convex-upgrades-dependabot/index.md) - chore - medium
