@@ -6,7 +6,7 @@
 
 **Type:** `feature`
 **Priority:** `medium`
-**Branch:** `feat/20261210-add-content-freshness-signals`
+**Branch:** `t3/content-freshness-signals`
 **Depends on:** `none`
 
 ## Artifacts

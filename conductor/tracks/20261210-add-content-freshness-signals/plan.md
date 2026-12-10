@@ -1,6 +1,6 @@
 # Add content-freshness signals to the admin dashboard — Implementation Plan
 
-> **Branch:** `feat/20261210-add-content-freshness-signals`
+> **Branch:** `t3/content-freshness-signals`
 > **Base:** `main` @ `4c360eb0ff59974c0305f848e7c681ac04d370cc`
 >
 > Phase states are `pending`, `in_progress`, `verified`, `failed`, or `blocked`.
