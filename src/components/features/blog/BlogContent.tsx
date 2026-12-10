@@ -1,6 +1,5 @@
 import { convexQuery } from "@convex-dev/react-query";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
 import { api } from "../../../../convex/_generated/api";
 import { BlogCard } from "../../ui/blog-card";
 import { Pagination } from "../../ui/pagination";
@@ -18,7 +17,6 @@ export function BlogContent({ page, category, tag }: BlogContentProps) {
   // The listing is filtered and paged by the backend: category and tag resolve to ids
   // there, so a slug that only appears inside a post's own slug never matches, and every
   // published post stays reachable no matter how many there are.
-  const navigate = useNavigate();
   const { data } = useSuspenseQuery(
     convexQuery(api.blog.listPublished, {
       page,
@@ -28,13 +26,9 @@ export function BlogContent({ page, category, tag }: BlogContentProps) {
     })
   );
 
-  // Prev/next navigation keeps ?page=N URLs working and preserves the active
+  // Prev/next are Pagination links carrying ?page=N plus the active
   // category/tag filters. Beyond-end pages (page > last) still render the empty
   // state above with Prev available, since page > 1 keeps the control mounted.
-  const goToPage = (nextPage: number) => {
-    void navigate({ to: "/blog", search: { page: nextPage, category, tag } });
-  };
-
   return (
     <>
       <div className="grid min-h-[50vh] grid-cols-1 content-start gap-6 md:grid-cols-2 md:gap-8 lg:grid-cols-3">
@@ -57,7 +51,13 @@ export function BlogContent({ page, category, tag }: BlogContentProps) {
       </div>
 
       {(page > 1 || data.hasNext) && (
-        <Pagination page={page} hasNext={data.hasNext} onPageChange={goToPage} className="mt-8" />
+        <Pagination
+          page={page}
+          hasNext={data.hasNext}
+          category={category}
+          tag={tag}
+          className="mt-8"
+        />
       )}
     </>
   );

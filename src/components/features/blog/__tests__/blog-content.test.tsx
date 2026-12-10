@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { convexQuery } from "@convex-dev/react-query";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -17,11 +17,27 @@ vi.mock("../../../../../convex/_generated/api", () => ({
   api: { blog: { listPublished: "blog.listPublished" } },
 }));
 
-const { mockNavigate } = vi.hoisted(() => ({ mockNavigate: vi.fn() }));
+// Pagination prev/next are Links now, so the mock forwards `search` and
+// className into a real href instead of dropping them.
+type MockLinkProps = Omit<ComponentPropsWithoutRef<"a">, "href"> & {
+  to: string;
+  search?: Record<string, string | number | undefined>;
+  children?: ReactNode;
+};
 
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({ children, to }: { children: ReactNode; to: string }) => <a href={to}>{children}</a>,
-  useNavigate: () => mockNavigate,
+  Link: ({ to, search, children, ...props }: MockLinkProps) => {
+    const query = new URLSearchParams(
+      Object.entries(search ?? {})
+        .filter(([, value]) => value !== undefined)
+        .map(([key, value]) => [key, String(value)])
+    ).toString();
+    return (
+      <a href={query ? `${to}?${query}` : to} {...props}>
+        {children}
+      </a>
+    );
+  },
 }));
 
 // as-cast justified: vi.mock swaps each hook for an untyped vi.fn(), structurally
@@ -86,7 +102,7 @@ describe("BlogContent", () => {
     render(<BlogContent page={1} tag="unknown" />);
 
     expect(screen.getByText(/no posts found/i)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /next page/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /next page/i })).not.toBeInTheDocument();
   });
 
   it("keeps Prev available on a beyond-end page with the empty state", () => {
@@ -96,8 +112,14 @@ describe("BlogContent", () => {
 
     expect(screen.getByText(/no posts found/i)).toBeInTheDocument();
     expect(screen.getByText("Page 5")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /previous page/i })).toBeEnabled();
-    expect(screen.getByRole("button", { name: /next page/i })).toBeDisabled();
+    expect(screen.getByRole("link", { name: /previous page/i })).toHaveAttribute(
+      "href",
+      "/blog?page=4"
+    );
+    const next = screen.getByRole("link", { name: /next page/i });
+    expect(next).toHaveAttribute("aria-disabled", "true");
+    expect(next).toHaveAttribute("tabindex", "-1");
+    expect(next).toHaveAttribute("href", "/blog?page=5");
   });
 
   it("renders prev/current/next pagination from hasNext", () => {
@@ -106,25 +128,28 @@ describe("BlogContent", () => {
     render(<BlogContent page={1} />);
 
     expect(screen.getByText("Page 1")).toHaveAttribute("aria-current", "page");
-    expect(screen.getByRole("button", { name: /previous page/i })).toBeDisabled();
-    expect(screen.getByRole("button", { name: /next page/i })).toBeEnabled();
+    const prev = screen.getByRole("link", { name: /previous page/i });
+    expect(prev).toHaveAttribute("aria-disabled", "true");
+    expect(prev).toHaveAttribute("tabindex", "-1");
+    expect(prev).toHaveAttribute("href", "/blog?page=1");
+    expect(screen.getByRole("link", { name: /next page/i })).toHaveAttribute(
+      "href",
+      "/blog?page=2"
+    );
   });
 
-  it("navigates with ?page=N while preserving category and tag", () => {
+  it("links to ?page=N while preserving category and tag", () => {
     primeResult({ posts: [post("post-1", "Post one")], hasNext: true });
 
     render(<BlogContent page={2} category="devops" tag="react" />);
 
-    fireEvent.click(screen.getByRole("button", { name: /next page/i }));
-    expect(mockNavigate).toHaveBeenCalledWith({
-      to: "/blog",
-      search: { page: 3, category: "devops", tag: "react" },
-    });
-
-    fireEvent.click(screen.getByRole("button", { name: /previous page/i }));
-    expect(mockNavigate).toHaveBeenCalledWith({
-      to: "/blog",
-      search: { page: 1, category: "devops", tag: "react" },
-    });
+    expect(screen.getByRole("link", { name: /next page/i })).toHaveAttribute(
+      "href",
+      "/blog?page=3&category=devops&tag=react"
+    );
+    expect(screen.getByRole("link", { name: /previous page/i })).toHaveAttribute(
+      "href",
+      "/blog?page=1&category=devops&tag=react"
+    );
   });
 });

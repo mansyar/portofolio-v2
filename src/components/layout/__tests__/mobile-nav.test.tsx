@@ -261,7 +261,7 @@ describe("active destination", () => {
     expect(marked[0]?.textContent?.trim()).toBe("Projects");
     // Active styling parity: the desktop row's active indicator (border, surface,
     // accent text), driven by the same isActiveDestination helper as the panel.
-    expect(marked[0]?.className).toMatch(/text-\(--color-ubuntu-orange\)/);
+    expect(marked[0]?.className).toMatch(/text-\(--color-ubuntu-orange-dark\)/);
     expect(marked[0]?.className).toMatch(/\bborder\b/);
   });
 });

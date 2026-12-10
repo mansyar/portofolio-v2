@@ -100,7 +100,7 @@ function Contact() {
           <div className="flex flex-col gap-6 rounded-lg border border-(--color-border) bg-(--color-surface)/50 p-6">
             <div className="flex items-center gap-4">
               <div className="rounded-full border border-(--color-border) bg-(--color-surface-dark) p-3">
-                <Mail className="text-(--color-ubuntu-orange)" size={24} />
+                <Mail className="text-(--color-ubuntu-orange-dark)" size={24} />
               </div>
               <div>
                 <h3 className="font-bold">Email</h3>
@@ -110,7 +110,7 @@ function Contact() {
 
             <div className="flex items-center gap-4">
               <div className="rounded-full border border-(--color-border) bg-(--color-surface-dark) p-3">
-                <MapPin className="text-(--color-terminal-green)" size={24} />
+                <MapPin className="text-(--color-terminal-green-dark)" size={24} />
               </div>
               <div>
                 <h3 className="font-bold">Location</h3>

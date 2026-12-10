@@ -27,7 +27,7 @@ export default function Header() {
       <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
         <Link to="/" className="group flex items-center gap-2">
           <div className="rounded border border-(--color-border) bg-(--color-surface-dark) p-1.5 transition-colors group-hover:border-(--color-ubuntu-orange)">
-            <Terminal size={20} className="text-(--color-ubuntu-orange)" />
+            <Terminal size={20} className="text-(--color-ubuntu-orange-dark)" />
           </div>
           <span className="text-lg font-bold tracking-tight">
             ansyar<span className="text-(--color-text-secondary)">.dev</span>
@@ -46,7 +46,7 @@ export default function Header() {
                 aria-current={isActive ? "page" : undefined}
                 className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
                   isActive
-                    ? "border border-(--color-border) bg-(--color-surface-dark) text-(--color-ubuntu-orange)"
+                    ? "border border-(--color-border) bg-(--color-surface-dark) text-(--color-ubuntu-orange-dark)"
                     : "text-(--color-text-secondary) hover:bg-(--color-surface-dark)/50 hover:text-(--color-text-primary)"
                 }`}
               >
