@@ -117,3 +117,16 @@ Failed smoke attempts recorded for honesty: without build-time `VITE_CONVEX_URL`
 - Build warnings retained (non-failing, pre-existing in substance): chunk-size >500 kB, `INEFFECTIVE_DYNAMIC_IMPORT` for `markdown-content.tsx`, router-generator `__tests__` notices.
 - Biome 21 warnings + schema-version info are pre-existing (Phase 1 baseline), unchanged by this phase except the 2 stale suppressions removed.
 - Remaining for later phases: `convex`/`convex-test`/`@convex-dev/auth` majors (Phase 3); dependabot grouping PR (Phase 4); optional nitro rc adoption and `@vitejs/plugin-react` 6.x as future in-range/major follow-ups.
+
+## Independent re-verification
+
+- Date: 2026-12-10 20:46 +11:00
+- Verifier head at start: `99dd246900ca54aba71f694c01e301db8f735c65` (evidence on code commit `6741803398dab052b29e92447ce0bacf5cc42a52`), branch `t3/vite8-convex-upgrades-dependabot`, phase base `9094438de4050b1161ebdeaecf4dbb70d7b5b1dd`.
+- Diff inspected: `git diff 9094438de4050b1161ebdeaecf4dbb70d7b5b1dd HEAD --stat` — 7 files (`package.json`, `pnpm-lock.yaml`, `src/components/ui/error-fallback.tsx`, `src/routeTree.gen.ts`, `src/routes/feed[.]xml.ts`, `src/routes/sitemap[.]xml.ts`, this evidence file), all within Phase 2 touches. `package.json` confirms vite `^8.4.2`, `@tanstack/react-start` `1.170.1` (≥1.169, exact-pinned) with coherent exact-pinned siblings (router `1.171.0`, router-plugin `1.170.1`, router-devtools `1.167.5`, router-ssr-query `1.167.3`); `convex/` diff is empty (0 lines).
+- Exact command (foreground, synchronous): `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm build && docker build -f docker/Dockerfile .`
+- Attempts: 1 (no retries; no EBUSY/worker-timeout contention observed).
+- Exit codes: chain exit `0` (`CHAIN_EXIT:0`); smoke rebuild exit `0` (`SMOKE_BUILD_EXIT:0`).
+- Tests: `Test Files 62 passed (62)`, `Tests 310 passed (310)`, Duration 56.22s. Lint/format: 21 pre-existing warnings + Biome schema-version info (2.6.2 vs CLI 2.6.10), non-failing, consistent with implementer evidence.
+- Docker image: `sha256:19d5eb735284af1e657e7cc223a42dc7b9bc1107bf7e7f642a4e97f7ad7e3420` (writing image / done in build output).
+- SSR smoke (port 4318): rebuilt with `$env:VITE_CONVEX_URL="https://api.ansyar.dev"; pnpm build` (exit 0), booted `PORT=4318 node .output/server/index.mjs` (port verified free before boot). `GET /` → 200, `text/html; charset=utf-8`, 74,040 bytes. `GET /feed.xml` → 200, `application/rss+xml; charset=utf-8`, 3,326 bytes. Server stopped afterwards: the launcher process exited but its child listener (PID 61340, parent 65568, same `.output/server/index.mjs` command line) was identified and killed; port 4318 then verified FREE.
+- Verdict: **pass** — diff within Phase 2 touches with vite ^8.4.2 / react-start 1.170.1 exact-pinned stack and no `convex/` changes; the exact Phase 2 chain exits 0 on the first attempt with 310 tests passing and a Docker image written; SSR smoke returns 200 for `/` and `/feed.xml` on a build with build-time `VITE_CONVEX_URL`. No code edits were made by the verifier (only this evidence section; `.output/` is ignored build output).
