@@ -33,17 +33,14 @@
 - **Touches:** `.github/workflows/deploy.yml`,
   `conductor/tracks/20261211-fix-vite8-production-deploy/verification/phase-2.md`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P2.T1: Workflow hardening** — covers: FR-3 — scope the push trigger to `main` for build/deploy jobs, limit PR/dependabot-branch runs to the test job (`if:` conditions on build/deploy), add per-ref concurrency that cannot cancel an in-flight main Convex deploy, and set `timeout-minutes` on every job; validate YAML and record grep evidence
-- [ ] **P2.T2: Recovery execution and verification** — covers: FR-4 — execute the Phase 1 decision (pin the deploy-step CLI if path (b); confirm the owner backend bump if path (a)), rerun/retrigger the main deploy (failed-job rerun on 48552097637 or a fresh push), and record the successful run link (all jobs green incl. Convex deploy + webhook) in phase evidence — or report blocked with the exact pending owner step
+- [x] **P2.T1: Workflow hardening** — covers: FR-3 — scope the push trigger to `main` for build/deploy jobs, limit PR/dependabot-branch runs to the test job (`if:` conditions on build/deploy), add per-ref concurrency that cannot cancel an in-flight main Convex deploy, and set `timeout-minutes` on every job; validate YAML and record grep evidence
+- [x] **P2.T2: Recovery execution and verification** — covers: FR-4 — execute the Phase 1 decision (pin the deploy-step CLI if path (b); confirm the owner backend bump if path (a)), rerun/retrigger the main deploy (failed-job rerun on 48552097637 or a fresh push), and record the successful run link (all jobs green incl. Convex deploy + webhook) in phase evidence — or report blocked with the exact pending owner step
 
-<!--
-The primary appends after acceptance:
 **Result:** verified
-**Checkpoint:** <short-sha>
+**Checkpoint:** 6439acb
 **Evidence:** conductor/tracks/20261211-fix-vite8-production-deploy/verification/phase-2.md
--->
 
 ## Phase 3: Smoke workflow and deployment docs
 
