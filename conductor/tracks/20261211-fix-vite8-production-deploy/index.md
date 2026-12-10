@@ -6,7 +6,7 @@
 
 **Type:** `bug`
 **Priority:** `high`
-**Branch:** `fix/20261211-fix-vite8-production-deploy`
+**Branch:** `t3/fix-vite8-production-deploy`
 **Depends on:** `none`
 
 ## Artifacts

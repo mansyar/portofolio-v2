@@ -1,6 +1,6 @@
 # Fix failed Vite 8 production deploy and add post-deploy smoke checks — Implementation Plan
 
-> **Branch:** `fix/20261211-fix-vite8-production-deploy`
+> **Branch:** `t3/fix-vite8-production-deploy`
 > **Base:** `main` @ `805d319190b172c2edb5f3017a32b4aa07e3e535`
 >
 > Phase states are `pending`, `in_progress`, `verified`, `failed`, or `blocked`.
