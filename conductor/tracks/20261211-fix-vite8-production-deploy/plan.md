@@ -38,7 +38,7 @@
 - [x] **P2.T1: Workflow hardening** — covers: FR-3 — scope the push trigger to `main` for build/deploy jobs, limit PR/dependabot-branch runs to the test job (`if:` conditions on build/deploy), add per-ref concurrency that cannot cancel an in-flight main Convex deploy, and set `timeout-minutes` on every job; validate YAML and record grep evidence
 - [x] **P2.T2: Recovery execution and verification** — covers: FR-4 — execute the Phase 1 decision (pin the deploy-step CLI if path (b); confirm the owner backend bump if path (a)), rerun/retrigger the main deploy (failed-job rerun on 48552097637 or a fresh push), and record the successful run link (all jobs green incl. Convex deploy + webhook) in phase evidence — or report blocked with the exact pending owner step
 
-**Result:** verified
+**Result:** verified (AC-3 run-link half pending-post-merge: mechanism evidenced, green main run link pending-post-merge, same annotation style as Phase 3 below)
 **Checkpoint:** 6439acb
 **Evidence:** conductor/tracks/20261211-fix-vite8-production-deploy/verification/phase-2.md
 

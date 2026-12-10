@@ -45,7 +45,7 @@ coverage:
 verification:
   layers: ["static", "unit", "build"]
   retry: 2
-  manual_exceptions: ["production deploy outcome", "Coolify webhook delivery"]
+  manual_exceptions: ["production deploy outcome", "Coolify webhook delivery", "post-merge smoke verification run"]
 git:
   base_branch: "main"
   fetch: true
@@ -406,9 +406,10 @@ stages, with the first gated differently from the other two:
 - **Trigger scoping and run hygiene:** build/deploy run only on push to `main`, so PR
   runs (including dependabot branches) are test-only. Concurrency is grouped per
   workflow + ref (`${{ github.workflow }}-${{ github.ref }}`) with
-  `cancel-in-progress` only off `main`, so superseded PR runs cancel while a `main`
-  run — including an in-flight Convex deploy — is never cancelled. Every job has a
-  30-minute timeout.
+  `cancel-in-progress` only off `main`, so superseded PR runs cancel while an
+  in-progress `main` run — including an in-flight Convex deploy — is never
+  cancelled; a queued (not yet started) `main` run may be superseded by a newer
+  main push. Every job has a 30-minute timeout.
 - **Deploy CLI pin:** the deploy stage runs `pnpm dlx convex@1.31.2 deploy` (the last
   proven backend pairing) while `package.json` carries `convex` 1.51.2. Remove the pin
   after the owner bumps the self-hosted backend per the RM-7 runbook.
@@ -418,6 +419,10 @@ stages, with the first gated differently from the other two:
   sitemap line, and a storage spot-check. On failure it opens or comments on a single
   deduped issue (`[smoke] Production smoke check failing`); on recovery it comments on
   and closes that issue.
+- **Post-merge proof:** watch the merge-push `main` deploy run to green (test +
+  build-and-push + Convex deploy + webhook) and link it in track evidence; confirm the
+  first smoke dispatch/hourly run is green and linked; prove failure/recovery dedupe
+  with one marker issue across repeated failures and comment+close on recovery.
 - **Backend before client:** upgrade the self-hosted Convex backend before the convex
   CLI/client. A newer CLI against an older backend fails the deploy
   (`BadJsonBody: appDefinition: missing field 'functions'`).

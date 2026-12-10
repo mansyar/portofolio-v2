@@ -38,13 +38,13 @@ No `src/`, `convex/`, or `package.json` changes — the recovery is workflow-onl
 
 | ID | Criterion | Status | Evidence |
 | --- | --- | --- | --- |
-| AC-1 | Phase-1 evidence: diagnosis table + backend version + compatibility conclusion + recovery path + workflow inventory | **Met** | `verification/phase-1.md` (both failed runs verbatim `appDefinition: missing field 'functions'`; probe `unknown`; RM-7 record; last green `48477521929`; inventory incl. no concurrency/timeouts) |
+| AC-1 | Phase-1 evidence: diagnosis table + backend version + compatibility conclusion + recovery path + workflow inventory | **Met/partial with recorded deviation — owner confirmation pending** | `verification/phase-1.md` (both failed runs verbatim `appDefinition: missing field 'functions'`; probe `unknown`; RM-7 record; last green `48477521929`; inventory incl. no concurrency/timeouts) |
 | AC-2 | `deploy.yml` hardening greps (main scoping, test-only PRs, concurrency, timeouts) | **Met** | `verification/phase-2.md` grep evidence; primary-reviewed diff `13f3011` |
 | AC-3 | Successful main deploy run linked, or blocked/pending owner step named | **Pending-post-merge** (mechanism evidenced) | Pin restores the pairing proven green through `48477521929`; a green run can only occur on the merge push to `main` (deploy job is main-push-gated; reruns execute the old workflow). Remaining owner step: RM-7 backend bump, then pin removal. Production deploy outcome is a configured manual exception in `conductor/workflow.md`. |
 | AC-4 | `smoke.yml` valid; hourly cron + dispatch; manual dispatch run green | **Pending-post-merge** (run half) | YAML valid, triggers/timeout grepped; local live assertions all passed (Phase 3 evidence); branch-ref dispatch attempt verbatim `HTTP 404: workflow smoke.yml not found on the default branch`. First hourly run on `main` proves the run half. |
 | AC-5 | Dedupe logic present; verification run creates no duplicate issue | **Pending-post-merge** (run half; logic evidenced) | Search-before-create/comment/close by marker title in `smoke.yml` lines 54–80; no run occurred pre-merge, so no issue exists yet to duplicate. Failure path deliberately not exercised against the real repo. |
 | AC-6 | Docs updated; full gate green incl. build at final phase | **Met** | `conductor/workflow.md` Deployment + `conductor/tech-stack.md` updated (Phase 3, `eed6fe4`); integrated gate above exit 0 across type-check/lint/format/test/build + coverage |
-| FR-1..FR-7 | (see spec) | Met except AC-3/AC-4/AC-5 run halves above | Phase evidence files |
+| FR-1..FR-7 | (see spec) | Met/partial with recorded deviation — owner confirmation pending for FR-1/FR-2 (see AC-1); otherwise Met except AC-3/AC-4/AC-5 run halves above | Phase evidence files |
 
 ## Deviations carried into review
 
