@@ -1,0 +1,31 @@
+{
+  "id": "20261210-vite8-convex-upgrades-dependabot",
+  "title": "Plan Vite 8 / Convex upgrades and add dependency-update automation",
+  "type": "chore",
+  "status": "new",
+  "priority": "medium",
+  "depends_on": [],
+  "created_at": "2026-12-10T07:58:50Z",
+  "updated_at": "2026-12-10T07:58:50Z",
+  "spec": "spec.md",
+  "plan": "plan.md",
+  "branch": "chore/20261210-vite8-convex-upgrades-dependabot",
+  "base_branch": "main",
+  "base_sha": "272956fdb89460afe0b21c4c95eda12d5dc60af0",
+  "progress": {
+    "phases_total": 3,
+    "phases_verified": 0,
+    "tasks_total": 9,
+    "tasks_done": 0
+  },
+  "last_checkpoint": null,
+  "review_verdict": null,
+  "review_rounds": 0,
+  "doc_sync": "pending",
+  "pr_url": null,
+  "reverted_at": null,
+  "revert_commit": null,
+  "revert_pr_url": null,
+  "archived_at": null,
+  "archive_path": null
+}
