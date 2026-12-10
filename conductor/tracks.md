@@ -20,4 +20,4 @@
 - [x] **Track: Rewrite stored ansyar-world.top URLs (storage images, demo links, blog content) to ansyar.dev** — [20261210-rewrite-stored-old-domain-urls](./archive/20261210-rewrite-stored-old-domain-urls/index.md) — bug — medium
 - [x] **Track: Add project case-study pages (PROGRESS Phase 10)** — [20261210-add-project-case-study-pages](./archive/20261210-add-project-case-study-pages/index.md) — feature — high
 - [x] **Track: Burn down open tech-debt issues and reconcile stale docs** — [20261210-burn-down-tech-debt-issues](./archive/20261210-burn-down-tech-debt-issues/index.md) — chore — medium
-- [~] **Track: Add content-freshness signals to the admin dashboard** — [20261210-add-content-freshness-signals](./tracks/20261210-add-content-freshness-signals/index.md) — feature — medium
+- [x] **Track: Add content-freshness signals to the admin dashboard** — [20261210-add-content-freshness-signals](./archive/20261210-add-content-freshness-signals/index.md) — feature — medium
