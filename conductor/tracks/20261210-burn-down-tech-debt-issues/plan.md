@@ -89,12 +89,12 @@
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm build`
   plus built-CSS grep for the filled-orange utility and recomputed pin ratios
   recorded in evidence
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **R1.T1: Pagination classes, links, targets (F1, F3, F5)** — covers: F1, F3, F5 — replace bare theme utilities with arbitrary-var syntax (`bg-(--color-ubuntu-orange-filled)` etc.); render Prev/Next as links with hrefs preserving category/tag (disabled non-navigable via `aria-disabled`); `h-10` → `h-11`; update tests to assert hrefs and class strings
-- [ ] **R1.T2: Fixed-dark token pins (F2, F4)** — covers: F2, F4 — pin Header active pill + logo icon to `text-(--color-ubuntu-orange-dark)`; pin contact Mail/MapPin icons to dark tokens; record recomputed ratios in evidence
-- [ ] **R1.T3: Verification evidence** — covers: F1–F5 — full chain incl. build; built-CSS grep proving the filled utility rule exists; per-finding resolution record in `verification/phase-R1.md`
+- [x] **R1.T1: Pagination classes, links, targets (F1, F3, F5)** — covers: F1, F3, F5 — replace bare theme utilities with arbitrary-var syntax (`bg-(--color-ubuntu-orange-filled)` etc.); render Prev/Next as links with hrefs preserving category/tag (disabled non-navigable via `aria-disabled`); `h-10` → `h-11`; update tests to assert hrefs and class strings
+- [x] **R1.T2: Fixed-dark token pins (F2, F4)** — covers: F2, F4 — pin Header active pill + logo icon to `text-(--color-ubuntu-orange-dark)`; pin contact Mail/MapPin icons to dark tokens; record recomputed ratios in evidence
+- [x] **R1.T3: Verification evidence** — covers: F1–F5 — full chain incl. build; built-CSS grep proving the filled utility rule exists; per-finding resolution record in `verification/phase-R1.md`
 
-**Result:**
-**Checkpoint:**
+**Result:** verified (primary reran exact chain incl. build, exit 0; built-CSS grep proves filled/pin utilities emitted; deviations accepted: extra lint-fix commit instead of amend, inert-Link disabled treatment per reviewer register + Biome a11y)
+**Checkpoint:** 6304b8f
 **Evidence:** conductor/tracks/20261210-burn-down-tech-debt-issues/verification/phase-R1.md
