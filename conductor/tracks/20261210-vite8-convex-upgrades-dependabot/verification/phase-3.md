@@ -103,3 +103,17 @@ No `src/` or `convex/` changes were needed at the adopted versions (zero fallout
 - `@convex-dev/react-query` needed no change (already at latest `0.1.0`, peer-compatible).
 - The backend image bump remains an owner manual step after merge (FR-4); this phase deliberately did not deploy anything.
 - Dependabot automation is Phase 4 of this track; `conductor/tech-stack.md` records it as tracked/pending, not landed.
+
+## Independent re-verification
+
+- Date: 2026-12-10
+- Verifier: independent (no code fixes, no deploy, no `convex deploy`)
+- Branch / head verified: `t3/vite8-convex-upgrades-dependabot` at `c158482` (base `b0a548de52515e6c38ae7889c9f412393f13f800`)
+- Diff scope: `git diff b0a548de52515e6c38ae7889c9f412393f13f800 HEAD --stat` = 5 files (`conductor/tech-stack.md`, this verification file, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`). Within the allowed touches plus the two documented deviations (`pnpm-workspace.yaml` `minimumReleaseAgeExclude` for the fresh releases; `@auth/core` peer bump `^0.37.4` → `^0.41.3` in `package.json`). No `src/` or `convex/` changes. `package.json` confirmed: `convex` `1.51.2` exact, `@convex-dev/auth` `^0.0.100`, `@convex-dev/react-query` `^0.1.0`, `convex-test` `0.0.76` exact. Runbook and limits in this file skimmed and consistent with the diff.
+- Exact chain (foreground, attempt 1 of max 3; no contention retry needed): `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm build && docker build -f docker/Dockerfile .` → **exit 0**
+  - `pnpm test`: Test Files 62 passed (62); Tests **310 passed (310)**
+  - `docker build -f docker/Dockerfile .`: pass; image `sha256:b3356aa0af7abb678962a47b345dee2666e008cb3b4014ea595824b4c1c49ec1`
+  - Lint/format: exit 0 with only the pre-existing 21 warnings / 1 Biome schema-version info noted above.
+- Coverage gate (separate foreground run): `pnpm test:coverage` → **exit 0**; Lines **50.51%** (1431/2833, threshold 40 — pass), Functions **36.47%** (286/784, threshold 30 — pass). Statements 49.93%, branches 49.19% (info).
+- Verdict: **pass** — exact chain and coverage gate both exit 0 on the first attempt with the expected test count and a successful Docker build; diff stays within scope and declaration styles/versions match the brief. This verifies client-side compatibility only; the live backend bump remains the owner-runbook step documented above (not exercised, by design).
+- Notes: `conductor/tech-stack.md` Dependabot-row wording is known to be corrected later at doc-sync (per verifier brief) — recorded here as a note only, not a verdict failure. No production deploy and no `convex deploy` were run during re-verification.
