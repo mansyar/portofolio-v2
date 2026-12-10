@@ -1,67 +1,54 @@
-import { Link } from "@tanstack/react-router";
-import { cn } from "../../lib/utils";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
-interface PaginationProps {
-  currentPage: number;
-  totalPages: number;
-  baseUrl: string; // e.g. "/blog"
+export interface PaginationProps {
+  /** Current page, 1-based. */
+  page: number;
+  /** Whether a further page exists (bounded probe from the query). */
+  hasNext: boolean;
+  onPageChange: (page: number) => void;
   className?: string;
-  searchParams?: Record<string, unknown>;
 }
 
-export function Pagination({
-  currentPage,
-  totalPages,
-  baseUrl,
-  className,
-  searchParams = {},
-}: PaginationProps) {
-  if (totalPages <= 1) return null;
+const baseLinkClasses =
+  "inline-flex h-10 min-w-10 items-center justify-center rounded-full border px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ubuntu-orange";
 
+/**
+ * Prev / current-page / next pagination. Totals are never computed: the
+ * listing query probes one extra row, so "no next page" is exact — including
+ * on an exact-multiple final page — without counting every match.
+ */
+export function Pagination({ page, hasNext, onPageChange, className }: PaginationProps) {
   return (
-    <div className={cn("flex justify-center flex-wrap gap-2 font-mono text-sm", className)}>
-      {/* Prev */}
-      <Link
-        to={baseUrl}
-        search={{ ...searchParams, page: currentPage - 1 }}
-        disabled={currentPage <= 1}
-        className={cn(
-          "px-3 py-1 border border-(--color-border) rounded hover:bg-(--color-surface) transition-colors",
-          currentPage <= 1 && "opacity-50 pointer-events-none"
-        )}
+    <nav
+      aria-label="Pagination"
+      className={`flex flex-wrap items-center justify-center gap-2 ${className ?? ""}`}
+    >
+      <button
+        type="button"
+        aria-label="Previous page"
+        disabled={page <= 1}
+        onClick={() => onPageChange(page - 1)}
+        className={`${baseLinkClasses} border-ink-20 bg-surface text-ink hover:border-ink-30 hover:bg-ink-5 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-ink-20 disabled:hover:bg-surface`}
       >
-        &lt; prev
-      </Link>
-
-      {/* Pages */}
-      {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-        <Link
-          key={page}
-          to={baseUrl}
-          search={{ ...searchParams, page }}
-          className={cn(
-            "px-3 py-1 border rounded transition-colors",
-            currentPage === page
-              ? "bg-(--color-ubuntu-orange-filled) text-white border-(--color-ubuntu-orange-filled)"
-              : "border-(--color-border) hover:bg-(--color-surface)"
-          )}
-        >
-          {page === currentPage ? `[${page}]` : page}
-        </Link>
-      ))}
-
-      {/* Next */}
-      <Link
-        to={baseUrl}
-        search={{ ...searchParams, page: currentPage + 1 }}
-        disabled={currentPage >= totalPages}
-        className={cn(
-          "px-3 py-1 border border-(--color-border) rounded hover:bg-(--color-surface) transition-colors",
-          currentPage >= totalPages && "opacity-50 pointer-events-none"
-        )}
+        <ChevronLeft aria-hidden="true" className="size-4" />
+        <span className="ml-1 hidden sm:inline">Prev</span>
+      </button>
+      <span
+        aria-current="page"
+        className="inline-flex h-10 min-w-10 items-center justify-center rounded-full border border-ubuntu-orange-filled bg-ubuntu-orange-filled px-3 text-sm font-medium text-white"
       >
-        next &gt;
-      </Link>
-    </div>
+        Page {page}
+      </span>
+      <button
+        type="button"
+        aria-label="Next page"
+        disabled={!hasNext}
+        onClick={() => onPageChange(page + 1)}
+        className={`${baseLinkClasses} border-ink-20 bg-surface text-ink hover:border-ink-30 hover:bg-ink-5 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-ink-20 disabled:hover:bg-surface`}
+      >
+        <span className="mr-1 hidden sm:inline">Next</span>
+        <ChevronRight aria-hidden="true" className="size-4" />
+      </button>
+    </nav>
   );
 }

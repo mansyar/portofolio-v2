@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { convexQuery } from "@convex-dev/react-query";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -17,8 +17,11 @@ vi.mock("../../../../../convex/_generated/api", () => ({
   api: { blog: { listPublished: "blog.listPublished" } },
 }));
 
+const { mockNavigate } = vi.hoisted(() => ({ mockNavigate: vi.fn() }));
+
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children, to }: { children: ReactNode; to: string }) => <a href={to}>{children}</a>,
+  useNavigate: () => mockNavigate,
 }));
 
 // as-cast justified: vi.mock swaps each hook for an untyped vi.fn(), structurally
@@ -39,7 +42,7 @@ function post(slug: string, title: string) {
   };
 }
 
-function primeResult(result: { posts: unknown[]; total: number; totalPages: number }) {
+function primeResult(result: { posts: unknown[]; hasNext: boolean }) {
   mockUseSuspenseQuery.mockReturnValue({ data: result });
 }
 
@@ -49,7 +52,7 @@ describe("BlogContent", () => {
   });
 
   it("asks the backend for the requested page and filter", () => {
-    primeResult({ posts: [post("shipping-fast", "Shipping fast")], total: 1, totalPages: 1 });
+    primeResult({ posts: [post("shipping-fast", "Shipping fast")], hasNext: false });
 
     render(<BlogContent page={2} category="devops" tag="react" />);
 
@@ -68,8 +71,7 @@ describe("BlogContent", () => {
     // ever goes back to filtering by slug, this post disappears and the test fails.
     primeResult({
       posts: [post("shipping-fast", "Shipping fast"), post("reactive-ui", "Reactive UI")],
-      total: 2,
-      totalPages: 1,
+      hasNext: false,
     });
 
     render(<BlogContent page={1} tag="react" />);
@@ -78,24 +80,51 @@ describe("BlogContent", () => {
     expect(screen.getByText("Reactive UI")).toBeInTheDocument();
   });
 
-  it("shows the empty state and no pagination when nothing matches", () => {
-    primeResult({ posts: [], total: 0, totalPages: 0 });
+  it("shows the empty state and no pagination when nothing matches on page 1", () => {
+    primeResult({ posts: [], hasNext: false });
 
     render(<BlogContent page={1} tag="unknown" />);
 
     expect(screen.getByText(/no posts found/i)).toBeInTheDocument();
-    expect(screen.queryByText(/next >/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /next page/i })).not.toBeInTheDocument();
   });
 
-  it("renders pagination from the total the server reported", () => {
-    primeResult({ posts: [post("post-1", "Post one")], total: 20, totalPages: 3 });
+  it("keeps Prev available on a beyond-end page with the empty state", () => {
+    primeResult({ posts: [], hasNext: false });
+
+    render(<BlogContent page={5} />);
+
+    expect(screen.getByText(/no posts found/i)).toBeInTheDocument();
+    expect(screen.getByText("Page 5")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /previous page/i })).toBeEnabled();
+    expect(screen.getByRole("button", { name: /next page/i })).toBeDisabled();
+  });
+
+  it("renders prev/current/next pagination from hasNext", () => {
+    primeResult({ posts: [post("post-1", "Post one")], hasNext: true });
 
     render(<BlogContent page={1} />);
 
-    // The current page renders as "[1]" in the shared control.
-    expect(screen.getByText("[1]")).toBeInTheDocument();
-    expect(screen.getByText("2")).toBeInTheDocument();
-    expect(screen.getByText("3")).toBeInTheDocument();
-    expect(screen.queryByText("4")).not.toBeInTheDocument();
+    expect(screen.getByText("Page 1")).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("button", { name: /previous page/i })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /next page/i })).toBeEnabled();
+  });
+
+  it("navigates with ?page=N while preserving category and tag", () => {
+    primeResult({ posts: [post("post-1", "Post one")], hasNext: true });
+
+    render(<BlogContent page={2} category="devops" tag="react" />);
+
+    fireEvent.click(screen.getByRole("button", { name: /next page/i }));
+    expect(mockNavigate).toHaveBeenCalledWith({
+      to: "/blog",
+      search: { page: 3, category: "devops", tag: "react" },
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /previous page/i }));
+    expect(mockNavigate).toHaveBeenCalledWith({
+      to: "/blog",
+      search: { page: 1, category: "devops", tag: "react" },
+    });
   });
 });

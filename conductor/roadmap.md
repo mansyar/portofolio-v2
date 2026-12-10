@@ -16,7 +16,6 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-2 | Fill conductor agent shell allowlists and clear doctor errors | chore | high | — | — | user |
 
 ## Next
 
@@ -37,3 +36,4 @@
 
 | id | title | reason |
 | --- | --- | --- |
+| RM-2 | Fill conductor agent shell allowlists and clear doctor errors | completed via 20261210-burn-down-tech-debt-issues |

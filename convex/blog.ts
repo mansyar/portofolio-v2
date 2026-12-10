@@ -26,8 +26,10 @@ const LISTING_BATCH = 100;
 // =============================================================================
 
 /**
- * Public listing for the blog index. Returns one page of published posts plus the
- * filtered total, so the page-number control can render an honest page count.
+ * Public listing for the blog index. Returns one page of published posts plus
+ * `hasNext`, computed by a bounded walk: after skipping the offset it collects
+ * at most `pageSize + 1` matches and stops at the probe, so no exact total is
+ * ever computed over the whole published set.
  *
  * Category and tag filters resolve their slug to an id and match on that id: a slug
  * that merely appears inside a post's own slug never matches. An unknown slug is an
@@ -49,8 +51,7 @@ export const listPublished = query({
     );
     const page = Math.max(Math.floor(args.page ?? 1), 1);
     const start = (page - 1) * pageSize;
-    const end = start + pageSize;
-    const empty = { posts: [], total: 0, totalPages: 0 };
+    const empty = { posts: [] as Doc<"blogPosts">[], hasNext: false };
 
     let category: Doc<"blogCategories"> | null = null;
     if (args.categorySlug !== undefined) {
@@ -75,7 +76,10 @@ export const listPublished = query({
 
     const now = Date.now();
     const posts: Doc<"blogPosts">[] = [];
-    let total = 0;
+    // Matches seen so far, in walk order. The first `start` are skipped; the
+    // next `pageSize` fill the page; one more proves `hasNext` and stops the walk.
+    let seen = 0;
+    let hasNext = false;
     let cursor: string | null = null;
 
     for (;;) {
@@ -94,15 +98,17 @@ export const listPublished = query({
         if (category && post.categoryId !== category._id) continue;
         if (tag && !post.tagIds.includes(tag._id)) continue;
 
-        if (total >= start && total < end) posts.push(post);
-        total += 1;
+        if (seen >= start && seen < start + pageSize) posts.push(post);
+        else if (seen === start + pageSize) hasNext = true;
+        seen += 1;
+        if (hasNext) break;
       }
 
-      if (batch.isDone) break;
+      if (hasNext || batch.isDone) break;
       cursor = batch.continueCursor;
     }
 
-    return { posts, total, totalPages: Math.ceil(total / pageSize) };
+    return { posts, hasNext };
   },
 });
 
