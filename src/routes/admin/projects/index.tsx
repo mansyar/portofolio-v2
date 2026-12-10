@@ -7,6 +7,7 @@ import { useSelection } from "@/hooks/use-selection";
 import { BulkActionBar } from "@/components/ui/BulkActionBar";
 import { Trash2, Eye, EyeOff, Star, StarOff } from "lucide-react";
 import { useToastMutation } from "@/hooks/use-toast-mutation";
+import { FreshnessBadge } from "@/components/features/FreshnessBadge";
 
 export const Route = createFileRoute("/admin/projects/")({
   component: AdminProjectsList,
@@ -238,6 +239,7 @@ function AdminProjectsList() {
                       {project.isFeatured && (
                         <span className="admin-badge warning text-[10px]">Featured</span>
                       )}
+                      <FreshnessBadge item={project} kind="project" />
                     </div>
                   </td>
                   <td className="text-right">
