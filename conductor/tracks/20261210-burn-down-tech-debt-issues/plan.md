@@ -20,19 +20,16 @@
   `docs/PROGRESS.md`,
   `conductor/tracks/20261210-burn-down-tech-debt-issues/verification/phase-1.md`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P1.T1: Fade-in utility (#13)** — covers: FR-5 — define `.animate-fade-in` in `src/styles/variables.css` using the existing `@keyframes fade-in` (check the reduced-motion block first and keep its `animation: none` for the utility); confirm the home route (`src/routes/index.tsx`) needs no change
-- [ ] **P1.T2: Desktop header parity (#15)** — covers: FR-6 — wire the desktop header row to the shared `isActiveDestination` helper (aria-current + active styling parity with the mobile panel) and extend the layout tests to assert the desktop row's active destination
-- [ ] **P1.T3: Documentation reconciliation (#14)** — covers: FR-2 — update `conductor/tech-stack.md` coverage row to the `vite.config.ts`-enforced floor naming it the source of truth; sync `conductor/workflow.md` coverage thresholds to the enforced floor; replace/drop the `docs/PROGRESS.md` Phase-9 header; correct `conductor/index.md` agent-template version notes to v2.3
-- [ ] **P1.T4: Branch hygiene** — covers: FR-7 — delete `feat/20261027-agent-content-api`, `fix/20261027-public-mobile-navigation`, and `t3/ansyar-dev-domain-migration` locally and remotely where present (skip any checked out in a live worktree and report it instead); verify `backup/local-main-before-reconcile` remains; record the inventory in phase evidence
+- [x] **P1.T1: Fade-in utility (#13)** — covers: FR-5 — define `.animate-fade-in` in `src/styles/variables.css` using the existing `@keyframes fade-in` (check the reduced-motion block first and keep its `animation: none` for the utility); confirm the home route (`src/routes/index.tsx`) needs no change
+- [x] **P1.T2: Desktop header parity (#15)** — covers: FR-6 — wire the desktop header row to the shared `isActiveDestination` helper (aria-current + active styling parity with the mobile panel) and extend the layout tests to assert the desktop row's active destination
+- [x] **P1.T3: Documentation reconciliation (#14)** — covers: FR-2 — update `conductor/tech-stack.md` coverage row to the `vite.config.ts`-enforced floor naming it the source of truth; sync `conductor/workflow.md` coverage thresholds to the enforced floor; replace/drop the `docs/PROGRESS.md` Phase-9 header; correct `conductor/index.md` agent-template version notes to v2.3
+- [x] **P1.T4: Branch hygiene** — covers: FR-7 — delete `feat/20261027-agent-content-api`, `fix/20261027-public-mobile-navigation`, and `t3/ansyar-dev-domain-migration` locally and remotely where present (skip any checked out in a live worktree and report it instead); verify `backup/local-main-before-reconcile` remains; record the inventory in phase evidence
 
-<!--
-The primary appends after acceptance:
 **Result:** verified
-**Checkpoint:** <short-sha>
+**Checkpoint:** 3a478f2
 **Evidence:** conductor/tracks/20261210-burn-down-tech-debt-issues/verification/phase-1.md
--->
 
 ## Phase 2: Contrast R1–R7 to AA
 
