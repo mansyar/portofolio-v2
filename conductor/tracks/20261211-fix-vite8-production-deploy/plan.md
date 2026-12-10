@@ -51,11 +51,15 @@
 - **Touches:** `.github/workflows/smoke.yml`, `conductor/workflow.md`, `conductor/tech-stack.md`,
   `conductor/tracks/20261211-fix-vite8-production-deploy/verification/phase-3.md`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm build`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P3.T1: Smoke workflow** — covers: FR-5 — create `.github/workflows/smoke.yml` with hourly cron + `workflow_dispatch`, read-only assertions (homepage 200 + ansyar.dev canonical and no `ansyar-world.top`, sitemap/feed 200, robots sitemap line, storage spot-check extracted from homepage HTML), and a job timeout
-- [ ] **P3.T2: Failure dedupe and dispatch verification** — covers: FR-6 — implement search-before-create issue handling on failure (marker title; comment on the existing open issue instead of duplicating; comment/resolve on the next passing run), then trigger a manual dispatch run and record its green result and the no-duplicate-issue evidence
-- [ ] **P3.T3: Deployment docs and final verification** — covers: FR-7 — update the deployment documentation in `conductor/workflow.md` (and `conductor/tech-stack.md` if applicable) with trigger scoping, smoke schedule, and the backend-before-client sequencing rule; run the full Phase 3 Verification and record results in phase evidence
+- [x] **P3.T1: Smoke workflow** — covers: FR-5 — create `.github/workflows/smoke.yml` with hourly cron + `workflow_dispatch`, read-only assertions (homepage 200 + ansyar.dev canonical and no `ansyar-world.top`, sitemap/feed 200, robots sitemap line, storage spot-check extracted from homepage HTML), and a job timeout
+- [x] **P3.T2: Failure dedupe and dispatch verification** — covers: FR-6 — implement search-before-create issue handling on failure (marker title; comment on the existing open issue instead of duplicating; comment/resolve on the next passing run), then trigger a manual dispatch run and record its green result and the no-duplicate-issue evidence
+- [x] **P3.T3: Deployment docs and final verification** — covers: FR-7 — update the deployment documentation in `conductor/workflow.md` (and `conductor/tech-stack.md` if applicable) with trigger scoping, smoke schedule, and the backend-before-client sequencing rule; run the full Phase 3 Verification and record results in phase evidence
+
+**Result:** verified (P3.T2 dispatch-run half pending-post-merge: GitHub 404s branch-ref dispatch pre-merge, recorded verbatim in phase evidence)
+**Checkpoint:** 156e8da
+**Evidence:** conductor/tracks/20261211-fix-vite8-production-deploy/verification/phase-3.md
 
 <!--
 Review fixes are appended by `conductor-review` as:
