@@ -291,6 +291,7 @@ export const createPost = mutation({
     const id = await ctx.db.insert("blogPosts", {
       ...args,
       readingTime,
+      updatedAt: Date.now(),
     });
 
     await ctx.runMutation(internal.activity.log, {
@@ -326,6 +327,7 @@ export const updatePost = mutation({
     await ctx.db.patch(id, {
       ...data,
       readingTime,
+      updatedAt: Date.now(),
     });
 
     await ctx.runMutation(internal.activity.log, {
@@ -483,6 +485,7 @@ export const publishScheduled = internalMutation({
         status: "published",
         publishedAt: post.scheduledAt || now,
         scheduledAt: undefined,
+        updatedAt: now,
       });
 
       await ctx.runMutation(internal.activity.log, {

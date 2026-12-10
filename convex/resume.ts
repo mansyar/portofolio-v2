@@ -93,10 +93,11 @@ export const updateProfile = mutation({
   handler: async (ctx, args) => {
     await requireAdmin(ctx);
     const existing = await ctx.db.query("resumeProfile").first();
+    const updatedAt = Date.now();
     if (existing) {
-      await ctx.db.patch(existing._id, args);
+      await ctx.db.patch(existing._id, { ...args, updatedAt });
     } else {
-      await ctx.db.insert("resumeProfile", args);
+      await ctx.db.insert("resumeProfile", { ...args, updatedAt });
     }
   },
 });
