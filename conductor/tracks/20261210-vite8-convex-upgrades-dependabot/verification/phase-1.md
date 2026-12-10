@@ -6,7 +6,7 @@
 - **Branch:** `t3/vite8-convex-upgrades-dependabot`
 - **Base commit:** `aa069b791547964c3d1173980986e7652fc06f39`
 - **Head commit (code):** `5483e741e390068b96257a70a444bb0314542fac` (this evidence file is committed separately on top)
-- **Result:** failed — the exact verification chain exited 1 on all 3 attempts (initial + 2 retries, the brief's maximum) due to host-level test-stage flakes under multi-agent machine contention (`EBUSY` locked `node_modules` reads, then worker/test timeouts). Every other component passed: type-check, lint, format:check, production build, and the Docker image build. Tests passed 310/310 in the pre-nitro run on the same swept dependency versions. Re-verification of the chain in a less contended environment is expected to pass; no code defect was found.
+- **Result:** passed — independent re-verification (see "Independent re-verification" below) superseded the implementer's 3 contention-failed attempts, which remain documented historically below. Originally: failed — the exact verification chain exited 1 on all 3 attempts (initial + 2 retries, the brief's maximum) due to host-level test-stage flakes under multi-agent machine contention (`EBUSY` locked `node_modules` reads, then worker/test timeouts). Every other component passed: type-check, lint, format:check, production build, and the Docker image build. Tests passed 310/310 in the pre-nitro run on the same swept dependency versions. Re-verification of the chain in a less contended environment is expected to pass; no code defect was found.
 
 ## Commands
 
@@ -76,3 +76,16 @@ Kept `nitro@3.0.1-alpha.1`. The rc candidate (`3.0.261103-rc`, also the `latest`
 - Biome 2.6.10 CLI vs `biome.json` `$schema` 2.6.2: info-only diagnostic; migrating `biome.json` is outside Phase 1 touches.
 - Vitest warns `deps.optimizer.web` is deprecated (prefer `deps.optimizer.client`); the setting lives in `vite.config.ts`, outside touches.
 - `pnpm update` reported pre-existing peer-dependency issues and 6 deprecated transitive subdependencies (`@oslojs/*`, `lucia`, `tsconfck`, `whatwg-encoding`); unchanged by this phase.
+
+## Independent re-verification
+
+- **Date:** 2026-12-10
+- **Verifier run:** independent verifier (read-only except this section and artifacts under `.conductor/evidence/`), Phase 1 of track `20261210-vite8-convex-upgrades-dependabot` on branch `t3/vite8-convex-upgrades-dependabot`, head `ebe892ccf3981a1a16a6b4b5bafe1d84bed23d58` at verification start.
+- **Phase diff inspected:** `git diff aa069b791547964c3d1173980986e7652fc06f39 HEAD --stat` — 4 files (`.github/dependabot.yml`, `package.json`, `pnpm-lock.yaml`, this evidence file), within Phase 1 touches. AC-1 supported by `dependabot.yml` content (npm at `/`, weekly Monday 06:00, `open-pull-requests-limit: 5`, `minor-and-patch` group for minor/patch only, no auto-merge key). AC-2 supported by the documented post-sweep `pnpm outdated` remainders (all justified out-of-range) and the nitro rc rejection rationale (rc `pnpm build` failure in the nitro environment stage; alpha kept).
+- **Exact command:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && docker build -f docker/Dockerfile .`
+- **Attempts:** 2 (attempt 1 failed only with host-contention symptoms; attempt 2 passed — within the brief's max of 2 extra retries for contention-only failures)
+  - Attempt 1: exit 1 at the test stage only — static gates passed; vitest reported 2 `TestTimeoutError` failures (`convex/__tests__/newsletter.adminList.test.ts`, `src/routes/__tests__/admin-blog-taxonomy.a11y.test.tsx`), 1 unhandled worker-start timeout (`UmamiScript.test.tsx`), Test Files 2 failed | 59 passed (61), Tests 2 failed | 306 passed (308), duration 384.85s. No assertion, type, lint, format, or build errors. Docker not reached.
+  - Attempt 2: exit 0 — type-check clean; lint and format:check passed with the same 21 pre-existing warnings + 1 info (biome `$schema` 2.6.2 vs CLI 2.6.10), 206 files checked; tests Test Files 62 passed (62), Tests 310 passed (310), duration 117.24s; Docker build completed including in-container `pnpm build` and nitro alpha build.
+- **Exit code (passing attempt):** 0
+- **Docker image id (passing attempt):** `sha256:497b167f4609eeaf55f1f4837ade9d9622b3abc620a76af06f3fe4da65868196`
+- **Verdict:** pass — the exact chain is green end-to-end on independent re-verification; attempt-1 failure was contention-only (worker/test timeouts, no assertion failures), and the implementer's 3 historical contention-failed attempts documented above are superseded by this pass. No code was edited by the verifier.
