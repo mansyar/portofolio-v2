@@ -264,6 +264,23 @@ content routes answer 401.
   413 / 429 / 500, and no delete route: deletion stays a human action in the admin UI.
   Drafts remain invisible to every public query, feed, and the sitemap.
 
+### Content freshness signals (2026-12-10)
+
+- **`updatedAt` maintenance.** `projects`, `blogPosts`, and `resumeProfile` carry an
+  optional `updatedAt` set on create and bumped by content-edit mutations only
+  (project create/update, post create/update/scheduled-publish, resume profile
+  update). Bulk visibility/feature toggles deliberately do not bump it. No backfill:
+  pre-existing rows fall back to `publishedAt` (posts) or `_creationTime`.
+- **One pure shared module.** `convex/lib/freshness.ts` has no Convex imports and is
+  imported by both server queries and client components: thresholds (90d
+  projects/resume, 180d posts), effective-timestamp fallback, clamped age-in-days,
+  stale checks. Age is clamped at ≥ 0 and an item exactly at its threshold is fresh.
+- **Admin-gated summary.** `dashboard.getFreshnessSummary` returns per-type
+  stale/total plus a bounded oldest-first stale queue (visible projects and
+  published posts only; an absent resume reports absent, never stale). The queue and
+  the `FreshnessBadge` list badges are admin-only surfaces; no public UI exposes
+  freshness.
+
 ## Constraints
 
 - **Self-hosting is load-bearing.** Convex, R2, Umami, and Coolify are all
