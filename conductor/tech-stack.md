@@ -165,14 +165,14 @@ The modernization work is complete. Every row below was closed by track
 | Reproducibility | `"nitro": "latest"` | pinned semver | **Done** - pinned to exact `3.0.1-alpha.1`, the version `latest` was already resolving to. Confirmed building under Node 24. |
 | Vite 8 + TanStack Start | Vite 7, `react-start` 1.145.3 | Vite `^8.4.2` (installed 8.4.2), `@tanstack/react-start` 1.170.1 (exact) | **Done (client/build side)** - track `20261210-vite8-convex-upgrades-dependabot` Phase 2 evidence. Full gate incl. Docker green. Nitro remains the `3.0.1-alpha.1` alpha pin: its pre-existing unmet `vite ^7` peer is known and does not block the build; revisit on Nitro stabilization. |
 | Convex client | `convex` 1.31.2, `@convex-dev/auth` ^0.0.90, `convex-test` 0.0.41 | `convex` 1.51.2 (exact), `@convex-dev/auth` ^0.0.100, `@convex-dev/react-query` ^0.1.0 (already latest), `convex-test` 0.0.76 (exact), `@auth/core` ^0.41.3 | **Done (client side)** - track `20261210-vite8-convex-upgrades-dependabot` Phase 3: type-check/lint/format/tests/build/Docker + coverage gate (lines 50.51% / functions 36.47%) green with no `src/` or `convex/` code changes. The self-hosted backend image bump is **owner-operated** via the Phase 3 Coolify runbook and is not done by the track; auth 2.x is deliberately not adopted (breaks the current `convexAuth`/`Password`/`authTables` API surface - see Phase 3 evidence). |
-| Dependency automation | reactive only | Dependabot proposals | **Tracked, pending** - Phase 4 of track `20261210-vite8-convex-upgrades-dependabot`; not yet landed at Phase 3. Policy once landed: proposals only, merged behind the same green-baseline gate above. |
+| Dependency automation | reactive only | Dependabot proposals | **Done** - `.github/dependabot.yml` landed in Phase 1 of track `20261210-vite8-convex-upgrades-dependabot`: npm at `/`, weekly (Monday 06:00), minor+patch grouped, majors arrive individually, open-PR limit 5, no auto-merge. Proposals merge only behind the same green-baseline gate above. |
 
 The sequence that was followed: **Node 24 → Biome → dependency refresh → TypeScript 7**,
 each on a green baseline, with TypeScript 7 last because it touches every file's type
 surface. Track `20261210-vite8-convex-upgrades-dependabot` then lifted the two held
 families (Vite 8 / TanStack, then the Convex client) behind the full gate; the live
-backend bump follows the Phase 3 runbook, and Dependabot automation is that track's
-final phase.
+backend bump follows the Phase 3 runbook; Dependabot automation landed in that
+track's Phase 1.
 
 ## Local Development Environment
 
