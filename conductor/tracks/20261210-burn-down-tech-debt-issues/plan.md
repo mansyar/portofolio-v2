@@ -62,11 +62,15 @@
   `conductor/roadmap.md`,
   `conductor/tracks/20261210-burn-down-tech-debt-issues/verification/phase-3.md`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm build`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P3.T1: Bounded hasNext query** — covers: FR-4 — rewrite `listPublished` in `convex/blog.ts` to walk published posts in order, skipping the offset and collecting `pageSize + 1` matches (early stop), returning the slice plus `hasNext` with `total`/`totalPages` removed; grep for every consumer of the old shape and update them; update/add query tests for boundary cases (exact-multiple final page, partial page, beyond-end page, category/tag filters)
-- [ ] **P3.T2: Prev/next pagination UI** — covers: FR-4 — rework `Pagination` to prev / current-page indicator / next with correct disabled states and preserved search params; rewire `BlogContent` to `hasNext`; update component tests (blog-content mocks, pagination disabled states)
-- [ ] **P3.T3: RM-2 drop and final verification** — covers: FR-1, FR-8 — move the RM-2 roadmap row to `Dropped` with reason “completed via 20261210-burn-down-tech-debt-issues” (separate `chore(conductor): drop roadmap item RM-2` commit before the completion commit); run the full Phase 3 Verification including build and record results + the tower stale-run cleanup note (6 files, doctor-to-zero check at the tower gate) in phase evidence
+- [x] **P3.T1: Bounded hasNext query** — covers: FR-4 — rewrite `listPublished` in `convex/blog.ts` to walk published posts in order, skipping the offset and collecting `pageSize + 1` matches (early stop), returning the slice plus `hasNext` with `total`/`totalPages` removed; grep for every consumer of the old shape and update them; update/add query tests for boundary cases (exact-multiple final page, partial page, beyond-end page, category/tag filters)
+- [x] **P3.T2: Prev/next pagination UI** — covers: FR-4 — rework `Pagination` to prev / current-page indicator / next with correct disabled states and preserved search params; rewire `BlogContent` to `hasNext`; update component tests (blog-content mocks, pagination disabled states)
+- [x] **P3.T3: RM-2 drop and final verification** — covers: FR-1, FR-8 — move the RM-2 roadmap row to `Dropped` with reason “completed via 20261210-burn-down-tech-debt-issues” (separate `chore(conductor): drop roadmap item RM-2` commit before the completion commit); run the full Phase 3 Verification including build and record results + the tower stale-run cleanup note (6 files, doctor-to-zero check at the tower gate) in phase evidence
+
+**Result:** verified (primary reran exact chain + build, exit 0; deviations accepted: blog-index-prefetch mock-shape update forced by new shape, no production route change; RM-2 drop squashed into phase commit per track squash config, diff carried in it; tower stale-run cleanup remains a tower-gate note)
+**Checkpoint:** a074ee6
+**Evidence:** conductor/tracks/20261210-burn-down-tech-debt-issues/verification/phase-3.md
 
 <!--
 Review fixes are appended by `conductor-review` as:
