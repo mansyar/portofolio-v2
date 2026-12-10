@@ -51,3 +51,22 @@ Same URLs/logic as the workflow assertions step (including the new canonical gre
 - This evidence file plus the `plan.md` R1 tick/annotation are committed on top as `docs(conductor): record Phase R1 verification`.
 
 No app code, `package.json`, `src/`, or `convex/` files were changed; `review.md`, `metadata.json`, `spec.md`, `tracks.md`, and `roadmap.md` were not touched.
+
+## Delta re-review fix (RF1, round 1)
+
+The round-1 delta re-review returned PASS WITH FINDINGS with one residual
+Low (RF1): the same-tag canonical grep lacked a host boundary, so
+`https://ansyar.dev.evil.example/` false-passed. Fixed by the primary via
+the skill's trivial-fix fast path: the grep now requires a host delimiter
+after `ansyar.dev` —
+`grep -qE '<link[^>]*rel="canonical"[^>]*href="https://ansyar\.dev[/"]'`
+(`.github/workflows/smoke.yml:29`).
+
+Verification (primary, 2026-12-10): both workflows still parse (PyYAML exit
+0); live homepage matches; synthetic `ansyar.dev.evil.example` canonical
+does not match; synthetic wrong-host (`example.com`) canonical with a
+separate `ansyar.dev` href does not match; bare `https://ansyar.dev`
+canonical (closing quote) matches. Affected checks: `pnpm type-check`
+exit 0, `pnpm lint` exit 0 (21 pre-existing warnings), `pnpm format:check`
+exit 0. The test suite was not re-run for this YAML-only grep change; the
+last full run remains attempt 1 above (exit 0, 310 tests) at `9911037`.

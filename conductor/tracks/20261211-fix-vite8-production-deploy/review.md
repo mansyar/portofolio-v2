@@ -77,7 +77,12 @@ debt D1–D3 below.
   (the app always renders rel before href, `src/components/seo.tsx:78`).
 - **Requirement:** FR-5/AC-4.
 - **Test gap:** Only a live-site mirror ran; no negative wrong-canonical test.
-- **Disposition:** fix in Phase R1 (incl. synthetic negative test).
+- **Disposition:** fix in Phase R1 (incl. synthetic negative test). Round-1
+  delta re-review: core decoupling fixed; residual host-boundary gap found
+  as RF1 (Low, `ansyar.dev.evil.example` prefix false-pass) and fixed in
+  the same round via the trivial-fix fast path — the grep now requires a
+  `/` or closing quote after `ansyar.dev`, with synthetic evil-suffix and
+  wrong-host negatives recorded in `verification/phase-R1.md`. F1 closed.
 
 ### F2 — Medium — `conductor/tracks/20261211-fix-vite8-production-deploy/plan.md:41`
 
@@ -174,7 +179,14 @@ fixed in Phase R1.
 | Round | Verdict | Critical | High | Medium | Low | Fixed |
 |---|---|---|---|---|---|---|
 | 1 | PASS WITH FINDINGS | 0 | 0 | 3 | 3 | — (Phase R1 next) |
+| 1 re-review | PASS WITH FINDINGS | 0 | 0 | 0 | 1 (RF1) | F1–F6 fixed in Phase R1 (`8ae78c4`, `5baf55d`, `9911037`); RF1 host-boundary residual fixed same round (trivial-fix fast path) |
+
+Verdict after round 1 fixes: **PASS WITH FINDINGS** (no Critical/High;
+remaining items are post-merge proof obligations D1–D3 and owner
+confirmation D4, recorded as debt).
 
 ## Doc sync
 
-pending
+updated — deployment docs were synced in Phase 3 (`eed6fe4`) and corrected
+in Phase R1 (`5baf55d`); review.md and this sync note are the only
+post-review doc changes.

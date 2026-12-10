@@ -26,7 +26,7 @@ jobs:
           status="$(curl -sS --max-time 30 -o "$homepage" -w '%{http_code}' https://ansyar.dev/)"
           echo "GET https://ansyar.dev/ -> $status"
           [ "$status" = "200" ] || fail "Expected HTTP 200 from https://ansyar.dev/, got $status"
-          grep -qE '<link[^>]*rel="canonical"[^>]*href="https://ansyar\.dev' "$homepage" || fail "Canonical link does not point at https://ansyar.dev"
+          grep -qE '<link[^>]*rel="canonical"[^>]*href="https://ansyar\.dev[/"]' "$homepage" || fail "Canonical link does not point at https://ansyar.dev"
           if grep -q 'ansyar-world\.top' "$homepage"; then
             fail "Homepage contains ansyar-world.top"
           fi
