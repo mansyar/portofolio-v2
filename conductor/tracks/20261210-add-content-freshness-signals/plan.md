@@ -18,18 +18,15 @@
   `convex/__tests__/dashboard.freshness.test.ts`,
   `conductor/tracks/20261210-add-content-freshness-signals/verification/phase-1.md`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P1.T1: Schema and shared freshness lib** — covers: FR-1, FR-2 — add optional `updatedAt` to `projects`, `blogPosts`, and `resumeProfile` in `convex/schema.ts`; create pure `convex/lib/freshness.ts` exporting per-type thresholds (90d projects/resume, 180d posts), effective-time resolution (`updatedAt ?? publishedAt ?? _creationTime` for posts, `updatedAt ?? _creationTime` otherwise), clamped age-in-days, and stale checks, with no server-only imports so client components can import it
-- [ ] **P1.T2: Maintained updatedAt wiring** — covers: FR-1 — set `updatedAt` on create and bump on content update in `convex/projects.ts` (create/update), `convex/blog.ts` (createPost/updatePost/publishScheduled), and `convex/resume.ts` (updateProfile); bulk visibility/feature toggles excluded
-- [ ] **P1.T3: Freshness query and backend tests** — covers: FR-2, FR-5, FR-6 — implement admin-gated `getFreshnessSummary` in `convex/dashboard.ts` (per-type total/stale counts; bounded oldest-first stale queue with type, title/slug, effective timestamp, age days, and edit target id; visible-projects and published-posts filtering; resume singleton/absent handling) and add `convex/__tests__/dashboard.freshness.test.ts` covering threshold boundaries (89/90/91d, 179/180/181d), fallback chain, future clamp, filtering, ordering/limit, admin gate, and updatedAt maintenance round-trip
+- [x] **P1.T1: Schema and shared freshness lib** — covers: FR-1, FR-2 — add optional `updatedAt` to `projects`, `blogPosts`, and `resumeProfile` in `convex/schema.ts`; create pure `convex/lib/freshness.ts` exporting per-type thresholds (90d projects/resume, 180d posts), effective-time resolution (`updatedAt ?? publishedAt ?? _creationTime` for posts, `updatedAt ?? _creationTime` otherwise), clamped age-in-days, and stale checks, with no server-only imports so client components can import it
+- [x] **P1.T2: Maintained updatedAt wiring** — covers: FR-1 — set `updatedAt` on create and bump on content update in `convex/projects.ts` (create/update), `convex/blog.ts` (createPost/updatePost/publishScheduled), and `convex/resume.ts` (updateProfile); bulk visibility/feature toggles excluded
+- [x] **P1.T3: Freshness query and backend tests** — covers: FR-2, FR-5, FR-6 — implement admin-gated `getFreshnessSummary` in `convex/dashboard.ts` (per-type total/stale counts; bounded oldest-first stale queue with type, title/slug, effective timestamp, age days, and edit target id; visible-projects and published-posts filtering; resume singleton/absent handling) and add `convex/__tests__/dashboard.freshness.test.ts` covering threshold boundaries (89/90/91d, 179/180/181d), fallback chain, future clamp, filtering, ordering/limit, admin gate, and updatedAt maintenance round-trip
 
-<!--
-The primary appends after acceptance:
 **Result:** verified
-**Checkpoint:** <short-sha>
+**Checkpoint:** df6bed4
 **Evidence:** conductor/tracks/20261210-add-content-freshness-signals/verification/phase-1.md
--->
 
 ## Phase 2: Dashboard queue and list badges
 
