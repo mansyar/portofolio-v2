@@ -398,9 +398,29 @@ stages, with the first gated differently from the other two:
    `pnpm format:check`, `pnpm test`, `pnpm build`. Runs on **every pull request** and
    every push to `main`, so a PR cannot merge with a red check.
 2. **`build-and-push`** — multi-stage Docker build, pushed to Docker Hub as `latest` and
-   `${{ github.sha }}`. **Push to `main` only** (`if: github.event_name == 'push'`).
-3. **`deploy`** — `pnpm exec convex deploy` against the self-hosted instance, then a
+   `${{ github.sha }}`. **Push to `main` only**
+   (`if: github.event_name == 'push' && github.ref == 'refs/heads/main'`).
+3. **`deploy`** — `pnpm dlx convex@1.31.2 deploy` against the self-hosted instance, then a
    `POST` to the Coolify webhook to pull and restart. **Push to `main` only.**
+
+- **Trigger scoping and run hygiene:** build/deploy run only on push to `main`, so PR
+  runs (including dependabot branches) are test-only. Concurrency is grouped per
+  workflow + ref (`${{ github.workflow }}-${{ github.ref }}`) with
+  `cancel-in-progress` only off `main`, so superseded PR runs cancel while a `main`
+  run — including an in-flight Convex deploy — is never cancelled. Every job has a
+  30-minute timeout.
+- **Deploy CLI pin:** the deploy stage runs `pnpm dlx convex@1.31.2 deploy` (the last
+  proven backend pairing) while `package.json` carries `convex` 1.51.2. Remove the pin
+  after the owner bumps the self-hosted backend per the RM-7 runbook.
+- **Smoke checks:** `.github/workflows/smoke.yml` runs hourly (cron `0 * * * *`) and on
+  manual dispatch, with read-only GET assertions on the homepage (200, `ansyar.dev`
+  canonical, no `ansyar-world.top`), `/sitemap.xml`, `/feed.xml`, the `robots.txt`
+  sitemap line, and a storage spot-check. On failure it opens or comments on a single
+  deduped issue (`[smoke] Production smoke check failing`); on recovery it comments on
+  and closes that issue.
+- **Backend before client:** upgrade the self-hosted Convex backend before the convex
+  CLI/client. A newer CLI against an older backend fails the deploy
+  (`BadJsonBody: appDefinition: missing field 'functions'`).
 
 **Merging a PR ships to production.** This is the single most important operational fact
 in this document. The implement flow must never merge a PR without explicit human
