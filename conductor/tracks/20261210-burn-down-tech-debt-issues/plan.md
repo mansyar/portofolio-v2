@@ -41,17 +41,14 @@
   `conductor/product-guidelines.md`,
   `conductor/tracks/20261210-burn-down-tech-debt-issues/verification/phase-2.md`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P2.T1: Token and component fixes** — covers: FR-3 — read the R1–R7 audit in `conductor/archive/20261026-accessibility-wcag-aa/verification/phase-5.md` (P5.T4), then adjust design tokens/component styles per pair (light-theme accent overrides for R2/R3; owner-approved brand adjustments for R1/R4/R5; placeholder opacity R6; badge-success R7), keeping both themes AA for each pair's text size class
-- [ ] **P2.T2: Ratio evidence and guidelines** — covers: FR-3 — record a measured-ratio table (hand-computed WCAG luminance, cross-checked) for R1–R7 in both themes in phase evidence, update any affected a11y tests, and close or re-scope the known-gaps row in `conductor/product-guidelines.md` to match the measured result
+- [x] **P2.T1: Token and component fixes** — covers: FR-3 — read the R1–R7 audit in `conductor/archive/20261026-accessibility-wcag-aa/verification/phase-5.md` (P5.T4), then adjust design tokens/component styles per pair (light-theme accent overrides for R2/R3; owner-approved brand adjustments for R1/R4/R5; placeholder opacity R6; badge-success R7), keeping both themes AA for each pair's text size class
+- [x] **P2.T2: Ratio evidence and guidelines** — covers: FR-3 — record a measured-ratio table (hand-computed WCAG luminance, cross-checked) for R1–R7 in both themes in phase evidence, update any affected a11y tests, and close or re-scope the known-gaps row in `conductor/product-guidelines.md` to match the measured result
 
-<!--
-The primary appends after acceptance:
 **Result:** verified
-**Checkpoint:** <short-sha>
+**Checkpoint:** 3b337af
 **Evidence:** conductor/tracks/20261210-burn-down-tech-debt-issues/verification/phase-2.md
--->
 
 ## Phase 3: Prev/next pagination and closeout
 
