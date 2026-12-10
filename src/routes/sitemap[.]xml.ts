@@ -3,8 +3,7 @@ import { ConvexClient } from "convex/browser";
 import { api } from "../../convex/_generated/api";
 import { siteUrl } from "../lib/site";
 
-// biome-ignore lint/suspicious/noExplicitAny: the route path is generated at runtime, so it is not part of the typed route union
-export const Route = createFileRoute("/sitemap.xml" as any)({
+export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: async () => {

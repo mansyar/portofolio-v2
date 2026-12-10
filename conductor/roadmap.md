@@ -27,7 +27,6 @@
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
 | RM-6 | Add blog full-text search | feature | medium | — | — | user |
-| RM-7 | Plan Vite 8 / Convex upgrades and add dependency-update automation | chore | medium | — | — | user |
 | RM-8 | Add Cmd+K command palette and keyboard navigation (Phase 11-lite) | feature | low | — | — | user |
 
 ## Dropped

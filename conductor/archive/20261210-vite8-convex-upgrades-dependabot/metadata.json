@@ -1,0 +1,31 @@
+{
+  "id": "20261210-vite8-convex-upgrades-dependabot",
+  "title": "Plan Vite 8 / Convex upgrades and add dependency-update automation",
+  "type": "chore",
+  "status": "complete",
+  "priority": "medium",
+  "depends_on": [],
+  "created_at": "2026-12-10T07:58:50Z",
+  "updated_at": "2026-12-10T14:30:00Z",
+  "spec": "spec.md",
+  "plan": "plan.md",
+  "branch": "t3/vite8-convex-upgrades-dependabot",
+  "base_branch": "main",
+  "base_sha": "272956fdb89460afe0b21c4c95eda12d5dc60af0",
+  "progress": {
+    "phases_total": 3,
+    "phases_verified": 3,
+    "tasks_total": 9,
+    "tasks_done": 9
+  },
+  "last_checkpoint": "97abe83",
+  "review_verdict": "PASS WITH FINDINGS",
+  "review_rounds": 1,
+  "doc_sync": "updated",
+  "pr_url": "https://github.com/mansyar/portofolio-v2/pull/23",
+  "reverted_at": null,
+  "revert_commit": null,
+  "revert_pr_url": null,
+  "archived_at": "2026-12-10T14:30:00Z",
+  "archive_path": "conductor/archive/20261210-vite8-convex-upgrades-dependabot"
+}
