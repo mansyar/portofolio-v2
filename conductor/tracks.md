@@ -22,3 +22,4 @@
 - [x] **Track: Burn down open tech-debt issues and reconcile stale docs** — [20261210-burn-down-tech-debt-issues](./archive/20261210-burn-down-tech-debt-issues/index.md) — chore — medium
 - [x] **Track: Add content-freshness signals to the admin dashboard** — [20261210-add-content-freshness-signals](./archive/20261210-add-content-freshness-signals/index.md) — feature — medium
 - [x] **Track: Plan Vite 8 / Convex upgrades and add dependency-update automation** - [20261210-vite8-convex-upgrades-dependabot](./archive/20261210-vite8-convex-upgrades-dependabot/index.md) - chore - medium
+- [x] **Track: Fix failed Vite 8 production deploy and add post-deploy smoke checks** - [20261211-fix-vite8-production-deploy](./archive/20261211-fix-vite8-production-deploy/index.md) - bug - high

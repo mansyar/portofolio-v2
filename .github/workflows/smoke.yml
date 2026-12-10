@@ -1,0 +1,83 @@
+name: Smoke
+
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: smoke
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      issues: write
+    steps:
+      - name: Run smoke assertions
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$1"; exit 1; }
+          tmp="$(mktemp -d)"
+          homepage="$tmp/homepage.html"
+
+          status="$(curl -sS --max-time 30 -o "$homepage" -w '%{http_code}' https://ansyar.dev/)"
+          echo "GET https://ansyar.dev/ -> $status"
+          [ "$status" = "200" ] || fail "Expected HTTP 200 from https://ansyar.dev/, got $status"
+          grep -qE '<link[^>]*rel="canonical"[^>]*href="https://ansyar\.dev[/"]' "$homepage" || fail "Canonical link does not point at https://ansyar.dev"
+          if grep -q 'ansyar-world\.top' "$homepage"; then
+            fail "Homepage contains ansyar-world.top"
+          fi
+
+          status="$(curl -sS --max-time 30 -o /dev/null -w '%{http_code}' https://ansyar.dev/sitemap.xml)"
+          echo "GET https://ansyar.dev/sitemap.xml -> $status"
+          [ "$status" = "200" ] || fail "Expected HTTP 200 from https://ansyar.dev/sitemap.xml, got $status"
+
+          status="$(curl -sS --max-time 30 -o /dev/null -w '%{http_code}' https://ansyar.dev/feed.xml)"
+          echo "GET https://ansyar.dev/feed.xml -> $status"
+          [ "$status" = "200" ] || fail "Expected HTTP 200 from https://ansyar.dev/feed.xml, got $status"
+
+          robots="$tmp/robots.txt"
+          status="$(curl -sS --max-time 30 -o "$robots" -w '%{http_code}' https://ansyar.dev/robots.txt)"
+          echo "GET https://ansyar.dev/robots.txt -> $status"
+          [ "$status" = "200" ] || fail "Expected HTTP 200 from https://ansyar.dev/robots.txt, got $status"
+          grep -q '^Sitemap: https://ansyar\.dev/sitemap\.xml' "$robots" || fail "robots.txt is missing the Sitemap: https://ansyar.dev/sitemap.xml line"
+
+          storage_url="$(grep -oE 'https://api\.ansyar\.dev/api/storage[^" ]*' "$homepage" | head -n1 || true)"
+          [ -n "$storage_url" ] || fail "No https://api.ansyar.dev/api/storage URL found in homepage HTML"
+          echo "Storage spot-check URL: $storage_url"
+          status="$(curl -sS --max-time 30 -o /dev/null -w '%{http_code}' "$storage_url")"
+          echo "GET $storage_url -> $status"
+          [ "$status" = "200" ] || fail "Expected HTTP 200 from storage URL $storage_url, got $status"
+
+          echo "All smoke assertions passed."
+
+      - name: Open or comment on smoke failure issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          marker='[smoke] Production smoke check failing'
+          run_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          existing="$(gh issue list --repo "${{ github.repository }}" --search '"[smoke] Production smoke check failing" in:title state:open' --json number,title --jq '.[0].number // empty')"
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --repo "${{ github.repository }}" --body "Production smoke check failed again. Run: $run_url"
+          else
+            gh issue create --repo "${{ github.repository }}" --title "$marker" --body "Production smoke check failed. Run: $run_url"
+          fi
+
+      - name: Comment on and close smoke issue after recovery
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          run_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          existing="$(gh issue list --repo "${{ github.repository }}" --search '"[smoke] Production smoke check failing" in:title state:open' --json number,title --jq '.[0].number // empty')"
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --repo "${{ github.repository }}" --body "Production smoke checks pass again. Run: $run_url"
+            gh issue close "$existing" --repo "${{ github.repository }}"
+          fi

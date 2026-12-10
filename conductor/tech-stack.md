@@ -80,7 +80,7 @@ Tailwind.
 | Format | `pnpm format` | `biome check --write .` (check-only: `pnpm format:check`) |
 | Typecheck | `pnpm type-check` | `tsc --noEmit` |
 | Convex schema push (dev) | `npx convex dev --once` | No npm script wrapper today |
-| Convex deploy (prod) | `pnpm exec convex deploy` | Run by CI only |
+| Convex deploy (prod) | `pnpm dlx convex@1.31.2 deploy` | Run by CI only; pinned to the last proven backend pairing until the backend bump (see Constraints) |
 
 ## Data Stores and Schemas
 
@@ -299,7 +299,9 @@ content routes answer 401.
   is bumped, do not `convex deploy` functions with the new CLI: a newer CLI against an
   older backend fails with `BadJsonBody: appDefinition: missing field 'functions'`
   (`docs/PROGRESS.md` records the same class of failure from an earlier misalignment).
-  Any future upgrade requires upgrading the self-hosted backend first, then the CLI.
+  CI therefore pins its deploy step to `pnpm dlx convex@1.31.2 deploy` until the backend
+  bump lands, after which the pin is removed. Any future upgrade requires upgrading the
+  self-hosted backend first, then the CLI.
 - **No `any`.** Enforced at error level by Biome (`noExplicitAny`); keep it an error,
   never a warning.
 - **Committed generated code.** `convex/_generated/` and `src/routeTree.gen.ts` are
