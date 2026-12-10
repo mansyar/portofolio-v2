@@ -57,11 +57,15 @@
 - **Touches:** `package.json`, `pnpm-lock.yaml`, `convex/`, `conductor/tech-stack.md`,
   `conductor/tracks/20261210-vite8-convex-upgrades-dependabot/verification/phase-3.md`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm build && docker build -f docker/Dockerfile .`
-- **Status:** in_progress
+- **Status:** verified
 
-- [ ] **P3.T1: Convex client bump** — covers: FR-4 — bump `convex` to the latest compatible 1.x and align `@convex-dev/auth`, `@convex-dev/react-query`, and `convex-test` to compatible versions; fix any deprecated-API fallout surfaced by type-check/tests
-- [ ] **P3.T2: Compat verification** — covers: FR-4, FR-6, FR-7 — run the Phase 3 Verification exactly as written (including Docker build and coverage gate); record the client↔backend compatibility evidence available in-track (local/CI deploy path) and any blocked findings with evidence
-- [ ] **P3.T3: Backend runbook and docs** — covers: FR-4, FR-5 — write the Coolify backend bump runbook in phase evidence (backup/export first → bump `convex-backend` image → `convex deploy` → smoke checks, with rollback note) and update the planned-modernization section of `conductor/tech-stack.md` to the post-upgrade versions and dependabot policy; final verification results recorded
+- [x] **P3.T1: Convex client bump** — covers: FR-4 — bump `convex` to the latest compatible 1.x and align `@convex-dev/auth`, `@convex-dev/react-query`, and `convex-test` to compatible versions; fix any deprecated-API fallout surfaced by type-check/tests
+- [x] **P3.T2: Compat verification** — covers: FR-4, FR-6, FR-7 — run the Phase 3 Verification exactly as written (including Docker build and coverage gate); record the client↔backend compatibility evidence available in-track (local/CI deploy path) and any blocked findings with evidence
+- [x] **P3.T3: Backend runbook and docs** — covers: FR-4, FR-5 — write the Coolify backend bump runbook in phase evidence (backup/export first → bump `convex-backend` image → `convex deploy` → smoke checks, with rollback note) and update the planned-modernization section of `conductor/tech-stack.md` to the post-upgrade versions and dependabot policy; final verification results recorded
+
+**Result:** verified (implementer chain exit 0 incl. Docker + coverage gate green; independent verifier pass, attempt 1)
+**Checkpoint:** d79f62c
+**Evidence:** conductor/tracks/20261210-vite8-convex-upgrades-dependabot/verification/phase-3.md
 
 <!--
 Review fixes are appended by `conductor-review` as:
