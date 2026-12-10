@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { Pagination } from "../pagination";
@@ -84,8 +84,16 @@ describe("Pagination", () => {
     expect(screen.getByRole("link", { name: /next page/i }).className).toContain(
       "bg-(--color-surface)"
     );
+    expect(screen.getByRole("link", { name: /next page/i }).className).toContain("min-w-11");
     expect(container.querySelector('[aria-label="Previous page"]')?.className).toContain(
       "opacity-40"
     );
+  });
+
+  it("prevents the default on clicks of disabled controls so they stay inert", () => {
+    render(<Pagination page={1} hasNext={false} />);
+
+    expect(fireEvent.click(screen.getByRole("link", { name: /previous page/i }))).toBe(false);
+    expect(fireEvent.click(screen.getByRole("link", { name: /next page/i }))).toBe(false);
   });
 });

@@ -14,7 +14,7 @@ export interface PaginationProps {
 }
 
 const baseLinkClasses =
-  "inline-flex h-11 min-w-10 items-center justify-center rounded-full border px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-ubuntu-orange)";
+  "inline-flex h-11 min-w-11 items-center justify-center rounded-full border px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-ubuntu-orange)";
 
 const enabledLinkClasses =
   "border-(--color-border) bg-(--color-surface) text-(--color-text-primary) hover:bg-(--color-surface)";
