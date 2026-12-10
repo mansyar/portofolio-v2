@@ -16,18 +16,15 @@
 - **Touches:** `.github/dependabot.yml`, `package.json`, `pnpm-lock.yaml`,
   `conductor/tracks/20261210-vite8-convex-upgrades-dependabot/verification/phase-1.md`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && docker build -f docker/Dockerfile .`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P1.T1: Dependabot configuration** — covers: FR-1 — create `.github/dependabot.yml` for npm at `/`: weekly schedule, minor/patch grouped, majors individual, open-PR limit set, no auto-merge
-- [ ] **P1.T2: Patch/minor sweep** — covers: FR-2 — run `pnpm update` within existing ranges; evaluate nitro alpha→rc (adopt only if the full gate incl. Docker stays green, else keep alpha with rationale); disposition the deprecated `@types/dompurify` stub (remove if nothing depends on it)
-- [ ] **P1.T3: Sweep verification** — covers: FR-2, FR-7 — run the Phase 1 Verification exactly as written (including the Docker build), re-run `pnpm outdated` and record remainders/justifications in phase evidence
+- [x] **P1.T1: Dependabot configuration** — covers: FR-1 — create `.github/dependabot.yml` for npm at `/`: weekly schedule, minor/patch grouped, majors individual, open-PR limit set, no auto-merge
+- [x] **P1.T2: Patch/minor sweep** — covers: FR-2 — run `pnpm update` within existing ranges; evaluate nitro alpha→rc (adopt only if the full gate incl. Docker stays green, else keep alpha with rationale); disposition the deprecated `@types/dompurify` stub (remove if nothing depends on it)
+- [x] **P1.T3: Sweep verification** — covers: FR-2, FR-7 — run the Phase 1 Verification exactly as written (including the Docker build), re-run `pnpm outdated` and record remainders/justifications in phase evidence
 
-<!--
-The primary appends after acceptance:
-**Result:** verified
-**Checkpoint:** <short-sha>
+**Result:** verified (implementer chain attempts failed on host contention; primary re-run exit 0 and independent verifier pass, attempt 2)
+**Checkpoint:** e39d196
 **Evidence:** conductor/tracks/20261210-vite8-convex-upgrades-dependabot/verification/phase-1.md
--->
 
 ## Phase 2: Vite 8 and TanStack Start stack
 
@@ -40,7 +37,7 @@ The primary appends after acceptance:
   `.github/workflows/`, `src/`,
   `conductor/tracks/20261210-vite8-convex-upgrades-dependabot/verification/phase-2.md`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm build && docker build -f docker/Dockerfile .`
-- **Status:** pending
+- **Status:** in_progress
 
 - [ ] **P2.T1: Upgrade inventory** — covers: FR-3 — re-verify environment gates (Node ≥22.12 in CI/Dockerfiles/workflows), grep for removed APIs (`useSession`, `.inputValidator()`, `@tanstack/nitro-v2-vite-plugin`) across `src/`/`convex/`/config, and record the target coherent `@tanstack/*` snapshot (latest react-start + its pinned siblings) and plugin compat versions in phase evidence before bumping anything
 - [ ] **P2.T2: Coherent family bump** — covers: FR-3 — bump `vite` to ^8.x and the `@tanstack/*` router/start family together to the inventoried snapshot (preserving exact-pin style), align `@vitejs/plugin-react`, `@tailwindcss/vite`, and `vite-tsconfig-paths` as required, and apply any Vite 8 breaking config changes in `vite.config.ts`; review the lockfile diff for family coherence (no skipped siblings)
