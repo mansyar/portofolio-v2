@@ -5,6 +5,10 @@ on:
     - cron: '0 * * * *'
   workflow_dispatch:
 
+concurrency:
+  group: smoke
+  cancel-in-progress: false
+
 jobs:
   smoke:
     runs-on: ubuntu-latest
@@ -19,25 +23,24 @@ jobs:
           tmp="$(mktemp -d)"
           homepage="$tmp/homepage.html"
 
-          status="$(curl -sS -o "$homepage" -w '%{http_code}' https://ansyar.dev/)"
+          status="$(curl -sS --max-time 30 -o "$homepage" -w '%{http_code}' https://ansyar.dev/)"
           echo "GET https://ansyar.dev/ -> $status"
           [ "$status" = "200" ] || fail "Expected HTTP 200 from https://ansyar.dev/, got $status"
-          grep -q 'rel="canonical"' "$homepage" || fail 'Homepage is missing a rel="canonical" link'
-          grep -q 'href="https://ansyar.dev' "$homepage" || fail "Canonical link does not point at https://ansyar.dev"
+          grep -qE '<link[^>]*rel="canonical"[^>]*href="https://ansyar\.dev' "$homepage" || fail "Canonical link does not point at https://ansyar.dev"
           if grep -q 'ansyar-world\.top' "$homepage"; then
             fail "Homepage contains ansyar-world.top"
           fi
 
-          status="$(curl -sS -o /dev/null -w '%{http_code}' https://ansyar.dev/sitemap.xml)"
+          status="$(curl -sS --max-time 30 -o /dev/null -w '%{http_code}' https://ansyar.dev/sitemap.xml)"
           echo "GET https://ansyar.dev/sitemap.xml -> $status"
           [ "$status" = "200" ] || fail "Expected HTTP 200 from https://ansyar.dev/sitemap.xml, got $status"
 
-          status="$(curl -sS -o /dev/null -w '%{http_code}' https://ansyar.dev/feed.xml)"
+          status="$(curl -sS --max-time 30 -o /dev/null -w '%{http_code}' https://ansyar.dev/feed.xml)"
           echo "GET https://ansyar.dev/feed.xml -> $status"
           [ "$status" = "200" ] || fail "Expected HTTP 200 from https://ansyar.dev/feed.xml, got $status"
 
           robots="$tmp/robots.txt"
-          status="$(curl -sS -o "$robots" -w '%{http_code}' https://ansyar.dev/robots.txt)"
+          status="$(curl -sS --max-time 30 -o "$robots" -w '%{http_code}' https://ansyar.dev/robots.txt)"
           echo "GET https://ansyar.dev/robots.txt -> $status"
           [ "$status" = "200" ] || fail "Expected HTTP 200 from https://ansyar.dev/robots.txt, got $status"
           grep -q '^Sitemap: https://ansyar\.dev/sitemap\.xml' "$robots" || fail "robots.txt is missing the Sitemap: https://ansyar.dev/sitemap.xml line"
@@ -45,7 +48,7 @@ jobs:
           storage_url="$(grep -oE 'https://api\.ansyar\.dev/api/storage[^" ]*' "$homepage" | head -n1 || true)"
           [ -n "$storage_url" ] || fail "No https://api.ansyar.dev/api/storage URL found in homepage HTML"
           echo "Storage spot-check URL: $storage_url"
-          status="$(curl -sS -o /dev/null -w '%{http_code}' "$storage_url")"
+          status="$(curl -sS --max-time 30 -o /dev/null -w '%{http_code}' "$storage_url")"
           echo "GET $storage_url -> $status"
           [ "$status" = "200" ] || fail "Expected HTTP 200 from storage URL $storage_url, got $status"
 
