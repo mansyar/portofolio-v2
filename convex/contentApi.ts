@@ -184,6 +184,7 @@ export const create = internalMutation({
       status: args.publish ? "published" : "draft",
       readingTime: args.readingTime,
       publishedAt: args.publish ? now : undefined,
+      updatedAt: now,
     });
 
     await ctx.runMutation(internal.activity.log, {
@@ -229,6 +230,7 @@ export const update = internalMutation({
       coverImageUrl?: string;
       categoryId?: Id<"blogCategories">;
       tagIds?: Id<"blogTags">[];
+      updatedAt?: number;
     } = {};
 
     if (args.title !== undefined) {
@@ -257,6 +259,8 @@ export const update = internalMutation({
     if (Object.keys(patch).length === 0) reject(400, "no fields to update");
 
     await enforceWriteBudget(ctx, args.fingerprint);
+    const updatedFields = Object.keys(patch);
+    patch.updatedAt = Date.now();
     await ctx.db.patch(post._id, patch);
 
     await ctx.runMutation(internal.activity.log, {
@@ -265,14 +269,14 @@ export const update = internalMutation({
       entityType: "blogPost",
       entityId: post._id,
       entityTitle: patch.title ?? post.title,
-      metadata: { source: "content-api", fields: Object.keys(patch) },
+      metadata: { source: "content-api", fields: updatedFields },
     });
 
     return {
       id: post._id,
       slug: post.slug,
       status: post.status,
-      updated: Object.keys(patch),
+      updated: updatedFields,
     };
   },
 });

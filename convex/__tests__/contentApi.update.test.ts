@@ -88,6 +88,26 @@ describe("PATCH /content/blog/:slug", () => {
     expect(after?.readingTime).toBe(before?.readingTime);
   });
 
+  it("bumps updatedAt on edit so freshness signals refresh", async () => {
+    const t = convexTest(schema, modules);
+    await seedPost(t, { publish: true });
+
+    const stale = Date.now() - 214 * 24 * 60 * 60 * 1000;
+    const seeded = await storedPost(t, "editing-safely");
+    if (!seeded) throw new Error("seeded post missing");
+    await t.run(async (ctx) => {
+      await ctx.db.patch(seeded._id, { publishedAt: stale, updatedAt: stale });
+    });
+
+    const response = await patchPost(t.fetch, "editing-safely", { title: "Fresh again" });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ updated: ["title"] });
+
+    const after = await storedPost(t, "editing-safely");
+    expect(after?.updatedAt).toBeGreaterThan(stale);
+    expect(after?.publishedAt).toBe(stale);
+  });
+
   it("re-converts the body and recomputes reading time", async () => {
     const t = convexTest(schema, modules);
     await seedPost(t);

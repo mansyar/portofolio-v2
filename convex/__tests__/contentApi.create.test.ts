@@ -69,6 +69,7 @@ describe("POST /content/blog", () => {
     const [post] = await posts(t);
     expect(post).toMatchObject({ status: "draft", slug: "deploying-with-convex" });
     expect(post.publishedAt).toBeUndefined();
+    expect(post.updatedAt).toBeTypeOf("number");
     expect(post.content).toContain("<h2>Steps</h2>");
     expect(post.content).toContain("<strong>deploy</strong>");
     expect(post.readingTime).toBeGreaterThanOrEqual(1);

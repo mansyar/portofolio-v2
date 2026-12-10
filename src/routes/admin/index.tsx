@@ -4,6 +4,7 @@ import { api } from "../../../convex/_generated/api";
 import { StatCard } from "@/components/ui/stat-card";
 import { Briefcase, Code2, PenTool, MessageSquare, Plus, ArrowRight, Clock } from "lucide-react";
 import { AnalyticsWidget } from "@/components/features/AnalyticsWidget";
+import { format } from "date-fns";
 
 export const Route = createFileRoute("/admin/")({
   component: Dashboard,
@@ -127,7 +128,7 @@ export function Dashboard() {
                               ? "Post"
                               : "Resume"}{" "}
                           · {item.ageDays}d · Updated{" "}
-                          {new Date(item.effectiveTimestamp).toLocaleDateString()}
+                          {format(item.effectiveTimestamp, "d MMM yyyy")}
                         </div>
                       </div>
                       {item.type === "project" ? (

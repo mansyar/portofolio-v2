@@ -2,6 +2,7 @@ import type { ComponentType, ReactNode } from "react";
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useMutation, useQuery } from "convex/react";
+import { format } from "date-fns";
 import { Dashboard } from "../admin/index";
 import { Route as ProjectsRoute } from "../admin/projects/index";
 import { Route as BlogRoute } from "../admin/blog/index";
@@ -189,11 +190,15 @@ describe("admin dashboard", () => {
     expect(
       screen.getByText(
         new RegExp(
-          new Date(summary.staleItems[0].effectiveTimestamp)
-            .toLocaleDateString()
-            .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+          format(summary.staleItems[0].effectiveTimestamp, "d MMM yyyy").replace(
+            /[.*+?^${}()|[\]\\]/g,
+            "\\$&"
+          )
         )
       )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(new RegExp(format(summary.staleItems[1].effectiveTimestamp, "d MMM yyyy")))
     ).toBeInTheDocument();
 
     expect(screen.getByText("Old Post")).toBeInTheDocument();
