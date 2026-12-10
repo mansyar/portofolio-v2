@@ -226,7 +226,8 @@ describe("publish and unpublish", () => {
     const listing = await t.query(api.blog.listPublished, {});
     const bySlug = await t.query(api.blog.bySlug, { slug: "editing-safely" });
 
-    expect(listing.total).toBe(0);
+    expect(listing.posts).toEqual([]);
+    expect(listing.hasNext).toBe(false);
     expect(bySlug).toBeNull();
 
     const post = await storedPost(t, "editing-safely");

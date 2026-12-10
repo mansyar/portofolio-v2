@@ -57,7 +57,7 @@ export function AdminSidebar() {
             <item.icon />
             <span>{item.label}</span>
             {item.badge && item.badge > 0 && (
-              <span className="absolute right-2 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-(--color-ubuntu-orange) text-[10px] font-bold text-white">
+              <span className="absolute right-2 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-(--color-ubuntu-orange-filled) text-[10px] font-bold text-white">
                 {item.badge}
               </span>
             )}

@@ -11,10 +11,11 @@ interface BadgeProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export function Badge({ className, variant = "default", ...props }: BadgeProps) {
   const variants = {
-    default: "bg-(--color-ubuntu-orange) text-white border-transparent",
+    default: "bg-(--color-ubuntu-orange-filled) text-white border-transparent",
     secondary: "bg-(--color-surface) text-(--color-text-primary) border-(--color-border)",
     outline: "bg-transparent text-(--color-text-secondary) border-(--color-border)",
-    terminal: "bg-black text-(--color-terminal-green) border-(--color-terminal-green) font-mono",
+    terminal:
+      "bg-black text-(--color-terminal-green-dark) border-(--color-terminal-green-dark) font-mono",
   };
 
   return (

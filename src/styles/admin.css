@@ -179,7 +179,9 @@
 
 .admin-badge.success {
   background-color: rgba(46, 204, 113, 0.15);
-  color: var(--color-terminal-green);
+  /* R7: dedicated brightened text token — the terminal green measures
+     3.88:1 on this blend over #3d0a2e; --color-badge-success-text: 4.77:1. */
+  color: var(--color-badge-success-text);
 }
 
 .admin-badge.warning {

@@ -102,7 +102,7 @@ export function AnalyticsWidget() {
               onClick={() => setRange(r)}
               className={`px-3 py-1 text-xs font-mono transition-all rounded ${
                 range === r
-                  ? "bg-(--color-ubuntu-orange) text-white shadow-sm"
+                  ? "bg-(--color-ubuntu-orange-filled) text-white shadow-sm"
                   : "text-(--color-text-secondary) hover:text-(--color-text-primary)"
               }`}
             >

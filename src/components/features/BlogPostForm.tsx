@@ -295,7 +295,7 @@ export function BlogPostForm({ initialData, mode }: BlogPostFormProps) {
                   onClick={() => handleTagToggle(tag._id)}
                   className={`text-[10px] px-2 py-1 rounded border transition-colors ${
                     formData.tagIds.includes(tag._id)
-                      ? "bg-(--color-ubuntu-orange) border-(--color-ubuntu-orange) text-white"
+                      ? "bg-(--color-ubuntu-orange-filled) border-(--color-ubuntu-orange-filled) text-white"
                       : "bg-transparent border-(--color-border) text-(--color-text-secondary) hover:border-(--color-text-secondary)"
                   }`}
                 >

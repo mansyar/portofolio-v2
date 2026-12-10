@@ -65,7 +65,7 @@ async function seed(t: ReturnType<typeof convexTest>, posts: PostFixture[]): Pro
 }
 
 describe("blog.listPublished", () => {
-  it("returns one page of published posts ordered newest first with the real total", async () => {
+  it("returns one page of published posts ordered newest first with hasNext", async () => {
     const t = convexTest(schema, modules);
     await seed(
       t,
@@ -85,11 +85,76 @@ describe("blog.listPublished", () => {
       "post-9",
       "post-8",
     ]);
-    expect(first.total).toBe(12);
-    expect(first.totalPages).toBe(3);
+    expect(first.hasNext).toBe(true);
+    expect(first).not.toHaveProperty("total");
+    expect(first).not.toHaveProperty("totalPages");
 
     const last = await t.query(api.blog.listPublished, { page: 3, pageSize: 5 });
     expect(last.posts.map((post) => post.slug)).toEqual(["post-2", "post-1"]);
+    // Partial final page: the +1 probe finds nothing more.
+    expect(last.hasNext).toBe(false);
+  });
+
+  it("reports hasNext false on an exact-multiple final page", async () => {
+    const t = convexTest(schema, modules);
+    await seed(
+      t,
+      Array.from({ length: 10 }, (_, index) => ({
+        slug: `post-${index + 1}`,
+        status: "published" as const,
+        publishedAt: BASE_TIME + index * 1000,
+      }))
+    );
+
+    const first = await t.query(api.blog.listPublished, { page: 1, pageSize: 5 });
+    expect(first.hasNext).toBe(true);
+
+    const last = await t.query(api.blog.listPublished, { page: 2, pageSize: 5 });
+    expect(last.posts.map((post) => post.slug)).toEqual([
+      "post-5",
+      "post-4",
+      "post-3",
+      "post-2",
+      "post-1",
+    ]);
+    expect(last.hasNext).toBe(false);
+  });
+
+  it("probes hasNext against the filtered set, not the whole published set", async () => {
+    const t = convexTest(schema, modules);
+    await seed(t, [
+      ...Array.from({ length: 6 }, (_, index) => ({
+        slug: `tagged-${index + 1}`,
+        status: "published" as const,
+        publishedAt: BASE_TIME + index * 1000,
+        tagSlugs: ["react"],
+      })),
+      ...Array.from({ length: 6 }, (_, index) => ({
+        slug: `untagged-${index + 1}`,
+        status: "published" as const,
+        publishedAt: BASE_TIME + 10_000 + index * 1000,
+      })),
+    ]);
+
+    // Six tagged posts: page 1 of 5 has a sixth tagged post behind it.
+    const first = await t.query(api.blog.listPublished, { page: 1, pageSize: 5, tagSlug: "react" });
+    expect(first.posts).toHaveLength(5);
+    expect(first.hasNext).toBe(true);
+
+    // The second tagged page holds exactly the one remaining tagged post.
+    const last = await t.query(api.blog.listPublished, { page: 2, pageSize: 5, tagSlug: "react" });
+    expect(last.posts.map((post) => post.slug)).toEqual(["tagged-1"]);
+    expect(last.hasNext).toBe(false);
+
+    // A filtered set whose size is an exact multiple of the page size ends cleanly,
+    // even though unfiltered posts remain beyond it.
+    const exact = await t.query(api.blog.listPublished, {
+      page: 2,
+      pageSize: 3,
+      tagSlug: "react",
+    });
+    expect(exact.posts.map((post) => post.slug)).toEqual(["tagged-3", "tagged-2", "tagged-1"]);
+    expect(exact.hasNext).toBe(false);
   });
 
   it("filters by tag membership, not by slug text", async () => {
@@ -110,7 +175,7 @@ describe("blog.listPublished", () => {
     const result = await t.query(api.blog.listPublished, { tagSlug: "react" });
 
     expect(result.posts.map((post) => post.slug)).toEqual(["shipping-fast"]);
-    expect(result.total).toBe(1);
+    expect(result.hasNext).toBe(false);
   });
 
   it("filters by category id, not by slug text", async () => {
@@ -135,7 +200,7 @@ describe("blog.listPublished", () => {
     const result = await t.query(api.blog.listPublished, { categorySlug: "devops" });
 
     expect(result.posts.map((post) => post.slug)).toEqual(["shipping-fast"]);
-    expect(result.total).toBe(1);
+    expect(result.hasNext).toBe(false);
   });
 
   it("returns an empty page for an unknown category or tag slug", async () => {
@@ -143,13 +208,13 @@ describe("blog.listPublished", () => {
     await seed(t, [{ slug: "post-1", status: "published", publishedAt: BASE_TIME }]);
 
     const unknownCategory = await t.query(api.blog.listPublished, { categorySlug: "nope" });
-    expect(unknownCategory).toEqual({ posts: [], total: 0, totalPages: 0 });
+    expect(unknownCategory).toEqual({ posts: [], hasNext: false });
 
     const unknownTag = await t.query(api.blog.listPublished, { tagSlug: "nope" });
-    expect(unknownTag).toEqual({ posts: [], total: 0, totalPages: 0 });
+    expect(unknownTag).toEqual({ posts: [], hasNext: false });
   });
 
-  it("clamps a page past the end to an empty page while keeping the real total", async () => {
+  it("returns an empty page past the end with hasNext false", async () => {
     const t = convexTest(schema, modules);
     await seed(t, [
       { slug: "post-1", status: "published", publishedAt: BASE_TIME },
@@ -159,8 +224,7 @@ describe("blog.listPublished", () => {
     const result = await t.query(api.blog.listPublished, { page: 99, pageSize: 5 });
 
     expect(result.posts).toEqual([]);
-    expect(result.total).toBe(2);
-    expect(result.totalPages).toBe(1);
+    expect(result.hasNext).toBe(false);
   });
 
   it("floors a fractional page and page size instead of slicing between posts", async () => {
@@ -176,9 +240,9 @@ describe("blog.listPublished", () => {
 
     const result = await t.query(api.blog.listPublished, { page: 1.5, pageSize: 3.7 });
 
-    // Floored to page 1, size 3: the three newest posts, and 3 pages of 8.
+    // Floored to page 1, size 3: the three newest posts, with a fourth behind them.
     expect(result.posts.map((post) => post.slug)).toEqual(["post-8", "post-7", "post-6"]);
-    expect(result.totalPages).toBe(3);
+    expect(result.hasNext).toBe(true);
   });
 
   it("excludes drafts and published posts dated in the future", async () => {
@@ -196,6 +260,6 @@ describe("blog.listPublished", () => {
     const result = await t.query(api.blog.listPublished, { pageSize: 10 });
 
     expect(result.posts.map((post) => post.slug)).toEqual(["live"]);
-    expect(result.total).toBe(1);
+    expect(result.hasNext).toBe(false);
   });
 });

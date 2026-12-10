@@ -26,6 +26,9 @@ export function BlogContent({ page, category, tag }: BlogContentProps) {
     })
   );
 
+  // Prev/next are Pagination links carrying ?page=N plus the active
+  // category/tag filters. Beyond-end pages (page > last) still render the empty
+  // state above with Prev available, since page > 1 keeps the control mounted.
   return (
     <>
       <div className="grid min-h-[50vh] grid-cols-1 content-start gap-6 md:grid-cols-2 md:gap-8 lg:grid-cols-3">
@@ -47,12 +50,12 @@ export function BlogContent({ page, category, tag }: BlogContentProps) {
         )}
       </div>
 
-      {data.totalPages > 1 && (
+      {(page > 1 || data.hasNext) && (
         <Pagination
-          currentPage={page}
-          totalPages={data.totalPages}
-          baseUrl="/blog"
-          searchParams={{ category, tag }}
+          page={page}
+          hasNext={data.hasNext}
+          category={category}
+          tag={tag}
           className="mt-8"
         />
       )}

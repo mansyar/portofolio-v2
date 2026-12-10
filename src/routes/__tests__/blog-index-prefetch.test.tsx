@@ -13,6 +13,7 @@ import { BlogContent } from "../../components/features/blog/BlogContent";
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (options: unknown) => options,
   Link: ({ children, to }: { children: ReactNode; to: string }) => <a href={to}>{children}</a>,
+  useNavigate: () => vi.fn(),
 }));
 
 interface ListingSearch {
@@ -48,7 +49,7 @@ const posts = [
   },
 ];
 
-const defaultListing = { posts, total: posts.length, totalPages: 1 };
+const defaultListing = { posts, hasNext: false };
 
 /**
  * A query client whose fetch never touches Convex. `convexQuery` supplies only a
@@ -150,7 +151,7 @@ describe("/blog loader search states", () => {
   });
 
   it("keeps the empty state for a page past the last one", async () => {
-    const queryClient = clientWith({ posts: [], total: 0, totalPages: 0 });
+    const queryClient = clientWith({ posts: [], hasNext: false });
 
     await runLoaderFor(queryClient, { page: 99 });
 

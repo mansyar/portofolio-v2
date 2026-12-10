@@ -17,12 +17,15 @@
   outline-offset: var(--focus-ring-offset);
 }
 
+/* R4: white label text on the bright accent orange measures 3.65:1, so the
+   primary fill uses the darker filled-orange token (5.36:1 with white) in
+   both themes; the accent token stays bright for text on dark surfaces. */
 .btn-primary {
-  background: var(--color-ubuntu-orange);
+  background: var(--color-ubuntu-orange-filled);
   color: white;
 }
 .btn-primary:hover {
-  background: #c03d10; /* Darker orange */
+  background: var(--color-ubuntu-orange-filled-hover);
 }
 
 .btn-secondary {

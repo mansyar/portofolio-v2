@@ -37,9 +37,9 @@ custom CMS built with TanStack Start and self-hosted Convex.
 
 - **Phase executor:** [`.opencode/agents/conductor-phase.md`](../.opencode/agents/conductor-phase.md)
   — executes one phase, runs verification, writes evidence, reports structured results.
-  Template v2.2.
+  Template v2.3.
 - **Reviewer:** [`.opencode/agents/conductor-reviewer.md`](../.opencode/agents/conductor-reviewer.md)
-  — read-only review of a track diff against spec, plan, and style guides. Template v2.2.
+  — read-only review of a track diff against spec, plan, and style guides. Template v2.3.
 
 No third-party agent skills are installed. The available catalog covers Firebase and
 Google Cloud CI/CD; this project uses self-hosted Convex on Docker + Coolify, so neither

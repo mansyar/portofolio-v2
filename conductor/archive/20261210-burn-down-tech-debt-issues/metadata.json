@@ -1,0 +1,31 @@
+{
+  "id": "20261210-burn-down-tech-debt-issues",
+  "title": "Burn down open tech-debt issues and reconcile stale docs",
+  "type": "chore",
+  "status": "complete",
+  "priority": "medium",
+  "depends_on": [],
+  "created_at": "2026-12-10T01:46:41Z",
+  "updated_at": "2026-12-10T03:05:20Z",
+  "spec": "spec.md",
+  "plan": "plan.md",
+  "branch": "chore/20261210-burn-down-tech-debt-issues",
+  "base_branch": "main",
+  "base_sha": "3c9fd4ec4d0bbbff9a62cf2b167f94ce92e83e42",
+  "progress": {
+    "phases_total": 3,
+    "phases_verified": 3,
+    "tasks_total": 9,
+    "tasks_done": 9
+  },
+  "last_checkpoint": "a074ee68f6d543cfdf092510a45ded7ea1839538",
+  "review_verdict": "PASS WITH FINDINGS",
+  "review_rounds": 2,
+  "doc_sync": "none",
+  "pr_url": "https://github.com/mansyar/portofolio-v2/pull/21",
+  "reverted_at": null,
+  "revert_commit": null,
+  "revert_pr_url": null,
+  "archived_at": "2026-12-10T03:05:20Z",
+  "archive_path": "conductor/archive/20261210-burn-down-tech-debt-issues"
+}

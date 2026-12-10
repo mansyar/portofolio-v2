@@ -46,7 +46,10 @@
 }
 
 .footer__link:hover {
-  color: var(--color-ubuntu-orange);
+  /* R1: the footer keeps its fixed aubergine background in both themes, so
+     the hover pins to the dark-theme orange (5.11:1 on #2c001e); the
+     light-theme orange would drop to 3.48:1 here. */
+  color: var(--color-ubuntu-orange-dark);
 }
 
 .footer__status {
@@ -55,13 +58,15 @@
   gap: 0.5rem;
   font-family: var(--font-mono);
   font-size: var(--font-size-small);
-  color: var(--color-terminal-green);
+  /* R3: pinned to the dark-theme green for the same fixed-aubergine reason
+     (5.28:1 on #2c001e; the light-theme green would drop to 3.27:1). */
+  color: var(--color-terminal-green-dark);
 }
 
 .footer__status-dot {
   width: 8px;
   height: 8px;
-  background-color: var(--color-terminal-green);
+  background-color: var(--color-terminal-green-dark);
   border-radius: 50%;
   animation: blink 2s infinite;
 }

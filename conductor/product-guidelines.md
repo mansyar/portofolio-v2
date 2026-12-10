@@ -131,14 +131,16 @@ inaccessible portfolio actively harms the product.
 | Reduced motion respected in one file only | **Closed by Phase 4** — `prefers-reduced-motion: reduce` guards added to all seven animation-declaring files (the typing effect keeps its existing behaviour). See `phase-4.md` | Animations honour the user's reduced-motion preference |
 | Minimal ARIA labelling | **Closed by Phase 2** — all 31 unassociated labels associated with their controls, `aria-label` added to every icon-only control, dynamic regions marked `role="status"` / `aria-live`. See `phase-2.md` | Icon-only controls and dynamic regions are named and announced |
 | 46 interaction and button findings | **Closed by Phases 1–3, locked in Phase 6** — every finding fixed, then the seven rules promoted to `error` in `biome.json`; removing a fix fails the gate (mutation test). See `phase-1.md`–`phase-3.md` and `phase-6.md` | Buttons submit only where intended; click handlers are keyboard-reachable; inline SVGs are labelled — and the gate enforces it |
-| Sub-AA contrast pairs R1–R7 (open) | **Open debt by owner decision — not fixed in this track.** Seven residual sub-AA pairs from the Phase 5 audit (`verification/phase-5.md`, section P5.T4) | R2/R3 have mechanical token-level fixes available later (light-theme accent overrides plus one footer pin); the others need brand-colour decisions |
+| Sub-AA contrast pairs R1–R7 | **Closed by track `20261210-burn-down-tech-debt-issues`, Phase 2** — every pair re-measured at or above AA for its text-size class in both themes after light-theme accent overrides, a filled-orange token split for white-on-orange labels, a brightened dark-theme red, full-opacity placeholders, and a badge-success text token. See `conductor/tracks/20261210-burn-down-tech-debt-issues/verification/phase-2.md` | Orange/cyan/green/red accent text, white-on-orange button labels, placeholders, and admin badges now clear 4.5:1 for normal text in both themes; fixed-dark surfaces (footer, admin shell, markdown pre) pin their dark-theme token values so the light overrides cannot leak onto them |
 
 These rows are recorded as real work, not as acceptable state. The four closed gaps were
 fixed by track `20261026-accessibility-wcag-aa`; the Biome findings in the interaction row
 were pre-existing and were surfaced - not introduced - by the ESLint-to-Biome migration in
 track `20261024-tooling-modernization`, and the promotion decision is recorded in
-`tech-stack.md` (resolved open question 3). The R1–R7 contrast row is the remaining tracked
-debt and needs a follow-up track once the brand-colour decisions are made.
+`tech-stack.md` (resolved open question 3). The R1–R7 contrast row was the remaining tracked
+debt; it was closed by track `20261210-burn-down-tech-debt-issues` (Phase 2) under the
+owner-approved brand adjustments, with measured before/after ratios recorded in that
+phase's evidence.
 
 ## Design System and Component Conventions
 

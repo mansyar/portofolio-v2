@@ -1,8 +1,8 @@
 # Progress Tracking
 
 > **Project:** Ansyar's Portfolio + Custom CMS  
-> **Last Updated:** January 12, 2026 (Phase 9 complete)
-> **Current Phase:** Phase 9 - Visitor Engagement Complete (v1.4)
+> **Last Updated:** December 10, 2026  
+> **Current State:** Post-v1.4 maintenance — see the Changelog below for the latest landed work
 
 ---
 

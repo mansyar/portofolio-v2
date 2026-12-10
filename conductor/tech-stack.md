@@ -131,7 +131,7 @@ Single Convex deployment, 16 tables declared in `convex/schema.ts`:
 | --- | --- | --- |
 | Unit/component tests | Vitest 5, jsdom, Testing Library, `@testing-library/jest-dom/vitest` | keep Vitest |
 | Test setup | `vitest.setup.tsx`; SSR plugins disabled under test to avoid hanging processes; `pool: 'forks'` with a short teardown timeout; `maxWorkers: 4` | keep |
-| Coverage | `@vitest/coverage-v8` 5 + `test:coverage`, ratcheting gate | keep, raise the floor as tests land |
+| Coverage | `@vitest/coverage-v8` 5 + `test:coverage`, ratcheting gate at 40% lines / 30% functions enforced by `vite.config.ts`, which is the source of truth | keep, raise the floor as tests land |
 | Lint | **Biome 2.6** - `noExplicitAny` = **error**; the seven a11y rules (`noLabelWithoutControl`, `useButtonType`, `noStaticElementInteractions`, `useKeyWithClickEvents`, `noAutofocus`, `noSvgWithoutTitle`, `useHtmlLang`) promoted to **error** by track `20261026-accessibility-wcag-aa`; remaining debt (`noArrayIndexKey`, `useOptionalChain`, `noNonNullAssertion`) = warnings | **Biome** |
 | Format | **Biome 2.6** - `biome check --write .`, LF enforced (`.gitattributes`) | **Biome** |
 | Typecheck | `tsc --noEmit` - TypeScript 7.0.2 native compiler (`tsgo`) | **TypeScript 7** |
@@ -144,10 +144,10 @@ Test locations: `convex/__tests__/*.test.ts` for backend logic and
 `@vitest/coverage-v8` with a `test:coverage` script, measured over `src/` and `convex/`,
 excluding `convex/_generated/` and `src/routeTree.gen.ts`.
 
-The gate is a **ratcheting floor**. It was set to 3% lines / 3% functions — just below
-the measured baseline of 3.93% / 3.49% when the tooling landed — because this codebase
-has 31 tests across roughly 2,000 lines and a meaningful absolute target would require a
-large test expansion, which is a separate concern from tooling.
+The gate is a **ratcheting floor** enforced by `vite.config.ts`, which is the source of
+truth for the thresholds: **40% lines / 30% functions**. That floor sits just below the
+measured baseline of 40.97% lines / 30.21% functions recorded after the content API
+track, over 250 tests.
 
 Raise the threshold as tracks add tests; never lower it to make a phase pass.
 
@@ -319,8 +319,8 @@ content routes answer 401.
 
 1. **Automated dependency updates.** No Renovate or Dependabot config exists. Should
    one be added, and at what cadence?
-2. **Coverage threshold trajectory.** The floor is now a ratchet at 3% lines / 3%
-   functions. What is the intended destination, and should it apply to new code only
+2. **Coverage threshold trajectory.** The floor is now a ratchet at 40% lines / 30%
+   functions, enforced by `vite.config.ts` (the source of truth). What is the intended destination, and should it apply to new code only
    (changed lines) rather than the whole project?
 3. **`convex` script wrapper.** `convex dev` and `convex deploy` are invoked directly by
    README and CI. Should they get `package.json` scripts?

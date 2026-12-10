@@ -41,6 +41,14 @@
   --color-text-primary: var(--color-text-primary-dark);
   --color-surface: var(--color-surface-dark);
   --color-text-secondary: var(--color-warm-grey);
+  /* R1/R2/R3/R5/R6: pin the accents to their dark-theme values too — the
+     light-theme overrides (darker orange/green/cyan, original red) would
+     otherwise reach this always-dark shell and fall below AA on it. */
+  --color-ubuntu-orange: var(--color-ubuntu-orange-dark);
+  --color-terminal-green: var(--color-terminal-green-dark);
+  --color-terminal-cyan: var(--color-terminal-cyan-dark);
+  --color-terminal-red: var(--color-terminal-red-dark);
+  --color-placeholder-text: var(--color-placeholder-text-dark);
 }
 
 html {
@@ -204,6 +212,10 @@ textarea:focus-visible {
 .markdown-content pre code {
   background: transparent;
   padding: 0;
+  /* R3: the pre background is the fixed-dark --color-surface-dark in both
+     themes, so its code text pins to the dark-theme green (4.64:1 there);
+     the light-theme green would drop to 2.87:1 on this dark surface. */
+  color: var(--color-terminal-green-dark);
 }
 
 .markdown-content hr {

@@ -100,7 +100,7 @@ function Contact() {
           <div className="flex flex-col gap-6 rounded-lg border border-(--color-border) bg-(--color-surface)/50 p-6">
             <div className="flex items-center gap-4">
               <div className="rounded-full border border-(--color-border) bg-(--color-surface-dark) p-3">
-                <Mail className="text-(--color-ubuntu-orange)" size={24} />
+                <Mail className="text-(--color-ubuntu-orange-dark)" size={24} />
               </div>
               <div>
                 <h3 className="font-bold">Email</h3>
@@ -110,7 +110,7 @@ function Contact() {
 
             <div className="flex items-center gap-4">
               <div className="rounded-full border border-(--color-border) bg-(--color-surface-dark) p-3">
-                <MapPin className="text-(--color-terminal-green)" size={24} />
+                <MapPin className="text-(--color-terminal-green-dark)" size={24} />
               </div>
               <div>
                 <h3 className="font-bold">Location</h3>
@@ -201,6 +201,9 @@ function Contact() {
                 >
                   Message
                 </label>
+                {/* R6: this textarea keeps the fixed-dark surface in both
+                    themes, so its text/placeholder pin to the dark values
+                    (white 16.39:1, warm grey 6.89:1 on #3d0a2e). */}
                 <textarea
                   id="message"
                   name="message"
@@ -208,7 +211,7 @@ function Contact() {
                   onChange={handleChange}
                   required
                   rows={5}
-                  className="flex w-full rounded-md border border-(--color-border) bg-(--color-surface-dark) px-3 py-2 font-sans text-sm text-(--color-text-primary) placeholder:text-gray-500 focus-visible:ring-1 focus-visible:ring-(--color-ubuntu-orange) focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex w-full rounded-md border border-(--color-border) bg-(--color-surface-dark) px-3 py-2 font-sans text-sm text-(--color-text-primary-dark) placeholder:text-(--color-warm-grey) focus-visible:ring-1 focus-visible:ring-(--color-ubuntu-orange) focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                   placeholder="Tell me about your project..."
                 />
               </div>

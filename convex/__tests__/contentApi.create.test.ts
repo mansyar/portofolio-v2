@@ -100,7 +100,8 @@ describe("POST /content/blog", () => {
     const feed = await t.query(api.blog.listForRss, {});
     const bySlug = await t.query(api.blog.bySlug, { slug: "deploying-with-convex" });
 
-    expect(listing.total).toBe(0);
+    expect(listing.posts).toEqual([]);
+    expect(listing.hasNext).toBe(false);
     expect(recent).toHaveLength(0);
     expect(feed).toHaveLength(0);
     expect(bySlug).toBeNull();
