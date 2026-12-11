@@ -16,7 +16,6 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-11 | Add pixel companion character to the hero | feature | medium | — | [20261211-add-pixel-companion-hero](./tracks/20261211-add-pixel-companion-hero/index.md) | user |
 
 ## Next
 
