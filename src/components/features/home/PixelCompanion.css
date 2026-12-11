@@ -249,6 +249,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Static idle-1 frame: no walk translation, blink, or bob. The button
+     falls back to its base transform (translateY(-100%)) so it still stands
+     on the terminal's top edge; speech activation is untouched. */
+  .pixel-companion {
+    animation: none;
+  }
+
   .pixel-companion__sprite {
     animation: none;
     background-position: 0 0;
