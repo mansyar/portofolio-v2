@@ -1,6 +1,6 @@
 # Conductor Roadmap
 
-<!-- next-rm-id: 14 -->
+<!-- next-rm-id: 15 -->
 
 > Planned and future work. The roadmap stores **intent** — ordering, priority,
 > and dependencies — not live state. `conductor-status` joins every entry whose
@@ -30,6 +30,7 @@
 | RM-12 | Add wrapper hop reaction to pixel companion | feature | medium | 20261211-add-pixel-companion-hero | — | user |
 | RM-8 | Add Cmd+K command palette and keyboard navigation (Phase 11-lite) | feature | low | — | — | user |
 | RM-13 | Add contextual speech lines to pixel companion | feature | low | 20261211-add-pixel-companion-hero | — | user |
+| RM-14 | Add pixel companion cameos (404 and footer) | feature | low | 20261211-add-pixel-companion-hero | — | user |
 
 ## Dropped
 
