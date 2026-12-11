@@ -45,11 +45,15 @@ The primary appends after acceptance:
   `src/components/features/home/__tests__/PixelCompanion.test.tsx`,
   `conductor/tracks/20261211-add-pixel-companion-hero/verification/phase-2.md`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm build`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P2.T1: Walk cycle along the terminal edge** — covers: FR-4 — add the periodic walk (CSS-driven timeline preferred: walk-cycle frames + short horizontal shuffle along the top edge, rest pauses between walks, front-facing frames so no flip logic) without disturbing the idle loop or speech behavior
-- [ ] **P2.T2: Reduced-motion and responsive safety** — covers: FR-6 — ensure `@media (prefers-reduced-motion: reduce)` (and any JS matchMedia use) yields a static frame with no bob/walk while speech activation still works, and verify below-`lg` absence plus no horizontal overflow at `lg` widths
-- [ ] **P2.T3: Component tests and final verification** — covers: FR-6 — add `PixelCompanion` tests (activation cycles `aria-live` speech text, idle/walk animation hooks present, reduced-motion static class/behavior) and record provenance (px version, export command, recipe location or fallback script) plus the full Phase 2 Verification results in phase evidence
+- [x] **P2.T1: Walk cycle along the terminal edge** — covers: FR-4 — add the periodic walk (CSS-driven timeline preferred: walk-cycle frames + short horizontal shuffle along the top edge, rest pauses between walks, front-facing frames so no flip logic) without disturbing the idle loop or speech behavior
+- [x] **P2.T2: Reduced-motion and responsive safety** — covers: FR-6 — ensure `@media (prefers-reduced-motion: reduce)` (and any JS matchMedia use) yields a static frame with no bob/walk while speech activation still works, and verify below-`lg` absence plus no horizontal overflow at `lg` widths
+- [x] **P2.T3: Component tests and final verification** — covers: FR-6 — add `PixelCompanion` tests (activation cycles `aria-live` speech text, idle/walk animation hooks present, reduced-motion static class/behavior) and record provenance (px version, export command, recipe location or fallback script) plus the full Phase 2 Verification results in phase evidence
+
+**Result:** verified
+**Checkpoint:** `135d9f4`
+**Evidence:** conductor/tracks/20261211-add-pixel-companion-hero/verification/phase-2.md
 
 <!--
 Review fixes are appended by `conductor-review` as:
