@@ -16,7 +16,6 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-11 | Add pixel companion character to the hero | feature | medium | — | — | user |
 
 ## Next
 

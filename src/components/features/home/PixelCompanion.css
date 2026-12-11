@@ -1,0 +1,268 @@
+/* Pixel companion: terminal robot standing on the hero window's top edge.
+   Sheet geometry (see verification/phase-1.md): 6 frames in a single row,
+   each 16x20 source px, displayed at 3x => 48x60px per frame,
+   background-size 288x60px (6 * 48). Frame order: idle-1 (0), idle-2
+   (-48px), walk-1..walk-4 (-96px, -144px, -192px, -240px).
+
+   Walk timeline (Phase 2): one shared 10s CSS timeline drives both the
+   button position (translateX along the top edge) and the sprite frames
+   (background-position). Segments: rest 0-4s (idle-1 with brief idle-2
+   blinks), walk out 4-6s (walk frames stepped, 0 -> -48px), rest 6-7s,
+   walk back 7-9s (-48px -> 0), rest 9-10s. Front-facing frames, so no
+   flip logic is needed when walking back. The 1.2s bob below runs on the
+   sprite's transform independently of the frame track. */
+
+.pixel-companion {
+  position: absolute;
+  top: 0;
+  right: 3rem;
+  z-index: 10;
+  transform: translateY(-100%);
+  display: block;
+  min-width: 48px;
+  min-height: 60px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  line-height: 1;
+  animation: pixel-companion-walk-position 10s steps(1, end) infinite;
+}
+
+.pixel-companion:focus-visible {
+  outline: 2px solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.pixel-companion__sprite {
+  display: block;
+  width: 48px;
+  height: 60px;
+  background-image: url("/companion-sheet.png");
+  background-repeat: no-repeat;
+  background-size: 288px 60px;
+  background-position: 0 0;
+  image-rendering: pixelated;
+  animation:
+    pixel-companion-timeline 10s steps(1, end) infinite,
+    pixel-companion-bob 1.2s steps(1, end) infinite;
+}
+
+/* Edge walk: translateY(-100%) keeps the robot standing on the top edge;
+   translateX shuffles it a short distance left and back (max 48px, so the
+   bubble and robot stay on the terminal edge with no horizontal overflow).
+   steps(1, end) makes each 0.25s segment jump 6px, in sync with the walk
+   frames in the sprite timeline below. */
+@keyframes pixel-companion-walk-position {
+  0%,
+  40% {
+    transform: translateY(-100%) translateX(0);
+  }
+  42.5% {
+    transform: translateY(-100%) translateX(-6px);
+  }
+  45% {
+    transform: translateY(-100%) translateX(-12px);
+  }
+  47.5% {
+    transform: translateY(-100%) translateX(-18px);
+  }
+  50% {
+    transform: translateY(-100%) translateX(-24px);
+  }
+  52.5% {
+    transform: translateY(-100%) translateX(-30px);
+  }
+  55% {
+    transform: translateY(-100%) translateX(-36px);
+  }
+  57.5% {
+    transform: translateY(-100%) translateX(-42px);
+  }
+  60%,
+  70% {
+    transform: translateY(-100%) translateX(-48px);
+  }
+  72.5% {
+    transform: translateY(-100%) translateX(-42px);
+  }
+  75% {
+    transform: translateY(-100%) translateX(-36px);
+  }
+  77.5% {
+    transform: translateY(-100%) translateX(-30px);
+  }
+  80% {
+    transform: translateY(-100%) translateX(-24px);
+  }
+  82.5% {
+    transform: translateY(-100%) translateX(-18px);
+  }
+  85% {
+    transform: translateY(-100%) translateX(-12px);
+  }
+  87.5% {
+    transform: translateY(-100%) translateX(-6px);
+  }
+  90%,
+  100% {
+    transform: translateY(-100%) translateX(0);
+  }
+}
+
+/* Sprite frames on the same 10s timeline: idle-1 (0) held during rest with
+   brief idle-2 (-48px) blinks, walk-1..walk-4 stepped during both walks. */
+@keyframes pixel-companion-timeline {
+  0% {
+    background-position: 0 0;
+  }
+  10% {
+    background-position: -48px 0;
+  }
+  12% {
+    background-position: 0 0;
+  }
+  28% {
+    background-position: -48px 0;
+  }
+  30% {
+    background-position: 0 0;
+  }
+  40% {
+    background-position: -96px 0;
+  }
+  42.5% {
+    background-position: -144px 0;
+  }
+  45% {
+    background-position: -192px 0;
+  }
+  47.5% {
+    background-position: -240px 0;
+  }
+  50% {
+    background-position: -96px 0;
+  }
+  52.5% {
+    background-position: -144px 0;
+  }
+  55% {
+    background-position: -192px 0;
+  }
+  57.5% {
+    background-position: -240px 0;
+  }
+  60% {
+    background-position: 0 0;
+  }
+  65% {
+    background-position: -48px 0;
+  }
+  67% {
+    background-position: 0 0;
+  }
+  70% {
+    background-position: -96px 0;
+  }
+  72.5% {
+    background-position: -144px 0;
+  }
+  75% {
+    background-position: -192px 0;
+  }
+  77.5% {
+    background-position: -240px 0;
+  }
+  80% {
+    background-position: -96px 0;
+  }
+  82.5% {
+    background-position: -144px 0;
+  }
+  85% {
+    background-position: -192px 0;
+  }
+  87.5% {
+    background-position: -240px 0;
+  }
+  90% {
+    background-position: 0 0;
+  }
+  94% {
+    background-position: -48px 0;
+  }
+  96%,
+  100% {
+    background-position: 0 0;
+  }
+}
+
+/* Bob: 1 source px (3px at display size) up, stepped for a pixel feel. */
+@keyframes pixel-companion-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.pixel-companion__bubble {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 10;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-small);
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.15s ease-in-out,
+    visibility 0.15s ease-in-out;
+}
+
+.pixel-companion__bubble::after {
+  content: "";
+  position: absolute;
+  right: 18px;
+  bottom: -5px;
+  width: 8px;
+  height: 8px;
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  transform: rotate(45deg);
+}
+
+.pixel-companion[data-state="speaking"] .pixel-companion__bubble {
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Static idle-1 frame: no walk translation, blink, or bob. The button
+     falls back to its base transform (translateY(-100%)) so it still stands
+     on the terminal's top edge; speech activation is untouched. */
+  .pixel-companion {
+    animation: none;
+  }
+
+  .pixel-companion__sprite {
+    animation: none;
+    background-position: 0 0;
+    transform: none;
+  }
+
+  .pixel-companion__bubble {
+    transition: none;
+  }
+}
