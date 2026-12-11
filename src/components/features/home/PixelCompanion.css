@@ -1,0 +1,115 @@
+/* Pixel companion: terminal robot standing on the hero window's top edge.
+   Sheet geometry (see verification/phase-1.md): 6 frames in a single row,
+   each 16x20 source px, displayed at 3x => 48x60px per frame,
+   background-size 288x60px (6 * 48). Frame order: idle-1, idle-2,
+   walk-1..walk-4 (walk frames unused until Phase 2). */
+
+.pixel-companion {
+  position: absolute;
+  top: 0;
+  right: 3rem;
+  z-index: 10;
+  transform: translateY(-100%);
+  display: block;
+  min-width: 48px;
+  min-height: 60px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.pixel-companion:focus-visible {
+  outline: 2px solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.pixel-companion__sprite {
+  display: block;
+  width: 48px;
+  height: 60px;
+  background-image: url("/companion-sheet.png");
+  background-repeat: no-repeat;
+  background-size: 288px 60px;
+  background-position: 0 0;
+  image-rendering: pixelated;
+  animation:
+    pixel-companion-blink 2.4s steps(1, end) infinite,
+    pixel-companion-bob 1.2s steps(1, end) infinite;
+}
+
+/* Idle cycle: idle-1 (0 0) held, then idle-2 (-48px 0, eyes closed) briefly. */
+@keyframes pixel-companion-blink {
+  0%,
+  80% {
+    background-position: 0 0;
+  }
+  90%,
+  100% {
+    background-position: -48px 0;
+  }
+}
+
+/* Bob: 1 source px (3px at display size) up, stepped for a pixel feel. */
+@keyframes pixel-companion-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.pixel-companion__bubble {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 10;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-small);
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.15s ease-in-out,
+    visibility 0.15s ease-in-out;
+}
+
+.pixel-companion__bubble::after {
+  content: "";
+  position: absolute;
+  right: 18px;
+  bottom: -5px;
+  width: 8px;
+  height: 8px;
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  transform: rotate(45deg);
+}
+
+.pixel-companion[data-state="speaking"] .pixel-companion__bubble {
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pixel-companion__sprite {
+    animation: none;
+    background-position: 0 0;
+    transform: none;
+  }
+
+  .pixel-companion__bubble {
+    transition: none;
+  }
+}

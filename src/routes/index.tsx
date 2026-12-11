@@ -8,6 +8,7 @@ import { ArrowRight } from "lucide-react";
 import { TerminalWindow, CodeBlock } from "../components/ui/terminal-window";
 import { Seo } from "../components/seo";
 import { SkillsSection } from "../components/features/home/SkillsSection";
+import { PixelCompanion } from "../components/features/home/PixelCompanion";
 import { ProjectsSection } from "../components/features/home/ProjectsSection";
 import { BlogSection } from "../components/features/home/BlogSection";
 import { SectionSkeleton } from "../components/ui/section-skeleton";
@@ -73,6 +74,7 @@ function App() {
             {/* Terminal Illustration - Responsive visibility handled by CSS to prevent CLS */}
             <div className="hidden lg:block perspective-1000">
               <div className="relative transform transition-transform duration-500 hover:rotate-1">
+                <PixelCompanion />
                 <TerminalWindow title="ansyar@portfolio:~/about" className="shadow-2xl">
                   <div className="mb-4 flex items-center gap-2 text-(--color-terminal-green)">
                     <span>$</span>
