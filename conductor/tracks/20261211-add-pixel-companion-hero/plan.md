@@ -1,6 +1,6 @@
 # Add pixel companion character to the hero — Implementation Plan
 
-> **Branch:** `feat/20261211-add-pixel-companion-hero`
+> **Branch:** `t3/implement-pixel-companion-hero`
 > **Base:** `main` @ `33b60446e2d42d540c9e8a9b308aa8f28fcdaa3f`
 >
 > Phase states are `pending`, `in_progress`, `verified`, `failed`, or `blocked`.
@@ -18,10 +18,14 @@
   `src/components/features/home/PixelCompanion.css`, `src/routes/index.tsx`,
   `conductor/tracks/20261211-add-pixel-companion-hero/verification/`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P1.T1: Author and export the sprite sheet** — covers: FR-1 — author the robot recipe (idle ×2, walk ×4 frames, transparent background) with the px CLI from `D:\Projects\px`, export the single-row sheet to `public/companion-sheet.png`, run px verification on the recipe, and record recipe + px version + export command in phase-1 evidence (fallback per FR-7 only if px is unavailable, with the deviation recorded)
-- [ ] **P1.T2: Companion component and hero wiring** — covers: FR-2, FR-3, FR-5 — build `PixelCompanion` (button semantics, focus ring, `aria-live` speech bubble cycling ~6 terminal-robot lines on activation, auto-hide) with stepped idle-bob sprite animation in `PixelCompanion.css`, and place it on the hero terminal window's top edge inside the existing relative wrapper in `src/routes/index.tsx` (outside `TerminalWindow`); confirm it inherits `hidden lg:block` and adds no layout shift
+- [x] **P1.T1: Author and export the sprite sheet** — covers: FR-1 — author the robot recipe (idle ×2, walk ×4 frames, transparent background) with the px CLI from `D:\Projects\px`, export the single-row sheet to `public/companion-sheet.png`, run px verification on the recipe, and record recipe + px version + export command in phase-1 evidence (fallback per FR-7 only if px is unavailable, with the deviation recorded)
+- [x] **P1.T2: Companion component and hero wiring** — covers: FR-2, FR-3, FR-5 — build `PixelCompanion` (button semantics, focus ring, `aria-live` speech bubble cycling ~6 terminal-robot lines on activation, auto-hide) with stepped idle-bob sprite animation in `PixelCompanion.css`, and place it on the hero terminal window's top edge inside the existing relative wrapper in `src/routes/index.tsx` (outside `TerminalWindow`); confirm it inherits `hidden lg:block` and adds no layout shift
+
+**Result:** verified
+**Checkpoint:** `a2be45b`
+**Evidence:** conductor/tracks/20261211-add-pixel-companion-hero/verification/phase-1.md
 
 <!--
 The primary appends after acceptance:
