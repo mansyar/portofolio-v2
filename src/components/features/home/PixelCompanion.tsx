@@ -4,10 +4,12 @@ import "./PixelCompanion.css";
 /**
  * Pixel companion robot standing on the hero terminal window.
  *
- * Idle state cycles the first two frames of `/companion-sheet.png`
- * (idle-1 / idle-2 blink) in CSS. Activation cycles short terminal-robot
- * lines in the speech bubble and auto-hides after a few seconds.
- * Phase 2 adds the walk cycle on top of these hooks.
+ * A shared 10s CSS timeline in `PixelCompanion.css` cycles the sprite
+ * frames of `/companion-sheet.png` (idle-1 / idle-2 blink at rest,
+ * walk-1..walk-4 while shuffling along the terminal's top edge) and the
+ * button's horizontal position, with rest pauses between walks. Activation
+ * cycles short terminal-robot lines in the speech bubble and auto-hides
+ * after a few seconds; the CSS walk timeline is unaffected by speech.
  */
 const SPEECH_LINES = [
   "hello, world.",
