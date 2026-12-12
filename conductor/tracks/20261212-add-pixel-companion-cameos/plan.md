@@ -22,11 +22,11 @@
   `src/components/layout/__tests__/footer.test.tsx`,
   `conductor/tracks/20261212-add-pixel-companion-cameos/verification/phase-1.md`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm build`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P1.T1: Variantprop and stationary CSS** — covers: FR-1, FR-2, FR-3, FR-5 — add `variant` (`"hero"` default | `"lost"` | `"footer"`) to `PixelCompanion` with hero output/behavior unchanged; lost variant renders the button (`aria-label="Say hello to the lost terminal robot"`) with the RM-13 precedence engine over the lost generic pool verbatim (greeting/escalation strings unchanged); footer variant renders only the `aria-hidden` decorative sprite (no button/bubble/timers); add stationary CSS modifier(s) restricting cameos to idle frames with no walk translation and reduced-motion coverage, hero keyframes untouched
-- [ ] **P1.T2: Surface placements** — covers: FR-4 — render the lost variant in `NotFound` centered in the card in place of the `AlertTriangle` medallion above the heading; render the footer variant in `Footer` inside the footer content adjacent to the status line
-- [ ] **P1.T3: Variant and placement tests, final verification** — covers: FR-6 — extend `PixelCompanion.test.tsx` (hero cases unmodified; lost greeting by mocked hour, lost-pool verbatim cycling, escalation tiers; footer has no button/bubble and is `aria-hidden`), `not-found.test.tsx` (cameo + accessible label), footer test (decorative mini present); run the full Phase 1 Verification including build and record results in phase evidence
+- [x] **P1.T1: Variantprop and stationary CSS** — covers: FR-1, FR-2, FR-3, FR-5 — add `variant` (`"hero"` default | `"lost"` | `"footer"`) to `PixelCompanion` with hero output/behavior unchanged; lost variant renders the button (`aria-label="Say hello to the lost terminal robot"`) with the RM-13 precedence engine over the lost generic pool verbatim (greeting/escalation strings unchanged); footer variant renders only the `aria-hidden` decorative sprite (no button/bubble/timers); add stationary CSS modifier(s) restricting cameos to idle frames with no walk translation and reduced-motion coverage, hero keyframes untouched
+- [x] **P1.T2: Surface placements** — covers: FR-4 — render the lost variant in `NotFound` centered in the card in place of the `AlertTriangle` medallion above the heading; render the footer variant in `Footer` inside the footer content adjacent to the status line
+- [x] **P1.T3: Variant and placement tests, final verification** — covers: FR-6 — extend `PixelCompanion.test.tsx` (hero cases unmodified; lost greeting by mocked hour, lost-pool verbatim cycling, escalation tiers; footer has no button/bubble and is `aria-hidden`), `not-found.test.tsx` (cameo + accessible label), footer test (decorative mini present); run the full Phase 1 Verification including build and record results in phase evidence
 
 <!--
 Review fixes are appended by `conductor-review` as:
