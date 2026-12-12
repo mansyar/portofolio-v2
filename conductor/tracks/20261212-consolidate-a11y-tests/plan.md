@@ -14,10 +14,10 @@
 - **Covers:** FR-1, FR-2, AC-1, AC-2
 - **Touches:** `src/test-utils/a11y-harness.tsx`, `src/**/*.a11y.test.tsx`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P1.T1: Extract shared harness module** — covers: FR-1
-- [ ] **P1.T2: Migrate all a11y suites to the harness** — covers: FR-2
+- [x] **P1.T1: Extract shared harness module** — covers: FR-1
+- [x] **P1.T2: Migrate all a11y suites to the harness** — covers: FR-2
 
 <!--
 The primary appends after acceptance:
@@ -33,10 +33,10 @@ The primary appends after acceptance:
 - **Covers:** FR-3, AC-3
 - **Touches:** `src/components/ui/__tests__/typing-effect.test.tsx`, `src/components/features/home/__tests__/PixelCompanion.test.tsx`, `src/components/features/home/__tests__/TerminalSession.test.tsx`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P2.T1: Trim typing-effect detail assertions** — covers: FR-3
-- [ ] **P2.T2: Trim PixelCompanion and TerminalSession detail assertions** — covers: FR-3
+- [x] **P2.T1: Trim typing-effect detail assertions** — covers: FR-3
+- [x] **P2.T2: Trim PixelCompanion and TerminalSession detail assertions** — covers: FR-3
 
 <!--
 The primary appends after acceptance:
@@ -52,10 +52,10 @@ The primary appends after acceptance:
 - **Covers:** FR-4, FR-5, AC-4, AC-5, AC-6, NFR-1, NFR-2, NFR-3
 - **Touches:** `src/hooks/__tests__/use-toast-mutation.test.ts`, `src/hooks/__tests__/use-media-query.test.ts`, `src/hooks/use-media-query.ts`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm test:coverage`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P3.T1: F4 — settle-lifecycle sonner tests** — covers: FR-4
-- [ ] **P3.T2: F5 — absent-matchMedia contract + test** — covers: FR-5
+- [x] **P3.T1: F4 — settle-lifecycle sonner tests** — covers: FR-4
+- [x] **P3.T2: F5 — absent-matchMedia contract + test** — covers: FR-5
 
 <!--
 The primary appends after acceptance:
