@@ -26,7 +26,6 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-6 | Add blog full-text search | feature | medium | — | — | user |
 | RM-16 | Add deterministic Q&A panel to pixel companion | feature | medium | 20261211-add-pixel-companion-hero | — | user |
 | RM-8 | Add Cmd+K command palette and keyboard navigation (Phase 11-lite) | feature | low | — | — | user |
 | RM-14 | Add pixel companion cameos (404 and footer) | feature | low | 20261211-add-pixel-companion-hero | — | user |
@@ -37,3 +36,4 @@
 | id | title | reason |
 | --- | --- | --- |
 | RM-2 | Fill conductor agent shell allowlists and clear doctor errors | completed via 20261210-burn-down-tech-debt-issues |
+| RM-6 | Add blog full-text search | completed via 20261212-add-blog-full-text-search |

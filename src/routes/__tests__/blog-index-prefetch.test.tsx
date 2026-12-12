@@ -20,6 +20,7 @@ interface ListingSearch {
   page: number;
   category?: string;
   tag?: string;
+  q?: string;
 }
 
 // as-cast justified: the createFileRoute mock returns the route's options object
@@ -29,6 +30,13 @@ const runLoader = (
     loader: (args: { context: { queryClient: QueryClient }; deps: ListingSearch }) => Promise<void>;
   }
 ).loader;
+
+// Same justified cast: the mock exposes the raw route options, whose
+// `validateSearch` is the zod schema object itself.
+const routeOptions = BlogIndexRoute as unknown as {
+  loaderDeps: (args: { search: ListingSearch }) => ListingSearch;
+  validateSearch: { parse: (search: unknown) => ListingSearch };
+};
 
 const posts = [
   {
@@ -113,7 +121,7 @@ describe("/blog loader search states", () => {
   const states: Array<{
     name: string;
     search: ListingSearch;
-    queryArgs: { page: number; categorySlug?: string; tagSlug?: string };
+    queryArgs: { page: number; categorySlug?: string; tagSlug?: string; query?: string };
   }> = [
     {
       name: "a later page",
@@ -134,6 +142,21 @@ describe("/blog loader search states", () => {
       name: "a category and a tag",
       search: { page: 1, category: "devops", tag: "tanstack" },
       queryArgs: { page: 1, categorySlug: "devops", tagSlug: "tanstack" },
+    },
+    {
+      name: "a search query on a later page",
+      search: { page: 2, q: "convex" },
+      queryArgs: { page: 2, query: "convex" },
+    },
+    {
+      name: "a search query with category and tag",
+      search: { page: 1, category: "devops", tag: "tanstack", q: "convex deploy" },
+      queryArgs: { page: 1, categorySlug: "devops", tagSlug: "tanstack", query: "convex deploy" },
+    },
+    {
+      name: "a whitespace-only search query (no query arg)",
+      search: { page: 1, q: "   " },
+      queryArgs: { page: 1 },
     },
   ];
 
@@ -164,6 +187,36 @@ describe("/blog loader search states", () => {
     );
 
     expect(screen.getByText("No posts found.")).toBeInTheDocument();
+    expect(screen.queryByText("listing-skeleton")).not.toBeInTheDocument();
+  });
+
+  it("parses ?q= into the search schema and threads it through loaderDeps", () => {
+    const parsed = routeOptions.validateSearch.parse({ page: 2, q: "convex" });
+
+    expect(parsed).toEqual({ page: 2, q: "convex" });
+    expect(
+      routeOptions.loaderDeps({
+        search: { page: 2, category: "devops", tag: "tanstack", q: "convex" },
+      })
+    ).toEqual({ page: 2, category: "devops", tag: "tanstack", q: "convex" });
+  });
+
+  it("renders a searched listing from the prefetch without the skeleton", async () => {
+    const queryClient = clientWith({ posts, hasNext: false, totalMatches: 2 });
+
+    await runLoaderFor(queryClient, { page: 1, q: "convex" });
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <Suspense fallback={<p>listing-skeleton</p>}>
+          <BlogContent page={1} query="convex" />
+        </Suspense>
+      </QueryClientProvider>
+    );
+
+    expect(screen.getByText("Prefetched Post One")).toBeInTheDocument();
+    expect(screen.getByLabelText(/search blog posts/i)).toHaveValue("convex");
+    expect(screen.getByText('2 results for "convex"')).toBeInTheDocument();
     expect(screen.queryByText("listing-skeleton")).not.toBeInTheDocument();
   });
 });

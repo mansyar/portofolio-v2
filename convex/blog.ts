@@ -29,11 +29,16 @@ const LISTING_BATCH = 100;
  * Public listing for the blog index. Returns one page of published posts plus
  * `hasNext`, computed by a bounded walk: after skipping the offset it collects
  * at most `pageSize + 1` matches and stops at the probe, so no exact total is
- * ever computed over the whole published set.
+ * ever computed over the whole published set. While a text `query` is active
+ * the walk instead runs to the end of the published set so the response can
+ * carry the exact `totalMatches` across all pages.
  *
  * Category and tag filters resolve their slug to an id and match on that id: a slug
  * that merely appears inside a post's own slug never matches. An unknown slug is an
  * empty result rather than a silent fall-through to every post.
+ *
+ * `query` is trimmed, lowercased, and split on whitespace; a post matches iff
+ * every token is a substring of its title+excerpt+content haystack.
  */
 export const listPublished = query({
   args: {
@@ -41,8 +46,16 @@ export const listPublished = query({
     pageSize: v.optional(v.number()),
     categorySlug: v.optional(v.string()),
     tagSlug: v.optional(v.string()),
+    query: v.optional(v.string()),
   },
-  handler: async (ctx, args) => {
+  handler: async (
+    ctx,
+    args
+  ): Promise<{
+    posts: Doc<"blogPosts">[];
+    hasNext: boolean;
+    totalMatches?: number;
+  }> => {
     // Floor before clamping: a hand-edited `?page=1.5` must not produce a
     // fractional window or a fractional page number in the control.
     const pageSize = Math.min(
@@ -53,6 +66,13 @@ export const listPublished = query({
     const start = (page - 1) * pageSize;
     const empty = { posts: [] as Doc<"blogPosts">[], hasNext: false };
 
+    // A whitespace-only query is no query: the trimmed-empty split yields no
+    // tokens, so it takes the exact same path (and response shape) as absent.
+    const tokens = (args.query?.trim().toLowerCase() ?? "")
+      .split(/\s+/)
+      .filter((token) => token.length > 0);
+    const hasQuery = tokens.length > 0;
+
     let category: Doc<"blogCategories"> | null = null;
     if (args.categorySlug !== undefined) {
       const slug = args.categorySlug;
@@ -61,7 +81,7 @@ export const listPublished = query({
         .withIndex("by_slug", (q) => q.eq("slug", slug))
         .first();
       // An unknown slug must not fall through to the unfiltered listing.
-      if (!category) return empty;
+      if (!category) return hasQuery ? { ...empty, totalMatches: 0 } : empty;
     }
 
     let tag: Doc<"blogTags"> | null = null;
@@ -71,7 +91,7 @@ export const listPublished = query({
         .query("blogTags")
         .withIndex("by_slug", (q) => q.eq("slug", slug))
         .first();
-      if (!tag) return empty;
+      if (!tag) return hasQuery ? { ...empty, totalMatches: 0 } : empty;
     }
 
     const now = Date.now();
@@ -97,18 +117,26 @@ export const listPublished = query({
         if (post.publishedAt !== undefined && post.publishedAt > now) continue;
         if (category && post.categoryId !== category._id) continue;
         if (tag && !post.tagIds.includes(tag._id)) continue;
+        if (hasQuery) {
+          // Newline cannot appear inside a token (tokens are whitespace-split),
+          // so joining with it keeps a token from matching across field edges.
+          const haystack = `${post.title}\n${post.excerpt ?? ""}\n${post.content}`.toLowerCase();
+          if (!tokens.every((token) => haystack.includes(token))) continue;
+        }
 
         if (seen >= start && seen < start + pageSize) posts.push(post);
         else if (seen === start + pageSize) hasNext = true;
         seen += 1;
-        if (hasNext) break;
+        // With a query the walk must run to the end for an exact total, so the
+        // probe only stops it when no count is owed.
+        if (hasNext && !hasQuery) break;
       }
 
-      if (hasNext || batch.isDone) break;
+      if ((hasNext && !hasQuery) || batch.isDone) break;
       cursor = batch.continueCursor;
     }
 
-    return { posts, hasNext };
+    return hasQuery ? { posts, hasNext, totalMatches: seen } : { posts, hasNext };
   },
 });
 

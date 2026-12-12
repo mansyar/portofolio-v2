@@ -10,6 +10,8 @@ export interface PaginationProps {
   category?: string;
   /** Active blog tag filter, preserved in the prev/next hrefs. */
   tag?: string;
+  /** Active blog search query (`?q=`), preserved in the prev/next hrefs. */
+  query?: string;
   className?: string;
 }
 
@@ -32,10 +34,10 @@ const disabledLinkClasses =
  * on an exact-multiple final page — without counting every match.
  *
  * The sole consumer is the blog listing, so prev/next are `Link`s to `/blog`
- * carrying the active category/tag search: real hrefs keep open-in-new-tab,
+ * carrying the active category/tag/`q` search: real hrefs keep open-in-new-tab,
  * copy-link, and no-JS navigation working.
  */
-export function Pagination({ page, hasNext, category, tag, className }: PaginationProps) {
+export function Pagination({ page, hasNext, category, tag, query, className }: PaginationProps) {
   const prevContent = (
     <>
       <ChevronLeft aria-hidden="true" className="size-4" />
@@ -57,7 +59,7 @@ export function Pagination({ page, hasNext, category, tag, className }: Paginati
       {page > 1 ? (
         <Link
           to="/blog"
-          search={{ page: page - 1, category, tag }}
+          search={{ page: page - 1, category, tag, q: query }}
           aria-label="Previous page"
           className={`${baseLinkClasses} ${enabledLinkClasses}`}
         >
@@ -66,7 +68,7 @@ export function Pagination({ page, hasNext, category, tag, className }: Paginati
       ) : (
         <Link
           to="/blog"
-          search={{ page, category, tag }}
+          search={{ page, category, tag, q: query }}
           aria-label="Previous page"
           aria-disabled="true"
           tabIndex={-1}
@@ -85,7 +87,7 @@ export function Pagination({ page, hasNext, category, tag, className }: Paginati
       {hasNext ? (
         <Link
           to="/blog"
-          search={{ page: page + 1, category, tag }}
+          search={{ page: page + 1, category, tag, q: query }}
           aria-label="Next page"
           className={`${baseLinkClasses} ${enabledLinkClasses}`}
         >
@@ -94,7 +96,7 @@ export function Pagination({ page, hasNext, category, tag, className }: Paginati
       ) : (
         <Link
           to="/blog"
-          search={{ page, category, tag }}
+          search={{ page, category, tag, q: query }}
           aria-label="Next page"
           aria-disabled="true"
           tabIndex={-1}
