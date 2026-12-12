@@ -1,6 +1,6 @@
 # Conductor Roadmap
 
-<!-- next-rm-id: 22 -->
+<!-- next-rm-id: 23 -->
 
 > Planned and future work. The roadmap stores **intent** — ordering, priority,
 > and dependencies — not live state. `conductor-status` joins every entry whose
@@ -24,6 +24,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | RM-18 | Speed up test harness: node environment for Convex tests, ratchet coverage floor to current actuals | chore | high | — | — | user |
 | RM-19 | Add tests for untested pure logic: sanitize, validation, hooks, heading-ids | chore | medium | — | — | user |
+| RM-22 | Add minimal Playwright browser smoke tests or formally accept smoke-workflow-only coverage | feature | medium | — | — | user |
 
 ## Later
 
