@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { PixelCompanion } from "../PixelCompanion";
+import { PixelCompanion, seasonForDate } from "../PixelCompanion";
 
 const SPEECH_LINES = [
   "hello, world.",
@@ -420,5 +420,102 @@ describe("PixelCompanion", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+// Seasonal palettes (20261212-add-seasonal-palette-variants): pure resolver
+// boundaries use local-time constructors at noon so the asserted local date
+// is the same in every timezone the suite runs under.
+describe("seasonForDate", () => {
+  it.each([
+    ["Dec 25", new Date(2026, 11, 25, 12), "winter"],
+    ["Jan 15", new Date(2026, 0, 15, 12), "winter"],
+    ["Jan 16", new Date(2026, 0, 16, 12), "base"],
+    ["Dec 1", new Date(2026, 11, 1, 12), "winter"],
+    ["Nov 30", new Date(2026, 10, 30, 12), "base"],
+    ["Feb 17, 2027", new Date(2027, 1, 17, 12), "base"],
+    ["Feb 18, 2027", new Date(2027, 1, 18, 12), "ramadan"],
+    ["Mar 19, 2027", new Date(2027, 2, 19, 12), "ramadan"],
+    ["Mar 20, 2027", new Date(2027, 2, 20, 12), "eid"],
+    ["Mar 24, 2027", new Date(2027, 2, 24, 12), "eid"],
+    ["Mar 25, 2027", new Date(2027, 2, 25, 12), "base"],
+    ["Jun 15", new Date(2026, 5, 15, 12), "base"],
+    ["Feb 18, 2026 (outside the 2027 window)", new Date(2026, 1, 18, 12), "base"],
+  ] as const)("resolves %s to %s", (_label, date, expected) => {
+    expect(seasonForDate(date)).toBe(expected);
+  });
+});
+
+describe("PixelCompanion seasonal palette", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("lets an explicit eid palette override the resolved base palette in June", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 5, 15, 9, 0, 0));
+
+    render(<PixelCompanion palette="eid" />);
+
+    const button = screen.getByRole("button", {
+      name: "Say hello to the terminal robot",
+    });
+    expect(button).toHaveAttribute("data-palette", "eid");
+  });
+
+  it("lets an explicit base palette override the winter window in December", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 25, 9, 0, 0));
+
+    render(<PixelCompanion palette="base" />);
+
+    const button = screen.getByRole("button", {
+      name: "Say hello to the terminal robot",
+    });
+    expect(button).toHaveAttribute("data-palette", "base");
+  });
+
+  it("resolves the winter palette from the mocked date when the prop is omitted", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 25, 9, 0, 0));
+
+    render(<PixelCompanion />);
+
+    const button = screen.getByRole("button", {
+      name: "Say hello to the terminal robot",
+    });
+    expect(button).toHaveAttribute("data-palette", "winter");
+  });
+
+  it("threads an explicit ramadan palette onto the lost interactive root", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 5, 15, 9, 0, 0));
+
+    render(<PixelCompanion variant="lost" palette="ramadan" />);
+
+    const button = screen.getByRole("button", {
+      name: "Say hello to the lost terminal robot",
+    });
+    expect(button).toHaveAttribute("data-palette", "ramadan");
+    expect(button).toHaveClass("pixel-companion--lost");
+  });
+
+  it("threads an explicit winter palette onto the decorative footer root", () => {
+    const { container } = render(<PixelCompanion variant="footer" palette="winter" />);
+
+    const mini = container.querySelector(".pixel-companion--footer");
+    expect(mini).toHaveAttribute("data-palette", "winter");
+    expect(mini).toHaveAttribute("aria-hidden", "true");
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("resolves the eid palette from the mocked date on the footer root", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2027, 2, 21, 9, 0, 0));
+
+    const { container } = render(<PixelCompanion variant="footer" />);
+
+    const mini = container.querySelector(".pixel-companion--footer");
+    expect(mini).toHaveAttribute("data-palette", "eid");
   });
 });

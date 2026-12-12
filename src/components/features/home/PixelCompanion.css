@@ -60,6 +60,20 @@
     pixel-companion-bob 1.2s steps(1, end) infinite;
 }
 
+/* Seasonal palette sheets (same 96x20, 6-frame geometry as the base sheet):
+   only the sprite image swaps; timelines/setups above are unchanged. */
+.pixel-companion[data-palette="winter"] .pixel-companion__sprite {
+  background-image: url("/companion-sheet-winter.png");
+}
+
+.pixel-companion[data-palette="ramadan"] .pixel-companion__sprite {
+  background-image: url("/companion-sheet-ramadan.png");
+}
+
+.pixel-companion[data-palette="eid"] .pixel-companion__sprite {
+  background-image: url("/companion-sheet-eid.png");
+}
+
 /* Edge walk: translateY(-100%) keeps the robot standing on the top edge;
    translateX shuffles it a short distance left and back (max 48px, so the
    bubble and robot stay on the terminal edge with no horizontal overflow).

@@ -28,7 +28,6 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | RM-16 | Add deterministic Q&A panel to pixel companion | feature | medium | 20261211-add-pixel-companion-hero | — | user |
 | RM-8 | Add Cmd+K command palette and keyboard navigation (Phase 11-lite) | feature | low | — | — | user |
-| RM-15 | Add seasonal palette variants for pixel companion | feature | low | 20261211-add-pixel-companion-hero | — | user |
 
 ## Dropped
 
