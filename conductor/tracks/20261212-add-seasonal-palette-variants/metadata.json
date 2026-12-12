@@ -1,0 +1,31 @@
+{
+  "id": "20261212-add-seasonal-palette-variants",
+  "title": "Add seasonal palette variants for pixel companion",
+  "type": "feature",
+  "status": "new",
+  "priority": "low",
+  "depends_on": ["20261211-add-pixel-companion-hero"],
+  "created_at": "2026-12-12T05:15:21Z",
+  "updated_at": "2026-12-12T05:15:21Z",
+  "spec": "spec.md",
+  "plan": "plan.md",
+  "branch": "feat/20261212-add-seasonal-palette-variants",
+  "base_branch": "main",
+  "base_sha": "c535ebc90c8aaedcf89b5b0f934c149518473169",
+  "progress": {
+    "phases_total": 1,
+    "phases_verified": 0,
+    "tasks_total": 3,
+    "tasks_done": 0
+  },
+  "last_checkpoint": null,
+  "review_verdict": null,
+  "review_rounds": 0,
+  "doc_sync": "pending",
+  "pr_url": null,
+  "reverted_at": null,
+  "revert_commit": null,
+  "revert_pr_url": null,
+  "archived_at": null,
+  "archive_path": null
+}
