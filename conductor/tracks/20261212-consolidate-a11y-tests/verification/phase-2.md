@@ -90,3 +90,10 @@ Retained intentionally: the timing-constants pin (`TYPE_MS` 50, `COMMIT_PAUSE_MS
 - `format:check` was re-run after this evidence file was written; result recorded in the phase report (the evidence commit follows that re-run).
 - Test count delta 679 → 677 is exactly the two deleted source/stylesheet pinning tests (home-route source test in typing-effect.test.tsx; CSS-file test in TerminalSession.test.tsx). No behavior test was deleted; several were strengthened (visible cursor text, longest phrase typed in full, profile lines by content, chip-only question occurrence after reset).
 - The 21 lint warnings / 1 info are pre-existing at base and unchanged (same counts as Phase 1).
+
+## Primary verification (orchestrator)
+
+- Re-ran the chain independently at `d07b090`: type-check clean, lint/format clean (21 pre-existing warnings / 1 info, unchanged), Vitest 79 files / 677 tests passed.
+- Manual guard checks (phase_guard.py absent from repo): tree clean; diff vs `df7fef5` is exactly the three named suites + this evidence file (all inside Phase 2 Touches); no conductor state files or secrets.
+- Retained-assertion justifications (`data-palette`, timing constants, aria contracts) reviewed and accepted as documented; deleted source/stylesheet pinning tests recorded explicitly with remaining behavior coverage.
+- Accepted: deviations as documented above.
