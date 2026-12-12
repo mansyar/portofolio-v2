@@ -74,20 +74,18 @@ function installToastPromiseLifecycle(): ToastPromiseLifecycle {
     successText: undefined,
     errorText: undefined,
   };
-  mocks.toastPromise.mockImplementation(
-    (promise: Promise<unknown>, config: ToastPromiseConfig) => {
-      lifecycle.config = config;
-      void promise.then(
-        (data) => {
-          lifecycle.successText = config.success(data);
-        },
-        (err: unknown) => {
-          lifecycle.errorText = config.error(err);
-        }
-      );
-      return promise;
-    }
-  );
+  mocks.toastPromise.mockImplementation((promise: Promise<unknown>, config: ToastPromiseConfig) => {
+    lifecycle.config = config;
+    void promise.then(
+      (data) => {
+        lifecycle.successText = config.success(data);
+      },
+      (err: unknown) => {
+        lifecycle.errorText = config.error(err);
+      }
+    );
+    return promise;
+  });
   return lifecycle;
 }
 
