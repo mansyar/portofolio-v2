@@ -29,7 +29,7 @@
 | RM-6 | Add blog full-text search | feature | medium | — | — | user |
 | RM-16 | Add deterministic Q&A panel to pixel companion | feature | medium | 20261211-add-pixel-companion-hero | — | user |
 | RM-8 | Add Cmd+K command palette and keyboard navigation (Phase 11-lite) | feature | low | — | — | user |
-| RM-14 | Add pixel companion cameos (404 and footer) | feature | low | 20261211-add-pixel-companion-hero | — | user |
+| RM-14 | Add pixel companion cameos (404 and footer) | feature | low | 20261211-add-pixel-companion-hero | [20261212-add-pixel-companion-cameos](./tracks/20261212-add-pixel-companion-cameos/index.md) | user |
 | RM-15 | Add seasonal palette variants for pixel companion | feature | low | 20261211-add-pixel-companion-hero | — | user |
 
 ## Dropped
