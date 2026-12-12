@@ -560,4 +560,40 @@ describe("blog.listPublished", () => {
       expect(result).not.toHaveProperty("totalMatches");
     }
   });
+
+  it("does not match a token that appears only in a tag name", async () => {
+    const t = convexTest(schema, modules);
+    await seed(t, [
+      {
+        slug: "tagged-only",
+        title: "Weekly notes",
+        excerpt: "miscellaneous",
+        content: "gardening thoughts for spring",
+        status: "published",
+        publishedAt: BASE_TIME,
+        tagSlugs: ["convex"],
+      },
+    ]);
+
+    const result = await t.query(api.blog.listPublished, { query: "convex" });
+
+    expect(result).toEqual({ posts: [], hasNext: false, totalMatches: 0 });
+  });
+
+  it("returns empty with totalMatches 0 for a very long token, without throwing", async () => {
+    const t = convexTest(schema, modules);
+    await seed(t, [
+      {
+        slug: "post-1",
+        title: "Weekly notes",
+        content: "gardening thoughts for spring",
+        status: "published",
+        publishedAt: BASE_TIME,
+      },
+    ]);
+
+    const result = await t.query(api.blog.listPublished, { query: "x".repeat(10000) });
+
+    expect(result).toEqual({ posts: [], hasNext: false, totalMatches: 0 });
+  });
 });

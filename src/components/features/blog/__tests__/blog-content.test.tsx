@@ -327,4 +327,51 @@ describe("BlogContent", () => {
     expect(call.search.tag).toBe("react");
     expect(call.search.q).toBeUndefined();
   });
+
+  it("renders a visible label for the search input, with the placeholder as a hint only", () => {
+    primeResult({ posts: [post("post-1", "Post one")], hasNext: false, totalMatches: 1 });
+
+    render(<BlogContent page={1} query="convex" />);
+
+    const label = screen.getByText(/search blog posts/i);
+    expect(label.tagName).toBe("LABEL");
+    expect(label).not.toHaveClass("sr-only");
+    expect(label).toHaveClass("input-label");
+    expect(label).toBeVisible();
+
+    const input = screen.getByLabelText(/search blog posts/i);
+    expect(label).toHaveAttribute("for", input.id);
+    expect(screen.getByPlaceholderText("Search posts...")).toBe(input);
+  });
+
+  it("gives the clear button a 44px touch target", () => {
+    primeResult({ posts: [post("post-1", "Post one")], hasNext: false, totalMatches: 1 });
+
+    render(<BlogContent page={1} query="convex" />);
+
+    const clear = screen.getByRole("button", { name: /clear search/i });
+    expect(clear).toHaveClass("size-11");
+    expect(clear).not.toHaveClass("size-8");
+  });
+
+  it("carries the latest category and tag when a prop change lands mid-debounce", () => {
+    vi.useFakeTimers();
+    primeResult({ posts: [post("post-1", "Post one")], hasNext: false });
+
+    const { rerender } = render(<BlogContent page={1} category="devops" tag="react" />);
+    fireEvent.change(screen.getByLabelText(/search blog posts/i), {
+      target: { value: "convex" },
+    });
+    vi.advanceTimersByTime(100);
+
+    rerender(<BlogContent page={1} category="writing" tag="docker" />);
+    vi.advanceTimersByTime(200);
+
+    expect(mockNavigate).toHaveBeenCalledTimes(1);
+    expect(mockNavigate).toHaveBeenCalledWith({
+      to: "/blog",
+      search: { page: 1, category: "writing", tag: "docker", q: "convex" },
+      replace: true,
+    });
+  });
 });

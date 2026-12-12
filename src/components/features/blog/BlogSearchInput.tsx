@@ -3,6 +3,7 @@ import type { ChangeEvent } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { cn } from "../../../lib/utils";
+import "../../ui/input.css";
 
 /** Typing updates `?q=` only after this pause, so a burst of keystrokes is one navigation. */
 const SEARCH_DEBOUNCE_MS = 300;
@@ -55,11 +56,17 @@ export function BlogSearchInput({ query, category, tag, className }: BlogSearchI
     });
   };
 
+  // The debounce timer outlives the render that scheduled it, so it reads the
+  // latest commit (current category/tag/query props) at fire time instead of
+  // the closure captured when the timer was set.
+  const commitSearchRef = useRef(commitSearch);
+  commitSearchRef.current = commitSearch;
+
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     const nextValue = event.target.value;
     setValue(nextValue);
     if (timerRef.current) clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => commitSearch(nextValue), SEARCH_DEBOUNCE_MS);
+    timerRef.current = setTimeout(() => commitSearchRef.current(nextValue), SEARCH_DEBOUNCE_MS);
   };
 
   const handleClear = () => {
@@ -71,8 +78,8 @@ export function BlogSearchInput({ query, category, tag, className }: BlogSearchI
   const showClear = value.trim().length > 0 || (query?.trim().length ?? 0) > 0;
 
   return (
-    <div className={cn("relative", className)}>
-      <label htmlFor={inputId} className="sr-only">
+    <div className={cn("relative flex flex-col gap-2", className)}>
+      <label htmlFor={inputId} className="input-label">
         Search blog posts
       </label>
       <div className="flex items-center gap-2 rounded border border-(--color-border) bg-(--color-surface) px-4 py-3 transition-colors focus-within:border-(--color-ubuntu-orange) focus-within:ring-1 focus-within:ring-(--color-ubuntu-orange)">
@@ -94,7 +101,7 @@ export function BlogSearchInput({ query, category, tag, className }: BlogSearchI
             type="button"
             aria-label="Clear search"
             onClick={handleClear}
-            className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-(--color-text-secondary) transition-colors hover:bg-(--color-border)/40 hover:text-(--color-text-primary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-ubuntu-orange)"
+            className="-my-1.5 -mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-(--color-text-secondary) transition-colors hover:bg-(--color-border)/40 hover:text-(--color-text-primary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-ubuntu-orange)"
           >
             <X aria-hidden="true" className="size-4" />
           </button>
