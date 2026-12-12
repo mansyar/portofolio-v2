@@ -16,18 +16,17 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
+| RM-19 | Add tests for untested pure logic: sanitize, validation, hooks, heading-ids | chore | medium | — | [20261212-add-pure-logic-tests](./tracks/20261212-add-pure-logic-tests/index.md) | user |
 ## Next
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-19 | Add tests for untested pure logic: sanitize, validation, hooks, heading-ids | chore | medium | — | — | user |
 | RM-22 | Add minimal Playwright browser smoke tests or formally accept smoke-workflow-only coverage | feature | medium | — | — | user |
 
 ## Later
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-20 | Remove dead tests and harden determinism: delete helpers.test.ts, setSystemTime in freshness tests, shared fake-timer helper | chore | low | — | — | user |
 | RM-21 | Consolidate a11y test harness and trim implementation-detail assertions (typing-effect, PixelCompanion, TerminalSession) | refactor | low | RM-20 | — | user |
 | RM-23 | Deepen RichTextEditor and BlogPostForm test coverage | chore | low | — | — | user |
 
@@ -37,3 +36,4 @@
 | --- | --- | --- |
 | RM-2 | Fill conductor agent shell allowlists and clear doctor errors | completed via 20261210-burn-down-tech-debt-issues |
 | RM-6 | Add blog full-text search | completed via 20261212-add-blog-full-text-search |
+| RM-20 | Remove dead tests and harden determinism: delete helpers.test.ts, setSystemTime in freshness tests, shared fake-timer helper | folded into 20261212-add-pure-logic-tests |
