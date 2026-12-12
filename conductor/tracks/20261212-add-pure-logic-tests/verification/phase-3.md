@@ -135,3 +135,24 @@ including the exact age-250 assertion under the frozen clock.
 - `test: shared fake-timer helper and deterministic freshness tests`
 - `chore(coverage): ratchet floor to 59 lines / 47 functions`
 - `docs(verification): Phase 3 evidence — RM-20 hygiene + coverage ratchet` (this file)
+
+## Primary verification
+
+- Independent primary run: `pnpm type-check && pnpm lint &&
+  pnpm format:check && pnpm test:coverage` → all exit 0 (type-check clean;
+  lint/format 21 pre-existing warnings + 1 info, none in touched files;
+  79 files / 679 tests passed; coverage lines 61.79%, functions 49.73% —
+  matching the subagent's measured actuals exactly, above the new 59/47
+  thresholds).
+- `phase_guard.py --phase 3` (4 reported commits): `ok: true`, clean tree,
+  no state/secret violations, evidence present. `outside_touches` = the
+  four recorded helper-adoption deviation files plus parsing artifacts of
+  the plan's touches list (`helpers.test.ts` deletion and `vite.config.ts`
+  ratchet are authorized by the plan text).
+- Diff vs phase base `28f1ace`: exactly 9 files (dead-test deletion, freshness
+  determinism, shared helper, 4 adoption deviations, coverage config,
+  this evidence file). No production code changed.
+- Squash decision: guard `can_squash: true`; history retained unsquashed —
+  task-level commits are meaningful and this file references their SHAs.
+- AC-7 ratchet verified by primary: 55→59 lines, 42→47 functions, both
+  strictly above old floor and ≤ measured actuals with ~2.7pt headroom.

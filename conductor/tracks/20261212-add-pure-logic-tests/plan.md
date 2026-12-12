@@ -47,12 +47,12 @@
 - **Covers:** FR-5, FR-7, AC-5, AC-7
 - **Touches:** `convex/__tests__/helpers.test.ts` (delete), `convex/__tests__/dashboard.freshness.test.ts`, `vitest.fake-timers.ts`, `vite.config.ts` (plus test files adopting the shared helper, recorded as deviations if outside this list)
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm test:coverage`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P3.T1: Delete the dead helpers test** — covers: FR-5
-  - [ ] **P3.T1.1: Confirm nothing imports `convex/__tests__/helpers.test.ts`, then delete it**
-- [ ] **P3.T2: Determinism hardening** — covers: FR-5
-  - [ ] **P3.T2.1: `setSystemTime` in the dashboard freshness tests**
-  - [ ] **P3.T2.2: Shared fake-timer helper (`vitest.fake-timers.ts`) adopted where setup is duplicated**
-- [ ] **P3.T3: Ratchet the coverage floor** — covers: FR-7
-  - [ ] **P3.T3.1: Measure actuals, raise thresholds to just below them, update the measured-baseline comment**
+- [x] **P3.T1: Delete the dead helpers test** — covers: FR-5
+  - [x] **P3.T1.1: Confirm nothing imports `convex/__tests__/helpers.test.ts`, then delete it**
+- [x] **P3.T2: Determinism hardening** — covers: FR-5
+  - [x] **P3.T2.1: `setSystemTime` in the dashboard freshness tests**
+  - [x] **P3.T2.2: Shared fake-timer helper (`vitest.fake-timers.ts`) adopted where setup is duplicated**
+- [x] **P3.T3: Ratchet the coverage floor** — covers: FR-7
+  - [x] **P3.T3.1: Measure actuals, raise thresholds to just below them, update the measured-baseline comment**
