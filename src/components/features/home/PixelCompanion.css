@@ -34,6 +34,18 @@
   outline-offset: var(--focus-ring-offset);
 }
 
+/* Inner wrapper: sprite and bubble share this box so the speaking hop
+   moves them together (bubble tail gap never changes). It fills the
+   button's content box — no padding, same 48x60 footprint — so the
+   bubble's absolute positioning now anchors to the wrapper at
+   identical resting geometry. */
+.pixel-companion__wrapper {
+  position: relative;
+  display: block;
+  width: 48px;
+  height: 60px;
+}
+
 .pixel-companion__sprite {
   display: block;
   width: 48px;
@@ -205,6 +217,32 @@
   }
   50% {
     transform: translateY(-3px);
+  }
+}
+
+/* Hop: stepped double-bounce of 6px (2 source px at 3x display), played
+   once per bubble show. Applied to the wrapper under the speaking state
+   so sprite and bubble translate together; it composes with the button's
+   walk transform and the sprite's bob/frame animations. */
+.pixel-companion[data-state="speaking"] .pixel-companion__wrapper {
+  animation: pixel-companion-hop 320ms steps(1, end) 1;
+}
+
+@keyframes pixel-companion-hop {
+  0% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(-6px);
+  }
+  50% {
+    transform: translateY(0);
+  }
+  75% {
+    transform: translateY(-6px);
+  }
+  100% {
+    transform: translateY(0);
   }
 }
 
