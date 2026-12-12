@@ -51,3 +51,21 @@ Result: exit code 0.
   `projectTitles`); fewer prints all, zero prints none.
 - Non-regression: heading roles `TypingEffect`, `PixelCompanion`, and `TerminalWindow` chrome
   unchanged; no new dependencies; no network calls added.
+
+## Primary verification
+
+Primary agent independently re-ran the full Phase 1 verification chain on
+2026-12-12 (branch `feat/20261212-add-real-terminal-session-animation`, phase
+commits squashed to checkpoint `91c5eee`):
+
+| Layer | Command | Exit | Summary |
+| --- | --- | --- | --- |
+| static | `pnpm type-check` | 0 | passed |
+| static | `pnpm lint` | 0 | passed (21 pre-existing warnings in untouched files; none in touched files) |
+| static | `pnpm format:check` | 0 | passed |
+| unit | `pnpm test` | 0 | 65 files / 376 tests passed |
+| build | `pnpm build` | 0 | client + SSR + Nitro built |
+
+Deterministic phase guard: clean working tree, no state/secret violations,
+all changed files within plan Touches (+ this evidence file), squash allowed.
+Result: **verified**.

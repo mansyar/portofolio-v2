@@ -21,11 +21,14 @@
   `src/components/ui/__tests__/typing-effect.test.tsx`,
   `conductor/tracks/20261212-add-real-terminal-session-animation/verification/phase-1.md`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm build`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 91c5eee
+- **Evidence:** conductor/tracks/20261212-add-real-terminal-session-animation/verification/phase-1.md
 
-- [ ] **P1.T1: TerminalSession component** — covers: FR-1, FR-2, FR-3, FR-4, FR-5 — build the animation-only session component: single timer chain typing each command at the prompt beneath the current result, commit replacing the whole content with command-at-top + output (existing numbered `CodeBlock` rendering for `cat me.ts`, plain lines for `ls projects` titles and the two `whoami` lines), fixed 9-line fitted viewport with no scroll/clip, final-prompt pause then clear-restart, `aria-hidden` transcript with sr-only profile text, reduced-motion static stacked transcript, unmount cleanup
-- [ ] **P1.T2: Hero integration** — covers: FR-3, FR-6 — replace the terminal `TypingEffect` + static `CodeBlock` + bottom prompt block in `src/routes/index.tsx` with `TerminalSession` fed the top-5 `api.projects.listFeatured` titles under its own Suspense boundary (fixed-height fallback); remove now-unused imports; update the `index.tsx` source-pin in `typing-effect.test.tsx` for the terminal line only (roles pin intact)
-- [ ] **P1.T3: Session tests and final verification** — covers: FR-7 — add `TerminalSession.test.tsx`: fake-timer full-loop walkthrough (typing progression, replace transitions with each pair wholly visible, clear-restart, unmount cleanup), `ls` mapping (top-5 slice, fewer, zero), reduced-motion static transcript; run the full Phase 1 Verification including build and record results in phase evidence
+- [x] **P1.T1: TerminalSession component** — covers: FR-1, FR-2, FR-3, FR-4, FR-5 — build the animation-only session component: single timer chain typing each command at the prompt beneath the current result, commit replacing the whole content with command-at-top + output (existing numbered `CodeBlock` rendering for `cat me.ts`, plain lines for `ls projects` titles and the two `whoami` lines), fixed 9-line fitted viewport with no scroll/clip, final-prompt pause then clear-restart, `aria-hidden` transcript with sr-only profile text, reduced-motion static stacked transcript, unmount cleanup
+- [x] **P1.T2: Hero integration** — covers: FR-3, FR-6 — replace the terminal `TypingEffect` + static `CodeBlock` + bottom prompt block in `src/routes/index.tsx` with `TerminalSession` fed the top-5 `api.projects.listFeatured` titles under its own Suspense boundary (fixed-height fallback); remove now-unused imports; update the `index.tsx` source-pin in `typing-effect.test.tsx` for the terminal line only (roles pin intact)
+- [x] **P1.T3: Session tests and final verification** — covers: FR-7 — add `TerminalSession.test.tsx`: fake-timer full-loop walkthrough (typing progression, replace transitions with each pair wholly visible, clear-restart, unmount cleanup), `ls` mapping (top-5 slice, fewer, zero), reduced-motion static transcript; run the full Phase 1 Verification including build and record results in phase evidence
 
 <!--
 Review fixes are appended by `conductor-review` as:
