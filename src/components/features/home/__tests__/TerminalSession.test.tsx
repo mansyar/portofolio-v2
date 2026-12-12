@@ -86,11 +86,11 @@ function pairOutputLines(pair: HTMLElement | undefined): string[] {
 function visibleCommands(container: HTMLElement): string[] {
   return viewportChildren(container)
     .filter((line) => !isPromptLine(line))
-    .map((pair) => {
+    .flatMap((pair) => {
       const text = pair.textContent ?? "";
-      return COMMANDS.find((command) => text.startsWith(`$${command}`)) ?? null;
-    })
-    .filter((command): command is string => command !== null);
+      const command = COMMANDS.find((candidate) => text.startsWith(`$${candidate}`));
+      return command ? [command] : [];
+    });
 }
 
 const TITLES = ["Alpha", "Beta", "Gamma", "Delta", "Epsilon", "Zeta", "Eta"];
