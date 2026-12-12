@@ -27,6 +27,6 @@
 - [x] **Track: Add wrapper hop reaction to pixel companion** - [20261212-add-wrapper-hop-reaction](./archive/20261212-add-wrapper-hop-reaction/index.md) - feature - medium
 - [x] **Track: Add looping role rotation to hero TypingEffect** — [20261212-add-looping-role-rotation](./archive/20261212-add-looping-role-rotation/index.md) — feature — low
 - [x] **Track: Add pixel companion cameos (404 and footer)** — [20261212-add-pixel-companion-cameos](./archive/20261212-add-pixel-companion-cameos/index.md) — feature — low
-- [ ] **Track: Add seasonal palette variants for pixel companion** — [20261212-add-seasonal-palette-variants](./tracks/20261212-add-seasonal-palette-variants/index.md) — feature — low
+- [~] **Track: Add seasonal palette variants for pixel companion** — [20261212-add-seasonal-palette-variants](./tracks/20261212-add-seasonal-palette-variants/index.md) — feature — low
 - [x] **Track: Add contextual speech lines to pixel companion** — [20261212-add-contextual-speech-lines](./archive/20261212-add-contextual-speech-lines/index.md) — feature — low
 - [x] **Track: Add blog full-text search** — [20261212-add-blog-full-text-search](./archive/20261212-add-blog-full-text-search/index.md) — feature — medium
