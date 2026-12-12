@@ -64,8 +64,8 @@ Review fixes are appended by `conductor-review` as:
 - **Covers:** F1, F2, F3, F4
 - **Touches:** `src/components/features/home/companion-qa.ts`, `src/components/features/home/__tests__/companion-qa.test.ts`, `src/components/features/home/PixelCompanion.tsx`, `src/components/features/home/__tests__/CompanionChatPanel.test.tsx`, `conductor/tracks/20261212-add-deterministic-qa-panel/verification/phase-R1.md`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm build`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **R1.T1: Resolve F1 (resume href route), F2 (word-boundary phrase matching), F4 (slug-segment candidates)** — covers: F1, F2, F4
-- [ ] **R1.T2: Resolve F3 (single-source arrivalGreeting)** — covers: F3
-- [ ] **R1.T3: Re-run full verification and record phase evidence** — covers: F1, F2, F3, F4
+- [x] **R1.T1: Resolve F1 (resume href route), F2 (word-boundary phrase matching), F4 (slug-segment candidates)** — covers: F1, F2, F4
+- [x] **R1.T2: Resolve F3 (single-source arrivalGreeting)** — covers: F3
+- [x] **R1.T3: Re-run full verification and record phase evidence** — covers: F1, F2, F3, F4
