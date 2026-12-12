@@ -52,8 +52,8 @@
   `convex/__tests__/blog.listPublished.test.ts`,
   `conductor/tracks/20261212-add-blog-full-text-search/verification/phase-R1.md`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm build`
-- **Status:** pending
+- **Status:** complete
 
-- [ ] **R1.T1: 44px clear target + visible label** — covers: F1, F2 — clear button `size-11` (negative margin to keep the row compact allowed) with a size class assertion; visible `input-label`-pattern label associated via `htmlFor`/`id`, placeholder demoted to hint, visibility asserted in tests
-- [ ] **R1.T2: Debounce reads latest props at fire time** — covers: F3 — refs updated each render so the pending timer navigates with current category/tag/query; test re-renders with changed category/tag while a debounce is pending and asserts the eventual navigate carries the new filters
-- [ ] **R1.T3: NFR-2/NFR-3 negative tests** — covers: F4 — convex tests: tag-name-only token does not match; very long token returns `{posts: [], hasNext: false, totalMatches: 0}`
+- [x] **R1.T1: 44px clear target + visible label** — covers: F1, F2 — clear button `size-11` (negative margin to keep the row compact allowed) with a size class assertion; visible `input-label`-pattern label associated via `htmlFor`/`id`, placeholder demoted to hint, visibility asserted in tests
+- [x] **R1.T2: Debounce reads latest props at fire time** — covers: F3 — refs updated each render so the pending timer navigates with current category/tag/query; test re-renders with changed category/tag while a debounce is pending and asserts the eventual navigate carries the new filters
+- [x] **R1.T3: NFR-2/NFR-3 negative tests** — covers: F4 — convex tests: tag-name-only token does not match; very long token returns `{posts: [], hasNext: false, totalMatches: 0}`
