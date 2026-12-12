@@ -172,7 +172,7 @@ describe("CompanionChatPanel", () => {
     expect(dialog).toHaveTextContent("Ansyar Test — Software Developer");
     expect(dialog).toHaveTextContent("Builds delightful things.");
     expect(dialog).toHaveTextContent("latest gig: Developer at Acme.");
-    expect(screen.getByRole("link", { name: "résumé" })).toHaveAttribute("href", "/resume");
+    expect(screen.getByRole("link", { name: "résumé" })).toHaveAttribute("href", "/about");
   });
 
   it("answers contact with mailto and social link chips", () => {

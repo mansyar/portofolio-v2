@@ -133,6 +133,26 @@ describe("matchQuestion project-detail detection", () => {
     expect(match.project?.slug).toBe("pixel-companion-app");
   });
 
+  it("matches a featured project by a single slug segment (F4)", () => {
+    // Title differs from the slug, so only the "devlog" slug segment of
+    // "devlog-cms" can match this query.
+    const projects: QaProjectSnapshot[] = [
+      { slug: "devlog-cms", title: "Dev Log CMS", shortDescription: "a blog engine." },
+    ];
+    const match = matchQuestion("devlog", projects);
+    expect(match.intent).toBe("project-detail");
+    expect(match.project?.slug).toBe("devlog-cms");
+  });
+
+  it("does not match a slug segment shorter than 4 characters (F4)", () => {
+    const projects: QaProjectSnapshot[] = [
+      { slug: "devlog-cms", title: "Dev Log CMS", shortDescription: "a blog engine." },
+    ];
+    const match = matchQuestion("cms", projects);
+    expect(match.intent).not.toBe("project-detail");
+    expect(match.project).toBeUndefined();
+  });
+
   it("beats the generic projects intent when a project is named (AC-3)", () => {
     const match = matchQuestion("what projects include Portfolio v2?", FEATURED_PROJECTS);
     expect(match.intent).toBe("project-detail");
@@ -181,6 +201,30 @@ describe("matchQuestion tie-breaks", () => {
 
   it("returns projects for the spec edge example 'blog projects'", () => {
     expect(matchQuestion("blog projects", FEATURED_PROJECTS).intent).toBe("projects");
+  });
+});
+
+// F2: bare short phrases must not substring-match inside ordinary words.
+describe("matchQuestion word-boundary matching", () => {
+  it.each([["what is this?"], ["what is his favorite color?"]] as const)(
+    "falls back for %j instead of matching 'hi' inside another word",
+    (text) => {
+      const match = matchQuestion(text, FEATURED_PROJECTS);
+      expect(match.intent).toBe("fallback");
+      expect(match.scores.greeting ?? 0).toBe(0);
+    }
+  );
+
+  it("does not let 'hi'/'work' inside 'which'/'framework' steal the question", () => {
+    const match = matchQuestion("which framework does he use?", FEATURED_PROJECTS);
+    expect(match.intent).not.toBe("greeting");
+    expect(match.scores.greeting ?? 0).toBe(0);
+    // No curated phrase matches as whole words, so the fallback applies.
+    expect(match.intent).toBe("fallback");
+  });
+
+  it.each([["hi"], ["hi there"], ["hey"]] as const)("still matches %j as a greeting", (text) => {
+    expect(matchQuestion(text, FEATURED_PROJECTS).intent).toBe("greeting");
   });
 });
 
@@ -246,7 +290,7 @@ const FULL_SNAPSHOT: CompanionQaSnapshot = {
   },
 };
 
-describe("arrivalGreeting (mirrors PixelCompanion RM-13 buckets)", () => {
+describe("arrivalGreeting (single-sourced in companion-qa; PixelCompanion re-exports it)", () => {
   const atHour = (hour: number) => new Date(2026, 0, 15, hour, 0, 0).getTime();
 
   it.each([
@@ -377,13 +421,13 @@ describe("buildAboutAnswer", () => {
     expect(answer.lines).toContain("builds sites and ships servers.");
     expect(answer.lines.join("\n")).toContain("Senior Developer");
     expect(answer.lines.join("\n")).toContain("Acme");
-    expect(answer.links).toEqual([{ label: "résumé", href: "/resume" }]);
+    expect(answer.links).toEqual([{ label: "résumé", href: "/about" }]);
   });
 
   it("still links the résumé with a bare profile (no summary, no experience)", () => {
     const answer = buildAboutAnswer({ profile: { fullName: "Ansyar" }, experiences: [] });
     expect(answer.lines).toEqual(["Ansyar"]);
-    expect(answer.links).toEqual([{ label: "résumé", href: "/resume" }]);
+    expect(answer.links).toEqual([{ label: "résumé", href: "/about" }]);
   });
 
   it("returns the honest one-liner when there is no profile (FR-6)", () => {

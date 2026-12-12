@@ -3,8 +3,8 @@
  *
  * Pure functions of (question text, live-data snapshots): no I/O, no clock
  * reads except through an explicit timestamp parameter, so Phase 2 can feed
- * mocked Convex query results in tests. Matching is weighted substring
- * scoring over curated phrases per intent; ties resolve by the fixed
+ * mocked Convex query results in tests. Matching is weighted word-boundary
+ * phrase scoring over curated phrases per intent; ties resolve by the fixed
  * priority order below, and a zero score yields the fallback intent. Answer
  * builders then map the intent plus snapshots to ≤3 robot lines and ≤3 link
  * chips, with honest one-liners when a data source is empty.
@@ -172,9 +172,13 @@ function scoreWeightedIntents(normalized: string): Record<WeightedIntent, number
     about: 0,
     contact: 0,
   };
+  // Word-boundary matching (F2): padding both sides with spaces stops bare
+  // short phrases ("hi", "work") from matching inside ordinary words
+  // ("which", "framework"), while multi-word phrases still match intact.
+  const padded = ` ${normalized} `;
   for (const intent of Object.keys(INTENT_PHRASES) as WeightedIntent[]) {
     for (const { phrase, weight } of INTENT_PHRASES[intent]) {
-      if (normalized.includes(phrase)) {
+      if (padded.includes(` ${phrase} `)) {
         scores[intent] += weight;
       }
     }
@@ -186,14 +190,21 @@ function findFeaturedProject(
   normalized: string,
   featuredProjects: readonly QaProjectSnapshot[]
 ): QaProjectSnapshot | undefined {
+  // Word-boundary matching (F2), same padding trick as the weighted phrases.
+  const padded = ` ${normalized} `;
   let best: QaProjectSnapshot | undefined;
   let bestLength = 0;
   for (const project of featuredProjects) {
     // A slug's hyphen segments join with spaces under normalization, so the
     // normalized slug is matched as one phrase alongside the normalized title.
-    const candidates = [normalizeQuestion(project.title), normalizeQuestion(project.slug)];
+    // Individual slug segments of length >= 4 are candidates too (F4), so a
+    // lone segment ("devlog" for "devlog-cms") drills down even when the
+    // title differs from the slug; shorter segments are too generic to trust.
+    const normalizedSlug = normalizeQuestion(project.slug);
+    const slugSegments = normalizedSlug.split(" ").filter((segment) => segment.length >= 4);
+    const candidates = [normalizeQuestion(project.title), normalizedSlug, ...slugSegments];
     for (const candidate of candidates) {
-      if (candidate !== "" && candidate.length > bestLength && normalized.includes(candidate)) {
+      if (candidate !== "" && candidate.length > bestLength && padded.includes(` ${candidate} `)) {
         best = project;
         bestLength = candidate.length;
       }
@@ -298,13 +309,15 @@ export interface CompanionQaAnswer {
 
 export const MAX_QA_LINES = 3;
 export const MAX_QA_LINKS = 3;
-export const RESUME_HREF = "/resume";
+// The public resume content lives on the existing `/about` route
+// (src/routes/about.tsx); there is no public `/resume` route (F1).
+export const RESUME_HREF = "/about";
 
 /**
- * Arrival greeting by local hour. Mirrors the unexported `arrivalGreeting`
- * helper in PixelCompanion.tsx exactly (hour < 12 morning, < 17 afternoon,
- * otherwise evening) because this phase must not edit that file; Phase 2 may
- * deduplicate once the hero wiring is touched there.
+ * Arrival greeting by local hour (hour < 12 morning, < 17 afternoon,
+ * otherwise evening). This module is the single source (F3):
+ * PixelCompanion.tsx imports and re-exports this helper, and this module
+ * must not import the component (no import cycle).
  */
 export function arrivalGreeting(timestamp: number): string {
   const hour = new Date(timestamp).getHours();

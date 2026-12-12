@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { CompanionChatPanel } from "./CompanionChatPanel";
+import { arrivalGreeting } from "./companion-qa";
 import "./PixelCompanion.css";
 
 /**
@@ -95,17 +96,12 @@ export function seasonForDate(date: Date): PixelCompanionPalette {
   return "base";
 }
 
-/** Arrival greeting by local hour; also seeds the hero Q&A panel on open. */
-export function arrivalGreeting(timestamp: number): string {
-  const hour = new Date(timestamp).getHours();
-  if (hour < 12) {
-    return "morning, human.";
-  }
-  if (hour < 17) {
-    return "afternoon, human.";
-  }
-  return "evening, human.";
-}
+/**
+ * Arrival greeting by local hour; also seeds the hero Q&A panel on open.
+ * Single-sourced in `companion-qa.ts` (F3); re-exported here so existing
+ * imports from this module keep working.
+ */
+export { arrivalGreeting };
 
 export type PixelCompanionVariant = "hero" | "lost" | "footer";
 
