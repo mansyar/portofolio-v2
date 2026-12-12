@@ -42,17 +42,18 @@
 - [x] **P2.T1: `?q=` plumbing and search input** — covers: FR-3, FR-4 — add `q` to the `/blog` search schema, `loaderDeps`, and loader prefetch (query arg threaded to `listPublished`); preserve `q` in `Pagination` links; add terminal-styled `BlogSearchInput` with ~300ms debounce, clear control while active, page reset to 1 on change/clear, category/tag preserved
 - [x] **P2.T2: Count/empty states, UI tests, final verification** — covers: FR-5, FR-6 (UI half) — render the exact-match count line while `q` is active and the query-named empty state with clear-search action on zero matches (existing empty state otherwise); extend `blog-content.test.tsx` and the index prefetch test for `?q=` seeding, debounce/page-reset, clear, pagination preservation, count/empty states; run the full Phase 2 Verification including build and record results in phase evidence
 
-<!--
-Review fixes are appended by `conductor-review` as:
-
 ## Phase R1: Review Fixes
 
-- **Goal:** Resolve review findings ...
-- **Depends on:** Phase 1
-- **Covers:** review findings
-- **Touches:** ...
-- **Verification:** ...
+- **Goal:** Resolve review findings F1–F4 from `review.md` round 1.
+- **Depends on:** Phase 2
+- **Covers:** F1, F2, F3, F4
+- **Touches:** `src/components/features/blog/BlogSearchInput.tsx`,
+  `src/components/features/blog/__tests__/blog-content.test.tsx`,
+  `convex/__tests__/blog.listPublished.test.ts`,
+  `conductor/tracks/20261212-add-blog-full-text-search/verification/phase-R1.md`
+- **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm build`
 - **Status:** pending
 
-- [ ] **R1.T1: Resolve <finding ID>** — covers: <finding ID>
--->
+- [ ] **R1.T1: 44px clear target + visible label** — covers: F1, F2 — clear button `size-11` (negative margin to keep the row compact allowed) with a size class assertion; visible `input-label`-pattern label associated via `htmlFor`/`id`, placeholder demoted to hint, visibility asserted in tests
+- [ ] **R1.T2: Debounce reads latest props at fire time** — covers: F3 — refs updated each render so the pending timer navigates with current category/tag/query; test re-renders with changed category/tag while a debounce is pending and asserts the eventual navigate carries the new filters
+- [ ] **R1.T3: NFR-2/NFR-3 negative tests** — covers: F4 — convex tests: tag-name-only token does not match; very long token returns `{posts: [], hasNext: false, totalMatches: 0}`
