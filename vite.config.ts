@@ -25,13 +25,15 @@ const config = defineConfig({
     // Vitest 5 removed `environmentMatchGlobs`; inline projects are the
     // supported per-area environment routing. Convex backend tests never
     // touch a DOM, so they run under node and skip the jsdom setup tax
-    // (~46% of suite Duration); src/** tests stay on jsdom.
+    // (~46% of suite Duration); src/** tests stay on jsdom. Includes mirror
+    // Vitest's default test patterns so no future test file in either area
+    // is silently dropped from the suite or coverage.
     projects: [
       {
         extends: true,
         test: {
           name: "convex",
-          include: ["convex/**/*.test.ts"],
+          include: ["convex/**/*.{test,spec}.{ts,tsx,js,jsx}"],
           environment: "node",
         },
       },
@@ -39,7 +41,7 @@ const config = defineConfig({
         extends: true,
         test: {
           name: "src",
-          include: ["src/**/*.test.{ts,tsx}"],
+          include: ["src/**/*.{test,spec}.{ts,tsx,js,jsx}"],
           environment: "jsdom",
         },
       },

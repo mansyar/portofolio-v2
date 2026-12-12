@@ -353,7 +353,7 @@ content routes answer 401.
 
 **Open questions**
 
-1. **Coverage threshold trajectory.** The floor is now a ratchet at 40% lines / 30%
+1. **Coverage threshold trajectory.** The floor is now a ratchet at 55% lines / 42%
    functions, enforced by `vite.config.ts` (the source of truth). What is the intended destination, and should it apply to new code only
    (changed lines) rather than the whole project?
 2. **`convex` script wrapper.** `convex dev` and `convex deploy` are invoked directly by
