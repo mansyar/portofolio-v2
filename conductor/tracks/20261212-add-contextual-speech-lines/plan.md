@@ -19,8 +19,8 @@
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm build`
 - **Status:** pending
 
-- [ ] **P1.T1: Contextual selection logic** — covers: FR-1, FR-2, FR-3, FR-5 — replace blind cycling in `PixelCompanion.tsx` with deterministic selection: arrival greeting by local hour (first activation after mount or ≥4h idle), spaced generic cycle over the existing six lines verbatim, and rapid-streak escalation (`boop.` → `boop boop.` → `okay, that's enough boops.` capped) with a ≥10s idle reset; preserve bubble timing, hop-once-per-show, walk/bob CSS, and unmount cleanup
-- [ ] **P1.T2: Selection tests and final verification** — covers: FR-6 — extend `PixelCompanion.test.tsx` with mocked system time (09:00/13:00/19:00 greeting bands) and fake timers (spaced generic order + wrap, escalation tiers and cap, idle reset to greeting/generic, bubble show/hide regression, existing hop/reduced-motion tests still passing); run the full Phase 1 Verification including build and record results in phase evidence
+- [x] **P1.T1: Contextual selection logic** — covers: FR-1, FR-2, FR-3, FR-5 — replace blind cycling in `PixelCompanion.tsx` with deterministic selection: arrival greeting by local hour (first activation after mount or ≥4h idle), spaced generic cycle over the existing six lines verbatim, and rapid-streak escalation (`boop.` → `boop boop.` → `okay, that's enough boops.` capped) with a ≥10s idle reset; preserve bubble timing, hop-once-per-show, walk/bob CSS, and unmount cleanup
+- [x] **P1.T2: Selection tests and final verification** — covers: FR-6 — extend `PixelCompanion.test.tsx` with mocked system time (09:00/13:00/19:00 greeting bands) and fake timers (spaced generic order + wrap, escalation tiers and cap, idle reset to greeting/generic, bubble show/hide regression, existing hop/reduced-motion tests still passing); run the full Phase 1 Verification including build and record results in phase evidence
 
 <!--
 Review fixes are appended by `conductor-review` as:
