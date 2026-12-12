@@ -540,14 +540,14 @@
 
 ## Phase 11: Power User Features (v2.0)
 
-**Status:** 🔲 Planned  
+**Status:** 🟡 In Progress — Phase 11-lite shipped (Cmd+K command palette; remaining items below still planned)  
 **Goal:** Delight power users and fellow developers  
 **Timeline:** 3-4 weeks  
 **Theme:** ⚡ *"Developer experience"*
 
 | Feature | Description | Effort | Priority |
 |---------|-------------|--------|----------|
-| **Command Palette** | `Cmd+K` quick navigation | 🟡 Medium | ⭐⭐ High |
+| **Command Palette** ✅ Phase 11-lite shipped | `Cmd+K` quick navigation | 🟡 Medium | ⭐⭐ High |
 | **View Transitions API** | Smooth animated page transitions | 🟡 Medium | ⭐⭐ High |
 | **Keyboard Navigation** | Full keyboard shortcuts for browsing | 🟡 Medium | ⭐ Medium |
 | **Code Playground** | Embedded runnable code snippets in blog | 🔴 High | ⭐ Low |
@@ -555,7 +555,7 @@
 <details>
 <summary><strong>Acceptance Criteria</strong></summary>
 
-- [ ] `Cmd+K` / `Ctrl+K` opens search/navigation modal
+- [x] `Cmd+K` / `Ctrl+K` opens search/navigation modal — Phase 11-lite shipped
 - [ ] Page transitions use View Transitions API (Chrome/Edge)
 - [ ] `j/k` navigation in lists, `g+h` for home, etc.
 
@@ -605,7 +605,7 @@
 │  └── Resume page                                               │
 ├─────────────────────────────────────────────────────────────────┤
 │  Phase 11: Power User Features                                 │
-│  ├── Command palette                                           │
+│  ├── Command palette (Phase 11-lite shipped)                   │
 │  └── View transitions                                          │
 ├─────────────────────────────────────────────────────────────────┤
 │  Phase 12: Platform Expansion                                  │

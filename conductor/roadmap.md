@@ -16,6 +16,7 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
+| RM-8 | Add Cmd+K command palette and keyboard navigation (Phase 11-lite) | feature | low | — | [20261212-add-cmdk-command-palette](./archive/20261212-add-cmdk-command-palette/index.md) | user |
 
 ## Next
 
@@ -26,7 +27,6 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-8 | Add Cmd+K command palette and keyboard navigation (Phase 11-lite) | feature | low | — | — | user |
 
 ## Dropped
 
