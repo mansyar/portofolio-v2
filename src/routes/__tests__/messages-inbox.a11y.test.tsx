@@ -1,12 +1,16 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import {
+  convexReactMock,
+  fireEvent,
+  renderA11y,
+  resetMockReturns,
+  screen,
+  waitFor,
+} from "../../test-utils/a11y-harness";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { AdminMessagesInbox } from "../admin/messages";
 import { useQuery, useMutation } from "convex/react";
 
-vi.mock("convex/react", () => ({
-  useQuery: vi.fn(),
-  useMutation: vi.fn(),
-}));
+vi.mock("convex/react", () => convexReactMock({ useQuery: true, useMutation: true }));
 
 vi.mock("../../../convex/_generated/api", () => ({
   api: {
@@ -18,39 +22,38 @@ vi.mock("../../../convex/_generated/api", () => ({
   },
 }));
 
-// as-cast justified: vi.mock swaps each hook for an untyped vi.fn(), structurally
-// incompatible with the hook's signature — the casts reach mockReturnValue.
-const mockUseQuery = useQuery as unknown as { mockReturnValue: (v: unknown) => void };
-const mockUseMutation = useMutation as unknown as { mockReturnValue: (v: unknown) => void };
-
 describe("AdminMessagesInbox row actions (Phase 1 a11y)", () => {
   const markAsRead = vi.fn().mockResolvedValue(undefined);
 
   beforeEach(() => {
-    vi.clearAllMocks();
-    mockUseQuery.mockReturnValue([
-      {
-        _id: "m1",
-        _creationTime: Date.UTC(2026, 0, 15, 9, 30),
-        name: "Jane Doe",
-        email: "jane@example.com",
-        subject: "Collaboration",
-        message: "Hello there",
-        isRead: false,
-      },
+    resetMockReturns([
+      [
+        useQuery,
+        [
+          {
+            _id: "m1",
+            _creationTime: Date.UTC(2026, 0, 15, 9, 30),
+            name: "Jane Doe",
+            email: "jane@example.com",
+            subject: "Collaboration",
+            message: "Hello there",
+            isRead: false,
+          },
+        ],
+      ],
+      [useMutation, markAsRead],
     ]);
-    mockUseMutation.mockReturnValue(markAsRead);
   });
 
   it("keeps the row actions reachable by role and name", () => {
-    render(<AdminMessagesInbox />);
+    renderA11y(<AdminMessagesInbox />);
 
     expect(screen.getByRole("button", { name: "Mark as read" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Delete" })).toBeInTheDocument();
   });
 
   it("activates the read toggle without expanding the row", async () => {
-    render(<AdminMessagesInbox />);
+    renderA11y(<AdminMessagesInbox />);
 
     const toggle = screen.getByRole("button", { name: "Mark as read" });
     // Native <button>: Enter/Space produce a click event (see jsdom note in
@@ -66,7 +69,7 @@ describe("AdminMessagesInbox row actions (Phase 1 a11y)", () => {
   });
 
   it("still expands the message body when the row itself is activated", () => {
-    render(<AdminMessagesInbox />);
+    renderA11y(<AdminMessagesInbox />);
 
     fireEvent.click(screen.getByText("Collaboration"));
 

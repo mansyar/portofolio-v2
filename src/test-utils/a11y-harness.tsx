@@ -41,9 +41,7 @@ export function asMock(fn: unknown): MockReturnControl {
  * each hook's return value. `vi.clearAllMocks` keeps factory implementations
  * (for example the toast-mutation stub), matching the previous per-suite code.
  */
-export function resetMockReturns(
-  stubs: ReadonlyArray<readonly [unknown, unknown]>
-): void {
+export function resetMockReturns(stubs: ReadonlyArray<readonly [unknown, unknown]>): void {
   vi.clearAllMocks();
   for (const [fn, value] of stubs) {
     asMock(fn).mockReturnValue(value);
@@ -93,9 +91,7 @@ export interface ConvexReactMockOptions {
 }
 
 /** Factory for `vi.mock("convex/react", ...)` returning only the hooks asked for. */
-export function convexReactMock(
-  options: ConvexReactMockOptions = {}
-): Record<string, unknown> {
+export function convexReactMock(options: ConvexReactMockOptions = {}): Record<string, unknown> {
   const mock: Record<string, unknown> = {};
   if (options.useQuery) mock.useQuery = vi.fn();
   if (options.useMutation) mock.useMutation = vi.fn();

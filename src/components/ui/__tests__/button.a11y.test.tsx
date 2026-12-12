@@ -1,11 +1,11 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import { fireEvent, renderA11y, screen } from "../../../test-utils/a11y-harness";
 import { describe, it, expect, vi } from "vitest";
 import { Button } from "../button";
 
 describe("Button primitive explicit type and names (Phase 3 a11y)", () => {
   it("defaults to type='button' so it can never implicitly submit a form", () => {
     const handleSubmit = vi.fn((e: React.FormEvent) => e.preventDefault());
-    render(
+    renderA11y(
       <form onSubmit={handleSubmit}>
         <Button>Save</Button>
       </form>
@@ -19,7 +19,7 @@ describe("Button primitive explicit type and names (Phase 3 a11y)", () => {
 
   it("preserves an explicit type='submit' and submits the enclosing form on click", () => {
     const handleSubmit = vi.fn((e: React.FormEvent) => e.preventDefault());
-    render(
+    renderA11y(
       <form onSubmit={handleSubmit}>
         <Button type="submit">Save Profile</Button>
       </form>
@@ -32,7 +32,7 @@ describe("Button primitive explicit type and names (Phase 3 a11y)", () => {
   });
 
   it("keeps variant and size props working alongside the type default", () => {
-    render(
+    renderA11y(
       <Button variant="secondary" size="lg">
         Download PDF
       </Button>
@@ -45,7 +45,7 @@ describe("Button primitive explicit type and names (Phase 3 a11y)", () => {
 
   it("resolves its accessible name from its text content and fires the action handler", () => {
     const handleClick = vi.fn();
-    render(<Button onClick={handleClick}>Copy Link</Button>);
+    renderA11y(<Button onClick={handleClick}>Copy Link</Button>);
 
     const button = screen.getByRole("button", { name: "Copy Link" });
     fireEvent.click(button);
@@ -56,7 +56,7 @@ describe("Button primitive explicit type and names (Phase 3 a11y)", () => {
 describe("Literal button submit classification (Phase 3 a11y)", () => {
   it("a submit-intent button inside a form submits it on click", () => {
     const handleSubmit = vi.fn((e: React.FormEvent) => e.preventDefault());
-    render(
+    renderA11y(
       <form onSubmit={handleSubmit}>
         <input />
         {/* Classification: no onClick, lives inside <form onSubmit> — implicit
@@ -72,7 +72,7 @@ describe("Literal button submit classification (Phase 3 a11y)", () => {
   it("a plain action button does not submit its enclosing form", () => {
     const handleSubmit = vi.fn((e: React.FormEvent) => e.preventDefault());
     const handleDelete = vi.fn();
-    render(
+    renderA11y(
       <form onSubmit={handleSubmit}>
         <input />
         {/* Classification: has its own onClick action — never a submit intent. */}

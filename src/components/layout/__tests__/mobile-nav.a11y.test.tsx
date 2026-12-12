@@ -1,29 +1,20 @@
-import type { ReactNode } from "react";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  fireEvent,
+  renderA11y,
+  routerMock,
+  screen,
+  within,
+} from "../../../test-utils/a11y-harness";
 import { describe, expect, it, vi } from "vitest";
 import Header from "../../Header";
-
-interface MockLinkProps {
-  children: ReactNode;
-  to: string;
-  className?: string;
-  "aria-current"?: "page" | undefined;
-}
 
 /**
  * The shared setup renders `Link` as `({ children, to }) => <a href={to}>`, discarding
  * `className` and every other prop, so the declared target size and focus-ring classes
- * would read as empty strings. This file forwards them instead, matching the pattern in
- * src/routes/__tests__/blog-index-prefetch.test.tsx.
+ * would read as empty strings. The harness forwarding stand-in forwards them instead,
+ * matching the pattern in src/routes/__tests__/blog-index-prefetch.test.tsx.
  */
-vi.mock("@tanstack/react-router", () => ({
-  useLocation: vi.fn(() => ({ pathname: "/" })),
-  Link: ({ children, to, ...rest }: MockLinkProps) => (
-    <a href={to} {...rest}>
-      {children}
-    </a>
-  ),
-}));
+vi.mock("@tanstack/react-router", () => routerMock({ useLocation: true, link: "forwarding" }));
 
 /**
  * Accessibility contract for the public header's mobile navigation.
@@ -56,7 +47,7 @@ function panelOf(trigger: HTMLElement): HTMLElement {
 
 describe("mobile navigation accessibility", () => {
   it("names the trigger for the action and reports its state", () => {
-    render(<Header />);
+    renderA11y(<Header />);
 
     const trigger = openTrigger();
     expect(trigger).toHaveAccessibleName("Open navigation menu");
@@ -69,7 +60,7 @@ describe("mobile navigation accessibility", () => {
   });
 
   it("exposes the panel as a named navigation landmark", () => {
-    render(<Header />);
+    renderA11y(<Header />);
 
     const trigger = openTrigger();
     fireEvent.click(trigger);
@@ -82,13 +73,13 @@ describe("mobile navigation accessibility", () => {
   });
 
   it("keeps the toggle icon out of the accessibility tree", () => {
-    render(<Header />);
+    renderA11y(<Header />);
 
     expect(openTrigger().querySelector("svg")).toHaveAttribute("aria-hidden", "true");
   });
 
   it("declares a 44x44 target and the shared token focus ring on every control it adds", () => {
-    render(<Header />);
+    renderA11y(<Header />);
 
     const trigger = openTrigger();
     expect(trigger.className).toMatch(/\bh-11\b/);

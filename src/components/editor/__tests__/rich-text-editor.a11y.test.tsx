@@ -1,10 +1,10 @@
-import { render, screen } from "@testing-library/react";
+import { renderA11y, screen } from "../../../test-utils/a11y-harness";
 import { describe, it, expect, vi } from "vitest";
 import { RichTextEditor } from "../RichTextEditor";
 
 describe("RichTextEditor accessible name (Phase 2 a11y)", () => {
   it("names the contenteditable region from the visible label text via aria-labelledby", () => {
-    render(
+    renderA11y(
       <RichTextEditor
         label="Content"
         content="<p>Hello</p>"
@@ -21,7 +21,7 @@ describe("RichTextEditor accessible name (Phase 2 a11y)", () => {
   });
 
   it("gives every icon-only toolbar button an accessible name via its title", () => {
-    render(<RichTextEditor content="" onChange={vi.fn()} />);
+    renderA11y(<RichTextEditor content="" onChange={vi.fn()} />);
 
     for (const name of ["Bold", "Italic", "Inline Code", "Undo", "Redo"]) {
       expect(screen.getByRole("button", { name })).toBeInTheDocument();
