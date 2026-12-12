@@ -22,6 +22,30 @@ const config = defineConfig({
   ],
   test: {
     environment: "jsdom",
+    // Vitest 5 removed `environmentMatchGlobs`; inline projects are the
+    // supported per-area environment routing. Convex backend tests never
+    // touch a DOM, so they run under node and skip the jsdom setup tax
+    // (~46% of suite Duration); src/** tests stay on jsdom. Includes mirror
+    // Vitest's default test patterns so no future test file in either area
+    // is silently dropped from the suite or coverage.
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "convex",
+          include: ["convex/**/*.{test,spec}.{ts,tsx,js,jsx}"],
+          environment: "node",
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "src",
+          include: ["src/**/*.{test,spec}.{ts,tsx,js,jsx}"],
+          environment: "jsdom",
+        },
+      },
+    ],
     globals: true,
     setupFiles: ["./vitest.setup.tsx"],
     exclude: ["**/node_modules/**", "**/.output/**", "**/convex/_generated/**"],
@@ -41,13 +65,13 @@ const config = defineConfig({
       provider: "v8",
       include: ["src", "convex"],
       exclude: [...coverageConfigDefaults.exclude, "convex/_generated/**", "src/routeTree.gen.ts"],
-      // Ratcheting floor, not a target. Measured baseline after the content API
-      // track: 40.97% lines, 30.21% functions over 250 tests (32.66% and 24.34%
-      // over 193 tests before it). Raise these whenever a track adds tests;
-      // never lower them to make a phase pass.
+      // Ratcheting floor, not a target. Measured actuals: 57.65% lines /
+      // 43.84% functions before the CmdK track; 59.7% / 47.2% after it.
+      // Floor sits below actuals with headroom. Raise these whenever a track
+      // adds tests; never lower them to make a phase pass.
       thresholds: {
-        lines: 40,
-        functions: 30,
+        lines: 55,
+        functions: 42,
       },
     },
   },
