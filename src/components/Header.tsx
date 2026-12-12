@@ -3,20 +3,7 @@ import { Terminal } from "lucide-react";
 import { useLocation } from "@tanstack/react-router";
 import { ThemeToggle } from "./ui/theme-toggle";
 import { MobileNav, isActiveDestination } from "./layout/MobileNav";
-import type { NavDestination } from "./layout/MobileNav";
-
-// One definition of the public navigation, consumed by the desktop row and, below
-// the `md` breakpoint, by the mobile panel — so the two can never disagree on order
-// or destination.
-const NAV_DESTINATIONS: NavDestination[] = [
-  { name: "Home", path: "/" },
-  { name: "About", path: "/about" },
-  { name: "Skills", path: "/skills" },
-  { name: "Projects", path: "/projects" },
-  { name: "Blog", path: "/blog" },
-  { name: "Uses", path: "/uses" },
-  { name: "Contact", path: "/contact" },
-];
+import { NAV_DESTINATIONS } from "../lib/nav-destinations";
 
 export default function Header() {
   const location = useLocation();
