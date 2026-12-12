@@ -42,8 +42,11 @@
   `src/components/ui/__tests__/typing-effect.test.tsx`,
   `conductor/tracks/20261212-add-real-terminal-session-animation/verification/phase-R1.md`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm build`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 000d5d1
+- **Evidence:** conductor/tracks/20261212-add-real-terminal-session-animation/verification/phase-R1.md
 
-- [ ] **R1.T1: Resolve F1 (duplicate-title keys)** — covers: F1 — thread project `_id` through `TerminalSessionWithData` into `TerminalSession` and key `ls` lines by id; add duplicate-titles test
-- [ ] **R1.T2: Resolve F2 (reduced-motion fallback height)** — covers: F2 — remove viewport height/overflow from the global reduced-motion media block; extend CSS pin test
-- [ ] **R1.T3: Resolve F3, F4, F5 (comment + test pins)** — covers: F3, F4, F5 — fix `(FR-8)` comment to `(NFR-1)`, value-pin `COMMIT_PAUSE_MS`/`HOLD_MS`, pin the output-line truncation rule; add animated `ls` fewer/zero commit assertions closing the AC-3 partial
+- [x] **R1.T1: Resolve F1 (duplicate-title keys)** — covers: F1 — thread project `_id` through `TerminalSessionWithData` into `TerminalSession` and key `ls` lines by id; add duplicate-titles test
+- [x] **R1.T2: Resolve F2 (reduced-motion fallback height)** — covers: F2 — remove viewport height/overflow from the global reduced-motion media block; extend CSS pin test
+- [x] **R1.T3: Resolve F3, F4, F5 (comment + test pins)** — covers: F3, F4, F5 — fix `(FR-8)` comment to `(NFR-1)`, value-pin `COMMIT_PAUSE_MS`/`HOLD_MS`, pin the output-line truncation rule; add animated `ls` fewer/zero commit assertions closing the AC-3 partial

@@ -15,10 +15,10 @@
   "progress": {
     "phases_total": 1,
     "phases_verified": 1,
-    "tasks_total": 3,
-    "tasks_done": 3
+    "tasks_total": 6,
+    "tasks_done": 6
   },
-  "last_checkpoint": "91c5eee7a7516503d97dbe61f2c9038396d6aa91",
+  "last_checkpoint": "000d5d1d97e46484b5962f17fb7915e93b6a2472",
   "review_verdict": "PASS WITH FINDINGS",
   "review_rounds": 1,
   "doc_sync": "pending",
