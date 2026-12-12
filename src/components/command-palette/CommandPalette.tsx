@@ -130,7 +130,8 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
         <CommandPaletteDialog
           entries={allEntries}
           isLoading={isLoadingData}
-          loadFailed={loadFailed}
+          projectsFailed={projectsQuery.status === "error"}
+          postsFailed={postsQuery.status === "error"}
           invokerRef={invokerRef}
           onClose={close}
         />
@@ -142,9 +143,38 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
 interface CommandPaletteDialogProps {
   entries: PaletteEntry[];
   isLoading: boolean;
-  loadFailed: boolean;
+  projectsFailed: boolean;
+  postsFailed: boolean;
   invokerRef: RefObject<HTMLElement | null>;
   onClose: () => void;
+}
+
+function getFocusableElements(panel: HTMLElement | null): HTMLElement[] {
+  if (!panel) return [];
+  return Array.from(
+    panel.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )
+  );
+}
+
+// Moves focus to the next (or previous, for Shift+Tab) focusable element in
+// the panel, wrapping at both ends. Returns false when there is nothing to
+// move focus to, so callers can leave the event alone in that case.
+function moveFocusForTab(panel: HTMLElement | null, shiftKey: boolean): boolean {
+  const focusables = getFocusableElements(panel);
+  if (focusables.length === 0) return false;
+  const active = document.activeElement;
+  const focusIndex = active instanceof HTMLElement ? focusables.indexOf(active) : -1;
+  const nextIndex = shiftKey
+    ? focusIndex <= 0
+      ? focusables.length - 1
+      : focusIndex - 1
+    : focusIndex === -1
+      ? 0
+      : (focusIndex + 1) % focusables.length;
+  focusables[nextIndex].focus();
+  return true;
 }
 
 /**
@@ -157,7 +187,8 @@ interface CommandPaletteDialogProps {
 function CommandPaletteDialog({
   entries,
   isLoading,
-  loadFailed,
+  projectsFailed,
+  postsFailed,
   invokerRef,
   onClose,
 }: CommandPaletteDialogProps) {
@@ -167,6 +198,7 @@ function CommandPaletteDialog({
   const listId = `${baseId}-listbox`;
   const inputRef = useRef<HTMLInputElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
   const optionRefs = useRef(new Map<string, HTMLDivElement>());
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -189,6 +221,32 @@ function CommandPaletteDialog({
     };
   }, [invokerRef]);
 
+  // Document-level guards while the dialog is mounted. The Tab trap here is
+  // the fallback for focus that has left the panel (for example on <body>
+  // after a backdrop press): the in-panel React handler below runs first
+  // during bubbling and preventDefaults, so this listener only moves focus
+  // when the panel handler did not already handle the Tab. A pointer/mouse
+  // press that lands exactly on the backdrop (not the panel) dismisses the
+  // dialog; unmount then restores focus to the invoker.
+  useEffect(() => {
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== "Tab" || event.defaultPrevented) return;
+      if (moveFocusForTab(panelRef.current, event.shiftKey)) event.preventDefault();
+    };
+    const onBackdropPointerDown = (event: Event) => {
+      const backdrop = backdropRef.current;
+      if (backdrop && event.target === backdrop) onClose();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onBackdropPointerDown);
+    document.addEventListener("mousedown", onBackdropPointerDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onBackdropPointerDown);
+      document.removeEventListener("mousedown", onBackdropPointerDown);
+    };
+  }, [onClose]);
+
   useEffect(() => {
     if (!activeEntry) return;
     const element = optionRefs.current.get(activeEntry.id);
@@ -208,22 +266,9 @@ function CommandPaletteDialog({
   };
 
   const trapTab = (event: ReactKeyboardEvent<HTMLElement>) => {
-    const panel = panelRef.current;
-    if (!panel) return;
-    const focusables = Array.from(
-      panel.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
-      )
-    );
-    if (focusables.length === 0) return;
-    event.preventDefault();
-    const active = document.activeElement;
-    const focusIndex = active instanceof HTMLElement ? focusables.indexOf(active) : -1;
-    if (event.shiftKey) {
-      if (focusIndex <= 0) focusables[focusables.length - 1].focus();
-    } else if (focusIndex === -1 || focusIndex === focusables.length - 1) {
-      focusables[0].focus();
-    }
+    // Deterministically move focus to the next/previous focusable element
+    // (wrapping at the ends) instead of swallowing the natural Tab step.
+    if (moveFocusForTab(panelRef.current, event.shiftKey)) event.preventDefault();
   };
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLElement>) => {
@@ -266,9 +311,28 @@ function CommandPaletteDialog({
   };
 
   const trimmedQuery = query.trim();
+  const hasListbox = flatEntries.length > 0;
+  const loadFailed = projectsFailed || postsFailed;
+  const failedSources = [
+    ...(projectsFailed ? ["projects"] : []),
+    ...(postsFailed ? ["posts"] : []),
+  ];
+  const workingSources = [
+    ...(projectsFailed ? [] : ["projects"]),
+    ...(postsFailed ? [] : ["posts"]),
+  ];
+  const failedLabel = failedSources.join(" and ");
+  const loadFailureText = failedLabel
+    ? `${failedLabel.charAt(0).toUpperCase()}${failedLabel.slice(1)} could not be loaded. Pages${
+        workingSources.length > 0 ? ` and ${workingSources.join(" and ")}` : ""
+      } still work — close and reopen to retry.`
+    : "";
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-start justify-center bg-(--color-aubergine)/70 px-4 pt-[10vh]">
+    <div
+      ref={backdropRef}
+      className="fixed inset-0 z-[100] flex items-start justify-center bg-(--color-aubergine)/70 px-4 pt-[10vh]"
+    >
       <div
         ref={panelRef}
         role="dialog"
@@ -285,15 +349,15 @@ function CommandPaletteDialog({
             &gt;
           </span>
           <label htmlFor={`${baseId}-input`} className="sr-only">
-            Command palette
+            Search pages, projects, posts
           </label>
           <input
             ref={inputRef}
             id={`${baseId}-input`}
             type="text"
             role="combobox"
-            aria-expanded={true}
-            aria-controls={listId}
+            aria-expanded={hasListbox}
+            aria-controls={hasListbox ? listId : undefined}
             aria-autocomplete="list"
             aria-activedescendant={activeEntry ? optionId(activeEntry) : undefined}
             value={query}
@@ -323,7 +387,7 @@ function CommandPaletteDialog({
             role="alert"
             className="border-b border-(--color-border) px-4 py-2.5 text-sm text-(--color-text-secondary)"
           >
-            Projects and posts could not be loaded. Pages still work — close and reopen to retry.
+            {loadFailureText}
           </p>
         ) : null}
         {isLoading ? (
@@ -335,7 +399,7 @@ function CommandPaletteDialog({
           </p>
         ) : null}
 
-        {flatEntries.length > 0 ? (
+        {hasListbox ? (
           <div
             id={listId}
             role="listbox"
@@ -392,8 +456,8 @@ function CommandPaletteDialog({
               </fieldset>
             ))}
           </div>
-        ) : (
-          <p className="px-4 py-6 text-sm text-(--color-text-secondary)">
+        ) : isLoading ? null : (
+          <p role="status" className="px-4 py-6 text-sm text-(--color-text-secondary)">
             No results for “{trimmedQuery}”. Try another search, or press Escape to close.
           </p>
         )}

@@ -90,6 +90,10 @@ function Harness() {
       <main>
         <label htmlFor="page-search">Page search</label>
         <input id="page-search" />
+        <label htmlFor="page-choice">Page choice</label>
+        <select id="page-choice">
+          <option value="a">Option A</option>
+        </select>
         <textarea aria-label="Page notes" />
         {/* biome-ignore lint/a11y/useSemanticElements: typing-guard fixture must be an actual contentEditable element, not a native input */}
         <div
@@ -105,7 +109,7 @@ function Harness() {
 }
 
 function paletteInput(): HTMLElement {
-  return screen.getByRole("combobox", { name: /command palette/i });
+  return screen.getByRole("combobox", { name: /search pages, projects, posts/i });
 }
 
 function triggerButtons(): HTMLElement[] {
@@ -171,6 +175,17 @@ describe("command palette shortcut and triggers", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("does not open while a select element is focused", () => {
+    render(<Harness />);
+
+    const choice = screen.getByLabelText("Page choice");
+    choice.focus();
+    fireEvent.keyDown(choice, { key: "k", metaKey: true });
+    fireEvent.keyDown(choice, { key: "k", ctrlKey: true });
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
   it("toggles closed on Cmd+K from inside the palette input", () => {
     render(<Harness />);
     fireEvent.keyDown(document, { key: "k", ctrlKey: true });
@@ -193,6 +208,30 @@ describe("command palette shortcut and triggers", () => {
     fireEvent.keyDown(paletteInput(), { key: "Escape" });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(buttons[0]).toHaveFocus();
+  });
+
+  it("closes on Escape fired on the close button", () => {
+    render(<Harness />);
+    const button = triggerButtons()[0];
+    fireEvent.click(button);
+
+    const closeButton = screen.getByRole("button", { name: /close command palette/i });
+    closeButton.focus();
+    fireEvent.keyDown(closeButton, { key: "Escape" });
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(button).toHaveFocus();
+  });
+
+  it("closes on the close button click and restores focus to the invoker", () => {
+    render(<Harness />);
+    const button = triggerButtons()[0];
+    fireEvent.click(button);
+
+    fireEvent.click(screen.getByRole("button", { name: /close command palette/i }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(button).toHaveFocus();
   });
 
   it("renders inert triggers when Header is used without the provider", () => {
@@ -255,6 +294,18 @@ describe("command palette keyboard and mouse selection", () => {
 
     expect(screen.getByText(/No results for/)).toHaveTextContent("zzzzqqqq");
     expect(screen.getByText(/Try another search/)).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(/No results for/);
+    expect(paletteInput()).toHaveAttribute("aria-expanded", "false");
+    expect(paletteInput()).not.toHaveAttribute("aria-controls");
+  });
+
+  it("reports aria-expanded with a listbox control while entries are shown", () => {
+    render(<Harness />);
+    openPalette();
+
+    const listbox = screen.getByRole("listbox");
+    expect(paletteInput()).toHaveAttribute("aria-expanded", "true");
+    expect(paletteInput()).toHaveAttribute("aria-controls", listbox.id);
   });
 });
 
@@ -292,6 +343,23 @@ describe("command palette data states", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Loading projects and posts");
   });
 
+  it("does not show no-results while loading, then shows the settled entry", () => {
+    mocks.results.clear();
+    const { rerender } = render(<Harness />);
+    openPalette();
+
+    typeQuery("convex");
+
+    expect(screen.queryByText(/No results for/)).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Loading projects and posts");
+
+    seedSuccessData();
+    rerender(<Harness />);
+
+    expect(screen.getByRole("option", { name: /Hello Convex/ })).toBeInTheDocument();
+    expect(screen.queryByText(/No results for/)).not.toBeInTheDocument();
+  });
+
   it("keeps pages working on load failure and retries on reopen", () => {
     mocks.results.set(PROJECTS_REF, new Error("boom"));
     mocks.results.set(POSTS_REF, new Error("boom"));
@@ -309,12 +377,40 @@ describe("command palette data states", () => {
     expect(mocks.fetchCounts.get(POSTS_REF)).toBe(2);
     expect(screen.getByRole("alert")).toHaveTextContent("could not be loaded");
   });
+
+  it("names only posts when just the posts load fails, keeping projects", () => {
+    mocks.results.set(POSTS_REF, new Error("boom"));
+    render(<Harness />);
+    openPalette();
+
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveTextContent("Posts could not be loaded");
+    expect(alert).toHaveTextContent("Pages and projects still work");
+    expect(alert).toHaveTextContent("close and reopen to retry");
+    expect(alert).not.toHaveTextContent("Projects could not be loaded");
+    typeQuery("portfolio");
+    expect(screen.getByRole("option", { name: /Portfolio Website/ })).toBeInTheDocument();
+  });
+
+  it("names only projects when just the projects load fails, keeping posts", () => {
+    mocks.results.set(PROJECTS_REF, new Error("boom"));
+    render(<Harness />);
+    openPalette();
+
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveTextContent("Projects could not be loaded");
+    expect(alert).toHaveTextContent("Pages and posts still work");
+    expect(alert).toHaveTextContent("close and reopen to retry");
+    expect(alert).not.toHaveTextContent("Posts could not be loaded");
+    typeQuery("convex");
+    expect(screen.getByRole("option", { name: /Hello Convex/ })).toBeInTheDocument();
+  });
 });
 
 describe("command palette focus behaviour", () => {
-  // fireEvent does not move focus on Tab the way a browser does, so the
-  // natural moves are emulated with focus() and the trap wraps are asserted
-  // through the dialog's own Tab handler.
+  // fireEvent does not move focus on Tab the way a browser does, so every
+  // Tab assertion goes through the dialog's own handlers, which now move
+  // focus explicitly instead of swallowing the natural Tab step.
   it("traps Tab inside the dialog", () => {
     render(<Harness />);
     openPalette();
@@ -328,6 +424,54 @@ describe("command palette focus behaviour", () => {
     expect(input).toHaveFocus();
 
     fireEvent.keyDown(input, { key: "Tab", shiftKey: true });
+    expect(closeButton).toHaveFocus();
+  });
+
+  it("moves focus to the next focusable on Tab and back on Shift+Tab", () => {
+    render(<Harness />);
+    openPalette();
+
+    const input = paletteInput();
+    const closeButton = screen.getByRole("button", { name: /close command palette/i });
+    expect(input).toHaveFocus();
+
+    fireEvent.keyDown(input, { key: "Tab" });
+    expect(closeButton).toHaveFocus();
+
+    fireEvent.keyDown(closeButton, { key: "Tab", shiftKey: true });
+    expect(input).toHaveFocus();
+  });
+
+  it("closes when the backdrop itself is pressed and restores focus to the invoker", () => {
+    render(<Harness />);
+    const button = triggerButtons()[0];
+    fireEvent.click(button);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+    const backdrop = screen.getByRole("dialog").parentElement;
+    if (!backdrop) throw new Error("palette backdrop not found");
+    fireEvent.pointerDown(backdrop);
+    if (screen.queryByRole("dialog")) {
+      fireEvent.mouseDown(backdrop);
+    }
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(button).toHaveFocus();
+  });
+
+  it("brings focus back into the panel when Tab is pressed after focus reaches the body", () => {
+    render(<Harness />);
+    openPalette();
+
+    const input = paletteInput();
+    const closeButton = screen.getByRole("button", { name: /close command palette/i });
+
+    input.blur();
+    expect(document.body).toHaveFocus();
+    fireEvent.keyDown(document.body, { key: "Tab" });
+    expect(input).toHaveFocus();
+
+    input.blur();
+    fireEvent.keyDown(document.body, { key: "Tab", shiftKey: true });
     expect(closeButton).toHaveFocus();
   });
 
@@ -351,5 +495,29 @@ describe("command palette on admin routes", () => {
     fireEvent.keyDown(document, { key: "k", metaKey: true });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(mocks.fetchCounts.size).toBe(0);
+  });
+
+  it("does not fetch again after a public-to-admin transition following a successful open", () => {
+    const { rerender } = render(<Harness />);
+    openPalette();
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(mocks.fetchCounts.get(PROJECTS_REF)).toBe(1);
+    expect(mocks.fetchCounts.get(POSTS_REF)).toBe(1);
+
+    // The harness cannot exercise a live router-driven route change beyond
+    // swapping the mocked pathname and re-rendering, which is exactly the
+    // provider's render-phase route-tracking path; no remount is involved.
+    mocks.pathname = "/admin";
+    rerender(<Harness />);
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryAllByRole("button", { name: /open command palette/i })).toHaveLength(0);
+    expect(mocks.fetchCounts.get(PROJECTS_REF)).toBe(1);
+    expect(mocks.fetchCounts.get(POSTS_REF)).toBe(1);
+
+    fireEvent.keyDown(document, { key: "k", metaKey: true });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(mocks.fetchCounts.get(PROJECTS_REF)).toBe(1);
+    expect(mocks.fetchCounts.get(POSTS_REF)).toBe(1);
   });
 });

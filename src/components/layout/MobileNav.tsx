@@ -1,12 +1,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
+import type { NavDestination } from "@/lib/nav-destinations";
 import "./MobileNav.css";
-
-export interface NavDestination {
-  name: string;
-  path: string;
-}
 
 interface MobileNavProps {
   destinations: NavDestination[];
