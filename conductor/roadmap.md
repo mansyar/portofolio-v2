@@ -1,6 +1,6 @@
 # Conductor Roadmap
 
-<!-- next-rm-id: 23 -->
+<!-- next-rm-id: 24 -->
 
 > Planned and future work. The roadmap stores **intent** — ordering, priority,
 > and dependencies — not live state. `conductor-status` joins every entry whose
@@ -32,6 +32,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | RM-20 | Remove dead tests and harden determinism: delete helpers.test.ts, setSystemTime in freshness tests, shared fake-timer helper | chore | low | — | — | user |
 | RM-21 | Consolidate a11y test harness and trim implementation-detail assertions (typing-effect, PixelCompanion, TerminalSession) | refactor | low | RM-20 | — | user |
+| RM-23 | Deepen RichTextEditor and BlogPostForm test coverage | chore | low | — | — | user |
 
 ## Dropped
 
