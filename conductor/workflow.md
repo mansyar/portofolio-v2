@@ -67,7 +67,7 @@ pr:
   media: "always"
   watch_ci: true
   watch_timeout_minutes: 15
-  merge_method: "squash"
+  merge_method: "merge"
 agents:
   phase: "opencode:opencode-go/muse-ember-1.1-free"
   reviewer: "inherit"
