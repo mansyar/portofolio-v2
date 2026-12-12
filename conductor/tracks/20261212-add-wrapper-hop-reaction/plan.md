@@ -43,10 +43,14 @@ The primary appends after acceptance:
   `src/components/features/home/__tests__/PixelCompanion.test.tsx`,
   `conductor/tracks/20261212-add-wrapper-hop-reaction/verification/phase-2.md`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm build`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P2.T1: Reduced-motion override** — covers: FR-4 — extend the existing `@media (prefers-reduced-motion: reduce)` block so the wrapper hop animation is disabled alongside bob/walk, leaving the static frame and speech activation intact; record CSS grep evidence
-- [ ] **P2.T2: Tests and final verification** — covers: FR-5, FR-6 — extend `PixelCompanion.test.tsx` for wrapper structure (contains sprite + bubble), speaking-state hop hook (wrapper present with speaking state), and speech still working under reduced-motion class expectations; run the full Phase 2 Verification including build and record results in phase evidence
+- [x] **P2.T1: Reduced-motion override** — covers: FR-4 — extend the existing `@media (prefers-reduced-motion: reduce)` block so the wrapper hop animation is disabled alongside bob/walk, leaving the static frame and speech activation intact; record CSS grep evidence
+- [x] **P2.T2: Tests and final verification** — covers: FR-5, FR-6 — extend `PixelCompanion.test.tsx` for wrapper structure (contains sprite + bubble), speaking-state hop hook (wrapper present with speaking state), and speech still working under reduced-motion class expectations; run the full Phase 2 Verification including build and record results in phase evidence
+
+**Result:** verified
+**Checkpoint:** c3b3773
+**Evidence:** conductor/tracks/20261212-add-wrapper-hop-reaction/verification/phase-2.md
 
 <!--
 Review fixes are appended by `conductor-review` as:
