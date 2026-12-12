@@ -17,7 +17,7 @@
   `src/components/features/home/__tests__/companion-qa.test.ts`,
   `conductor/tracks/20261212-add-deterministic-qa-panel/verification/phase-1.md`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm build`
-- **Status:** pending
+- **Status:** verified
 
 - [x] **P1.T1: Intent matcher** — covers: FR-2 — pure module: normalization (lowercase/trim/punctuation/whitespace), weighted phrase scoring per intent (greeting, projects, blog, skills, about, contact), project-detail entity detection via featured-title substring, fixed tie-break priority, zero-score fallback; unit tests for representative phrasings per intent, drill-down match, tie-break, normalization, fallback
 - [x] **P1.T2: Answer builders** — covers: FR-3, FR-5, FR-6 — pure builders mapping intent + live-data snapshots (featured projects, recent posts, visible skills, profile/experiences, public settings) to ≤3-line robot text + ≤3 link descriptors (case-study/post/résumé/social targets), greeting reuse of the RM-13 arrival line, FR-6 empty-data one-liners, and the locked FR-5 fallback copy; unit tests incl. caps and empty data
@@ -36,11 +36,11 @@
   `src/components/features/home/__tests__/CompanionChatPanel.test.tsx`,
   `conductor/tracks/20261212-add-deterministic-qa-panel/verification/phase-2.md`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm build`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P2.T1: Panel component** — covers: FR-1 (panel half), FR-4 — anchored overlay dialog (`role="dialog"`, label, autofocus input, Esc/close, focus return, polite live region), user/robot bubbles, suggestion chips on open/fallback submitting as questions, `thinking…` pending bubble, session-only history unmounted on close, reduced-motion-safe transitions
-- [ ] **P2.T2: Hero wiring and live queries** — covers: FR-1 (trigger half), FR-3 (query half), FR-7 — hero activation opens the panel (replacing hero bubble; `aria-expanded`/`aria-controls` wired; greeting seed from the existing arrival helper), panel lazily loads `listFeatured`/`listRecent`/`listVisible`/`getProfile`/`getExperiences`/`getPublic` via non-suspense queries on open and feeds Phase 1 builders; lost bubble, footer cameo, palettes, and timelines untouched
-- [ ] **P2.T3: Component tests and final verification** — covers: FR-8 — panel tests (seed greeting at mocked hour, input + chip submit against mocked queries, answer/chips rendering, thinking state, Esc/close/focus-return, reopen reset) and revised hero expectations in `PixelCompanion.test.tsx` (lost/footer/palette cases unmodified); run the full Phase 2 Verification including build and record results in phase evidence
+- [x] **P2.T1: Panel component** — covers: FR-1 (panel half), FR-4 — anchored overlay dialog (`role="dialog"`, label, autofocus input, Esc/close, focus return, polite live region), user/robot bubbles, suggestion chips on open/fallback submitting as questions, `thinking…` pending bubble, session-only history unmounted on close, reduced-motion-safe transitions
+- [x] **P2.T2: Hero wiring and live queries** — covers: FR-1 (trigger half), FR-3 (query half), FR-7 — hero activation opens the panel (replacing hero bubble; `aria-expanded`/`aria-controls` wired; greeting seed from the existing arrival helper), panel lazily loads `listFeatured`/`listRecent`/`listVisible`/`getProfile`/`getExperiences`/`getPublic` via non-suspense queries on open and feeds Phase 1 builders; lost bubble, footer cameo, palettes, and timelines untouched
+- [x] **P2.T3: Component tests and final verification** — covers: FR-8 — panel tests (seed greeting at mocked hour, input + chip submit against mocked queries, answer/chips rendering, thinking state, Esc/close/focus-return, reopen reset) and revised hero expectations in `PixelCompanion.test.tsx` (lost/footer/palette cases unmodified); run the full Phase 2 Verification including build and record results in phase evidence
 
 <!--
 Review fixes are appended by `conductor-review` as:
