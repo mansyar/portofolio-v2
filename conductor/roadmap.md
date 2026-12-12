@@ -26,7 +26,7 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-16 | Add deterministic Q&A panel to pixel companion | feature | medium | 20261211-add-pixel-companion-hero | — | user |
+| RM-16 | Add deterministic Q&A panel to pixel companion | feature | medium | 20261211-add-pixel-companion-hero | [20261212-add-deterministic-qa-panel](./tracks/20261212-add-deterministic-qa-panel/index.md) | user |
 | RM-8 | Add Cmd+K command palette and keyboard navigation (Phase 11-lite) | feature | low | — | — | user |
 
 ## Dropped
