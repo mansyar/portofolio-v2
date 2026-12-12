@@ -71,7 +71,7 @@ None deferred. F1 fixed in Phase R1 (see History).
 
 | Round | Verdict | Critical | High | Medium | Low | Fixed |
 |---|---|---|---|---|---|---|
-| 1 | PASS WITH FINDINGS | 0 | 0 | 1 | 0 | pending R1 |
+| 1 | PASS WITH FINDINGS | 0 | 0 | 1 | 0 | F1 fixed in Phase R1 (trivial-fix fast path; verification/phase-R1.md) |
 
 ## Doc sync
 

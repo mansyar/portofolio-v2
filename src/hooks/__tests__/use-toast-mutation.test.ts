@@ -76,14 +76,16 @@ function installToastPromiseLifecycle(): ToastPromiseLifecycle {
   };
   mocks.toastPromise.mockImplementation((promise: Promise<unknown>, config: ToastPromiseConfig) => {
     lifecycle.config = config;
-    void promise.then(
-      (data) => {
-        lifecycle.successText = config.success(data);
-      },
-      (err: unknown) => {
-        lifecycle.errorText = config.error(err);
-      }
-    );
+    // Mirror sonner's chain (.then(...).catch(...)): an error thrown inside
+    // the success callback routes to the error callback, not an unhandled
+    // rejection on a voided two-argument .then().
+    void promise
+      .then(async (data) => {
+        lifecycle.successText = await config.success(data);
+      })
+      .catch(async (err: unknown) => {
+        lifecycle.errorText = await config.error(err);
+      });
     return promise;
   });
   return lifecycle;
@@ -348,6 +350,47 @@ describe("useToastMutation", () => {
     expect(result.current.isPending).toBe(false);
     expect(mocks.toastError).not.toHaveBeenCalled();
     expect(mocks.toastSuccess).not.toHaveBeenCalled();
+  });
+
+  it("routes a throwing onSuccess into the loading-branch error end-state", async () => {
+    mocks.mutation.mockResolvedValue("created-3");
+    const lifecycle = installToastPromiseLifecycle();
+    const thrown = new Error("callback boom");
+    const onSuccess = vi.fn(() => {
+      throw thrown;
+    });
+    const onError = vi.fn();
+    const { result } = renderHook(() =>
+      useToastMutation(fakeMutationRef, {
+        loadingMessage: "Saving",
+        successMessage: "Saved",
+        errorMessage: "Could not save",
+        onSuccess,
+        onError,
+      })
+    );
+    const holder: { promise: Promise<unknown> | undefined } = { promise: undefined };
+
+    act(() => {
+      holder.promise = result.current.mutate(args);
+      void holder.promise?.catch(() => undefined);
+    });
+
+    expect(result.current.isPending).toBe(true);
+    expect(lifecycle.config?.loading).toBe("$ Saving");
+
+    await act(async () => {
+      await holder.promise?.catch(() => undefined);
+    });
+
+    // The mutation itself resolves; sonner's .catch routes the error thrown
+    // by onSuccess into the error callback, so the error end-state wins.
+    await expect(holder.promise).resolves.toBe("created-3");
+    expect(onSuccess).toHaveBeenCalledWith("created-3");
+    expect(lifecycle.errorText).toBe("$ Could not save: callback boom");
+    expect(lifecycle.successText).toBeUndefined();
+    expect(onError).toHaveBeenCalledWith(thrown);
+    expect(result.current.isPending).toBe(false);
   });
 
   it("falls back to String(err) in the loading-branch error text for non-Errors", async () => {
