@@ -1,26 +1,20 @@
-import { render, screen } from "@testing-library/react";
+import {
+  convexReactMock,
+  renderA11y,
+  resetMockReturns,
+  routeComponent,
+  routerMock,
+  screen,
+} from "../../test-utils/a11y-harness";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { Route as ResumeRoute } from "../admin/resume";
 import { useQuery, useMutation } from "convex/react";
-import type { ComponentType } from "react";
 
-// as-cast justified: TanStack's createFileRoute() return type does not expose
-// .component — the cast reads it off the route module for rendering.
-const AdminResumePage = (ResumeRoute as unknown as { component: ComponentType }).component;
+const AdminResumePage = routeComponent(ResumeRoute);
 
-vi.mock("convex/react", () => ({
-  useQuery: vi.fn(),
-  useMutation: vi.fn(),
-}));
+vi.mock("convex/react", () => convexReactMock({ useQuery: true, useMutation: true }));
 
-vi.mock("@tanstack/react-router", () => ({
-  createFileRoute: () => (options: unknown) => options,
-}));
-
-// as-cast justified: vi.mock swaps each hook for an untyped vi.fn(), structurally
-// incompatible with the hook's signature — the casts reach mockReturnValue.
-const mockUseQuery = useQuery as unknown as { mockReturnValue: (v: unknown) => void };
-const mockUseMutation = useMutation as unknown as { mockReturnValue: (v: unknown) => void };
+vi.mock("@tanstack/react-router", () => routerMock({ createFileRoute: true }));
 
 const profile = {
   fullName: "Ansyar",
@@ -30,13 +24,14 @@ const profile = {
 
 describe("AdminResume label association and button types (Phase 6 a11y)", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
-    mockUseQuery.mockReturnValue(profile);
-    mockUseMutation.mockReturnValue(vi.fn());
+    resetMockReturns([
+      [useQuery, profile],
+      [useMutation, vi.fn()],
+    ]);
   });
 
   it("gives every tab button an explicit type and a resolved accessible name", () => {
-    render(<AdminResumePage />);
+    renderA11y(<AdminResumePage />);
 
     for (const tab of ["Profile", "Experience", "Education", "Certifications"]) {
       expect(screen.getByRole("button", { name: tab })).toHaveAttribute("type", "button");
@@ -44,7 +39,7 @@ describe("AdminResume label association and button types (Phase 6 a11y)", () => 
   });
 
   it("associates the profile form labels with their controls through htmlFor/id", () => {
-    render(<AdminResumePage />);
+    renderA11y(<AdminResumePage />);
 
     expect(screen.getByLabelText("Full Name")).toHaveAttribute("id", "resume-profile-fullName");
     expect(screen.getByLabelText("Title")).toHaveAttribute("id", "resume-profile-title");
@@ -53,14 +48,14 @@ describe("AdminResume label association and button types (Phase 6 a11y)", () => 
   });
 
   it("names the dynamic service and interest inputs with aria-label", () => {
-    render(<AdminResumePage />);
+    renderA11y(<AdminResumePage />);
 
     expect(screen.getByLabelText("Service 1")).toBeInTheDocument();
     expect(screen.getByLabelText("Interest 1")).toBeInTheDocument();
   });
 
   it("keeps the submit button type=submit and the resume download button type=button", async () => {
-    render(<AdminResumePage />);
+    renderA11y(<AdminResumePage />);
 
     expect(screen.getByRole("button", { name: "Save Profile" })).toHaveAttribute("type", "submit");
     // DownloadResumeButton renders after the client-mount effect.

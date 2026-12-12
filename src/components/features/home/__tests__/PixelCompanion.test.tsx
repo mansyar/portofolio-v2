@@ -31,6 +31,13 @@ function advanceTime(ms: number) {
   });
 }
 
+// The lost speech bubble is the component's polite live region; locating
+// it by that accessibility contract keeps assertions on the visible speech
+// text it announces.
+function speechBubble(container: HTMLElement): HTMLElement | null {
+  return container.querySelector('[aria-live="polite"]');
+}
+
 function renderLostCompanion() {
   const { container } = render(<PixelCompanion variant="lost" />);
   const button = screen.getByRole("button", {
@@ -38,19 +45,17 @@ function renderLostCompanion() {
   });
   return {
     button,
-    bubble: container.querySelector(".pixel-companion__bubble"),
-    wrapper: container.querySelector(".pixel-companion__wrapper"),
+    bubble: speechBubble(container),
   };
 }
 
 function renderCompanion() {
-  const { container } = render(<PixelCompanion />);
+  render(<PixelCompanion />);
   const button = screen.getByRole("button", {
     name: "Say hello to the terminal robot",
   });
   return {
     button,
-    wrapper: container.querySelector(".pixel-companion__wrapper"),
   };
 }
 
@@ -59,7 +64,7 @@ describe("PixelCompanion", () => {
     restoreRealTimers();
   });
 
-  it("renders a button with the Phase 1 accessible name containing the sprite span", () => {
+  it("renders a button with the Phase 1 accessible name and a decorative sprite", () => {
     render(<PixelCompanion />);
 
     const button = screen.getByRole("button", {
@@ -67,41 +72,30 @@ describe("PixelCompanion", () => {
     });
 
     expect(button).toBeInTheDocument();
-    expect(button.classList.contains("pixel-companion")).toBe(true);
 
-    const sprite = button.querySelector(".pixel-companion__sprite");
+    // The sprite is decorative: hidden from assistive technology and not
+    // part of the button's accessible name asserted above.
+    const sprite = button.querySelector('[aria-hidden="true"]');
     expect(sprite).not.toBeNull();
     expect(sprite).toHaveAttribute("aria-hidden", "true");
   });
 
-  it("keeps only the sprite in the wrapper and renders no hero bubble", () => {
+  it("renders no panel or speech until activated", () => {
     const { container } = render(<PixelCompanion />);
 
-    const button = screen.getByRole("button", {
-      name: "Say hello to the terminal robot",
-    });
-    const wrapper = container.querySelector(".pixel-companion__wrapper");
-
-    expect(wrapper).not.toBeNull();
-    expect(wrapper?.parentElement).toBe(button);
-    expect(wrapper?.querySelector(".pixel-companion__bubble")).toBeNull();
-    expect(wrapper?.querySelector(".pixel-companion__sprite")).toBeInTheDocument();
-    expect(wrapper?.firstElementChild).toHaveClass("pixel-companion__sprite");
-    expect(wrapper?.lastElementChild).toHaveClass("pixel-companion__sprite");
     expect(screen.queryByRole("dialog")).toBeNull();
+    expect(speechBubble(container)).toBeNull();
+    expect(screen.queryByText(/human\./)).toBeNull();
   });
 
-  it("exposes the idle/walk animation hooks the CSS timelines attach to", () => {
+  it("starts closed, pointing at its panel", () => {
     render(<PixelCompanion />);
 
     const button = screen.getByRole("button", {
       name: "Say hello to the terminal robot",
     });
 
-    expect(button).toHaveClass("pixel-companion");
-    expect(button.querySelector(".pixel-companion__sprite")).toBeInTheDocument();
-    expect(button.querySelector(".pixel-companion__bubble")).toBeNull();
-    expect(button).toHaveAttribute("data-state", "idle");
+    expect(screen.queryByRole("dialog")).toBeNull();
     expect(button).toHaveAttribute("aria-expanded", "false");
     expect(button.getAttribute("aria-controls")).toBeTruthy();
   });
@@ -149,9 +143,8 @@ describe("PixelCompanion", () => {
   it("toggles the panel closed on a second activation and returns focus", () => {
     installFakeTimers(localTimeAtHour(9));
 
-    const { button, wrapper } = renderCompanion();
+    const { button } = renderCompanion();
 
-    expect(wrapper?.parentElement).toBe(button);
     fireEvent.click(button);
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     expect(button).toHaveAttribute("aria-expanded", "true");
@@ -194,7 +187,9 @@ describe("PixelCompanion", () => {
     fireEvent.click(button);
     const dialog = screen.getByRole("dialog");
     expect(dialog).toHaveTextContent("morning, human.");
-    expect(dialog.querySelectorAll(".companion-chat__bubble--user")).toHaveLength(0);
+    // The sent question survives reopening only as the suggestion chip
+    // carrying the same words; the user's own message bubble is gone.
+    expect(screen.queryAllByText("show me his projects")).toHaveLength(1);
     expect(dialog).not.toHaveTextContent("thinking…");
     expect(screen.getByLabelText("Ask a question")).toHaveValue("");
   });
@@ -203,38 +198,26 @@ describe("PixelCompanion", () => {
   // component has no JS matchMedia hook: reduced-motion behavior (animation:
   // none on the button walk track, the sprite timeline, the bob, and the
   // wrapper hop, leaving a static idle-1 frame; the panel entrance likewise)
-  // is verified by CSS inspection in the Phase 2 evidence. This test pins the
-  // DOM hooks the reduced-motion blocks target and that panel activation
-  // still works without any motion.
-  it("keeps panel activation working through the reduced-motion DOM hooks", () => {
+  // is a CSS-only concern. This test pins that the panel activation
+  // lifecycle itself works independent of any motion hooks.
+  it("keeps panel activation working independent of motion", () => {
     installFakeTimers(localTimeAtHour(9));
 
-    const { container } = render(<PixelCompanion />);
+    render(<PixelCompanion />);
 
     const button = screen.getByRole("button", {
       name: "Say hello to the terminal robot",
     });
-    const wrapper = button.querySelector(".pixel-companion__wrapper");
-    const sprite = button.querySelector(".pixel-companion__sprite");
-
-    expect(button).toHaveClass("pixel-companion");
-    expect(wrapper).not.toBeNull();
-    expect(sprite).toHaveClass("pixel-companion__sprite");
-    expect(wrapper?.querySelector(".pixel-companion__sprite")).toBe(sprite);
-    expect(container.querySelector(".pixel-companion__bubble")).toBeNull();
 
     fireEvent.click(button);
 
     expect(screen.getByRole("dialog")).toHaveTextContent("morning, human.");
     expect(button).toHaveAttribute("aria-expanded", "true");
 
-    // Activation keeps working with every motion hook the reduced-motion
-    // blocks disable; only the animation is removed.
     fireEvent.click(button);
 
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(button).toHaveAttribute("aria-expanded", "false");
-    expect(wrapper?.parentElement).toBe(button);
   });
 
   it("treats the explicit hero variant exactly like the default", () => {
@@ -244,25 +227,21 @@ describe("PixelCompanion", () => {
       name: "Say hello to the terminal robot",
     });
 
-    expect(button.className).toBe("pixel-companion");
-    expect(button).toHaveAttribute("data-state", "idle");
     expect(button).toHaveAttribute("aria-expanded", "false");
     expect(button).toHaveAttribute("aria-controls");
   });
 
-  it("renders the lost cameo as a stationary interactive button with the lost label", () => {
-    const { button, bubble, wrapper } = renderLostCompanion();
+  it("renders the lost cameo as an interactive button with the lost label and a silent live bubble", () => {
+    const { button, bubble } = renderLostCompanion();
 
-    expect(button.tagName).toBe("BUTTON");
-    expect(button).toHaveClass("pixel-companion--lost");
-    expect(button).toHaveClass("pixel-companion--stationary");
-    expect(button).toHaveAttribute("data-state", "idle");
-    expect(wrapper?.parentElement).toBe(button);
-    expect(wrapper?.querySelector(".pixel-companion__bubble")).toBe(bubble);
+    expect(button).toHaveAttribute("aria-label", "Say hello to the lost terminal robot");
+    expect(button.getAttribute("aria-expanded")).toBeNull();
+    expect(bubble).not.toBeNull();
     expect(bubble).toHaveAttribute("aria-live", "polite");
-    expect(wrapper?.querySelector(".pixel-companion__sprite")).toBeInTheDocument();
-    expect(wrapper?.firstElementChild).toHaveClass("pixel-companion__bubble");
-    expect(wrapper?.lastElementChild).toHaveClass("pixel-companion__sprite");
+    expect(bubble?.textContent).toBe("");
+    // Activation is covered by the speech-cycle tests below; the cameo
+    // never opens a dialog.
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it.each([
@@ -276,7 +255,6 @@ describe("PixelCompanion", () => {
 
     fireEvent.click(button);
     expect(bubble?.textContent).toBe(greeting);
-    expect(button).toHaveAttribute("data-state", "speaking");
   });
 
   it("cycles the verbatim lost pool after the arrival greeting and wraps", () => {
@@ -293,7 +271,6 @@ describe("PixelCompanion", () => {
       advanceTime(10000);
       fireEvent.click(button);
       expect(bubble?.textContent).toBe(line);
-      expect(button).toHaveAttribute("data-state", "speaking");
     }
 
     advanceTime(10000);
@@ -338,8 +315,8 @@ describe("PixelCompanion", () => {
     const buttons = screen.getAllByRole("button", {
       name: "Say hello to the lost terminal robot",
     });
-    const firstBubble = first.container.querySelector(".pixel-companion__bubble");
-    const secondBubble = second.container.querySelector(".pixel-companion__bubble");
+    const firstBubble = speechBubble(first.container);
+    const secondBubble = speechBubble(second.container);
 
     fireEvent.click(buttons[0] as HTMLElement);
     expect(firstBubble?.textContent).toBe("morning, human.");
@@ -349,27 +326,25 @@ describe("PixelCompanion", () => {
     expect(secondBubble?.textContent).toBe("morning, human.");
   });
 
-  it("renders the footer cameo decoratively with no button, bubble, or timers", () => {
+  it("renders the footer cameo decoratively with no button, speech, or timers", () => {
     installFakeTimers();
     try {
       const { container } = render(<PixelCompanion variant="footer" />);
 
-      const mini = container.querySelector(".pixel-companion--footer");
-
+      // The decorative root is hidden from assistive technology and is not
+      // interactive or exposed as an image.
+      const mini = container.querySelector('[aria-hidden="true"]');
       expect(mini).not.toBeNull();
-      expect(mini?.tagName).toBe("SPAN");
       expect(mini).toHaveAttribute("aria-hidden", "true");
-      expect(mini?.querySelector(".pixel-companion__sprite")).toBeInTheDocument();
-      expect(mini?.querySelector(".pixel-companion__bubble")).toBeNull();
-      expect(mini?.querySelector("button")).toBeNull();
       expect(screen.queryByRole("button")).toBeNull();
       expect(screen.queryByRole("img")).toBeNull();
+      expect(speechBubble(container)).toBeNull();
 
       advanceTime(60000);
 
-      expect(container.querySelector(".pixel-companion__bubble")).toBeNull();
+      expect(speechBubble(container)).toBeNull();
       expect(screen.queryByRole("button")).toBeNull();
-      expect(container.querySelector(".pixel-companion--footer")).toBe(mini);
+      expect(screen.queryByText(/human\./)).toBeNull();
     } finally {
       restoreRealTimers();
     }
@@ -446,13 +421,12 @@ describe("PixelCompanion seasonal palette", () => {
       name: "Say hello to the lost terminal robot",
     });
     expect(button).toHaveAttribute("data-palette", "ramadan");
-    expect(button).toHaveClass("pixel-companion--lost");
   });
 
   it("threads an explicit winter palette onto the decorative footer root", () => {
     const { container } = render(<PixelCompanion variant="footer" palette="winter" />);
 
-    const mini = container.querySelector(".pixel-companion--footer");
+    const mini = container.querySelector('[aria-hidden="true"]');
     expect(mini).toHaveAttribute("data-palette", "winter");
     expect(mini).toHaveAttribute("aria-hidden", "true");
     expect(screen.queryByRole("button")).toBeNull();
@@ -463,7 +437,7 @@ describe("PixelCompanion seasonal palette", () => {
 
     const { container } = render(<PixelCompanion variant="footer" />);
 
-    const mini = container.querySelector(".pixel-companion--footer");
+    const mini = container.querySelector('[aria-hidden="true"]');
     expect(mini).toHaveAttribute("data-palette", "eid");
   });
 });

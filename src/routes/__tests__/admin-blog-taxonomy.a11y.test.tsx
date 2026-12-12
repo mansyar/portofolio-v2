@@ -1,34 +1,29 @@
-import { render, within } from "@testing-library/react";
+import {
+  convexReactMock,
+  renderA11y,
+  resetMockReturns,
+  routerMock,
+  within,
+} from "../../test-utils/a11y-harness";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import type { ReactNode } from "react";
 import { CategoriesAdmin } from "../admin/blog/categories";
 import { TagsAdmin } from "../admin/blog/tags";
 import { useQuery, useMutation } from "convex/react";
 
-vi.mock("convex/react", () => ({
-  useQuery: vi.fn(),
-  useMutation: vi.fn(),
-}));
+vi.mock("convex/react", () => convexReactMock({ useQuery: true, useMutation: true }));
 
-vi.mock("@tanstack/react-router", () => ({
-  createFileRoute: () => (options: unknown) => options,
-  Link: ({ children, to }: { children: ReactNode; to: string }) => <a href={to}>{children}</a>,
-}));
-
-// as-cast justified: vi.mock swaps each hook for an untyped vi.fn(), structurally
-// incompatible with the hook's signature — the casts reach mockReturnValue.
-const mockUseQuery = useQuery as unknown as { mockReturnValue: (v: unknown) => void };
-const mockUseMutation = useMutation as unknown as { mockReturnValue: (v: unknown) => void };
+vi.mock("@tanstack/react-router", () => routerMock({ createFileRoute: true, link: "simple" }));
 
 describe("Blog taxonomy create-form label association (Phase 2 a11y)", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
-    mockUseQuery.mockReturnValue([]);
-    mockUseMutation.mockReturnValue(vi.fn());
+    resetMockReturns([
+      [useQuery, []],
+      [useMutation, vi.fn()],
+    ]);
   });
 
   it("associates the category form labels with their inputs", () => {
-    const { container } = render(<CategoriesAdmin />);
+    const { container } = renderA11y(<CategoriesAdmin />);
     const form = container.querySelector("form");
     expect(form).not.toBeNull();
 
@@ -38,7 +33,7 @@ describe("Blog taxonomy create-form label association (Phase 2 a11y)", () => {
   });
 
   it("associates the tag form labels with their inputs", () => {
-    const { container } = render(<TagsAdmin />);
+    const { container } = renderA11y(<TagsAdmin />);
     const form = container.querySelector("form");
     expect(form).not.toBeNull();
 

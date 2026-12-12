@@ -1,28 +1,20 @@
-import { render, screen } from "@testing-library/react";
+import {
+  convexReactMock,
+  renderA11y,
+  resetMockReturns,
+  routeComponent,
+  routerMock,
+  screen,
+} from "../../test-utils/a11y-harness";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import type { ReactNode } from "react";
 import { Route as BlogRoute } from "../admin/blog";
 import { useQuery, useMutation } from "convex/react";
-import type { ComponentType } from "react";
 
-// as-cast justified: TanStack's createFileRoute() return type does not expose
-// .component — the cast reads it off the route module for rendering.
-const BlogAdmin = (BlogRoute as unknown as { component: ComponentType }).component;
+const BlogAdmin = routeComponent(BlogRoute);
 
-vi.mock("convex/react", () => ({
-  useQuery: vi.fn(),
-  useMutation: vi.fn(),
-}));
+vi.mock("convex/react", () => convexReactMock({ useQuery: true, useMutation: true }));
 
-vi.mock("@tanstack/react-router", () => ({
-  createFileRoute: () => (options: unknown) => options,
-  Link: ({ children, to }: { children: ReactNode; to: string }) => <a href={to}>{children}</a>,
-}));
-
-// as-cast justified: vi.mock swaps each hook for an untyped vi.fn(), structurally
-// incompatible with the hook's signature — the casts reach mockReturnValue.
-const mockUseQuery = useQuery as unknown as { mockReturnValue: (v: unknown) => void };
-const mockUseMutation = useMutation as unknown as { mockReturnValue: (v: unknown) => void };
+vi.mock("@tanstack/react-router", () => routerMock({ createFileRoute: true, link: "simple" }));
 
 const posts = [
   {
@@ -37,19 +29,20 @@ const posts = [
 
 describe("Blog admin status region and action types (Phase 6 a11y)", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
-    mockUseQuery.mockReturnValue(posts);
-    mockUseMutation.mockReturnValue(vi.fn());
+    resetMockReturns([
+      [useQuery, posts],
+      [useMutation, vi.fn()],
+    ]);
   });
 
   it("exposes the post count as a status region", () => {
-    render(<BlogAdmin />);
+    renderA11y(<BlogAdmin />);
 
     expect(screen.getByRole("status")).toHaveTextContent("1 posts found.");
   });
 
   it("keeps the row action buttons explicit-typed and reachable by name", () => {
-    render(<BlogAdmin />);
+    renderA11y(<BlogAdmin />);
 
     expect(screen.getByRole("button", { name: "PUBLISHED" })).toHaveAttribute("type", "button");
     expect(screen.getByRole("button", { name: "Delete Post" })).toHaveAttribute("type", "button");

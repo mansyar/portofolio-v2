@@ -16,6 +16,7 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
+| RM-21 | Consolidate a11y test harness and trim implementation-detail assertions (typing-effect, PixelCompanion, TerminalSession) | refactor | low | — | [20261212-consolidate-a11y-tests](./tracks/20261212-consolidate-a11y-tests/index.md) | user |
 
 ## Next
 
@@ -27,7 +28,6 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-21 | Consolidate a11y test harness and trim implementation-detail assertions (typing-effect, PixelCompanion, TerminalSession) | refactor | low | — | — | user |
 | RM-23 | Deepen RichTextEditor and BlogPostForm test coverage | chore | low | — | — | user |
 
 ## Dropped

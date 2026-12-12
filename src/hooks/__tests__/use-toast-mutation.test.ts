@@ -56,16 +56,46 @@ interface ToastPromiseConfig {
   error: (err: unknown) => string;
 }
 
-function toastPromiseConfig(): ToastPromiseConfig {
-  const call = mocks.toastPromise.mock.calls[0];
-  if (!call) throw new Error("expected toast.promise to have been called");
-  // as-cast justified: the config is captured from an untyped vi.fn() mock, so
-  // its runtime shape is asserted here once for the loading-branch tests.
-  return call[1] as ToastPromiseConfig;
+interface ToastPromiseLifecycle {
+  config: ToastPromiseConfig | undefined;
+  successText: string | undefined;
+  errorText: string | undefined;
+}
+
+// Drives the settle lifecycle the way sonner does: the success/error callback
+// runs when the passed promise settles, and its return value is the toast text
+// sonner renders. Tests assert that rendered text and the hook end-state
+// (isPending, onSuccess/onError) after settling — never by invoking a captured
+// callback themselves. A captured config may still be asserted for shape
+// (what sonner received) while the promise is pending.
+function installToastPromiseLifecycle(): ToastPromiseLifecycle {
+  const lifecycle: ToastPromiseLifecycle = {
+    config: undefined,
+    successText: undefined,
+    errorText: undefined,
+  };
+  mocks.toastPromise.mockImplementation((promise: Promise<unknown>, config: ToastPromiseConfig) => {
+    lifecycle.config = config;
+    // Mirror sonner's chain (.then(...).catch(...)): an error thrown inside
+    // the success callback routes to the error callback, not an unhandled
+    // rejection on a voided two-argument .then().
+    void promise
+      .then(async (data) => {
+        lifecycle.successText = await config.success(data);
+      })
+      .catch(async (err: unknown) => {
+        lifecycle.errorText = await config.error(err);
+      });
+    return promise;
+  });
+  return lifecycle;
 }
 
 beforeEach(() => {
   vi.clearAllMocks();
+  // mockReset (not just clear) so a lifecycle implementation installed by one
+  // loading-branch test cannot leak into the next test as a bare mock.
+  mocks.toastPromise.mockReset();
   mocks.useMutation.mockReturnValue(mocks.mutation);
 });
 
@@ -210,6 +240,7 @@ describe("useToastMutation", () => {
   it("uses toast.promise in the loading branch and resolves with the mutation result", async () => {
     const pending = deferred<string>();
     mocks.mutation.mockReturnValue(pending.promise);
+    const lifecycle = installToastPromiseLifecycle();
     const onSuccess = vi.fn();
     const { result } = renderHook(() =>
       useToastMutation(fakeMutationRef, {
@@ -228,20 +259,16 @@ describe("useToastMutation", () => {
     expect(result.current.isPending).toBe(true);
     expect(mocks.mutation).toHaveBeenCalledWith(args);
     expect(mocks.toastPromise).toHaveBeenCalledWith(pending.promise, expect.any(Object));
-
-    const config = toastPromiseConfig();
-    expect(config.loading).toBe("$ Saving");
+    // Config-shape pin: while pending, only the config sonner received is
+    // asserted; no callback is invoked by this test to drive the lifecycle.
+    expect(lifecycle.config?.loading).toBe("$ Saving");
+    expect(typeof lifecycle.config?.success).toBe("function");
+    expect(typeof lifecycle.config?.error).toBe("function");
+    expect(lifecycle.successText).toBeUndefined();
+    expect(lifecycle.errorText).toBeUndefined();
+    expect(onSuccess).not.toHaveBeenCalled();
     expect(mocks.toastSuccess).not.toHaveBeenCalled();
     expect(mocks.toastError).not.toHaveBeenCalled();
-
-    let successToastText = "";
-    act(() => {
-      successToastText = config.success("created-2");
-    });
-
-    expect(successToastText).toBe("$ Saved");
-    expect(onSuccess).toHaveBeenCalledWith("created-2");
-    expect(result.current.isPending).toBe(false);
 
     await act(async () => {
       pending.resolve("created-2");
@@ -249,10 +276,16 @@ describe("useToastMutation", () => {
     });
 
     await expect(holder.promise).resolves.toBe("created-2");
+    // End-state after the mocked toast.promise settles with the mutation.
+    expect(lifecycle.successText).toBe("$ Saved");
+    expect(lifecycle.errorText).toBeUndefined();
+    expect(onSuccess).toHaveBeenCalledWith("created-2");
+    expect(result.current.isPending).toBe(false);
   });
 
   it("defaults the loading-branch success text when no successMessage is given", async () => {
     mocks.mutation.mockResolvedValue("done");
+    const lifecycle = installToastPromiseLifecycle();
     const { result } = renderHook(() =>
       useToastMutation(fakeMutationRef, { loadingMessage: "Working" })
     );
@@ -262,26 +295,26 @@ describe("useToastMutation", () => {
       holder.promise = result.current.mutate(args);
     });
 
-    const config = toastPromiseConfig();
-    expect(config.loading).toBe("$ Working");
-
-    let successToastText = "";
-    act(() => {
-      successToastText = config.success("done");
-    });
-
-    expect(successToastText).toBe("$ Operation successful");
-    expect(result.current.isPending).toBe(false);
+    // Config-shape pin while pending; the settle below is driven by the
+    // mocked toast.promise, not by invoking a captured callback.
+    expect(lifecycle.config?.loading).toBe("$ Working");
+    expect(lifecycle.successText).toBeUndefined();
 
     await act(async () => {
       await holder.promise;
     });
+
     await expect(holder.promise).resolves.toBe("done");
+    expect(lifecycle.successText).toBe("$ Operation successful");
+    expect(lifecycle.errorText).toBeUndefined();
+    expect(result.current.isPending).toBe(false);
   });
 
-  it("handles loading-branch errors through the toast.promise error callback", async () => {
+  it("handles loading-branch errors through the toast.promise settle lifecycle", async () => {
+    const pending = deferred<string>();
+    mocks.mutation.mockReturnValue(pending.promise);
+    const lifecycle = installToastPromiseLifecycle();
     const error = new Error("boom");
-    mocks.mutation.mockRejectedValue(error);
     const onError = vi.fn();
     const { result } = renderHook(() =>
       useToastMutation(fakeMutationRef, {
@@ -298,23 +331,73 @@ describe("useToastMutation", () => {
     });
 
     expect(result.current.isPending).toBe(true);
+    // Config-shape pin while pending; no callback is invoked by this test.
+    expect(lifecycle.config?.loading).toBe("$ Saving");
+    expect(typeof lifecycle.config?.error).toBe("function");
+    expect(lifecycle.errorText).toBeUndefined();
+    expect(onError).not.toHaveBeenCalled();
 
-    const config = toastPromiseConfig();
-    let errorToastText = "";
-    act(() => {
-      errorToastText = config.error(error);
+    await act(async () => {
+      pending.reject(error);
+      await holder.promise?.catch(() => undefined);
     });
 
-    expect(errorToastText).toBe("$ Could not save: boom");
+    await expect(holder.promise).rejects.toBe(error);
+    // End-state after the mocked toast.promise settles with the mutation.
+    expect(lifecycle.errorText).toBe("$ Could not save: boom");
+    expect(lifecycle.successText).toBeUndefined();
     expect(onError).toHaveBeenCalledWith(error);
     expect(result.current.isPending).toBe(false);
     expect(mocks.toastError).not.toHaveBeenCalled();
+    expect(mocks.toastSuccess).not.toHaveBeenCalled();
+  });
 
-    await expect(holder.promise).rejects.toBe(error);
+  it("routes a throwing onSuccess into the loading-branch error end-state", async () => {
+    mocks.mutation.mockResolvedValue("created-3");
+    const lifecycle = installToastPromiseLifecycle();
+    const thrown = new Error("callback boom");
+    const onSuccess = vi.fn(() => {
+      throw thrown;
+    });
+    const onError = vi.fn();
+    const { result } = renderHook(() =>
+      useToastMutation(fakeMutationRef, {
+        loadingMessage: "Saving",
+        successMessage: "Saved",
+        errorMessage: "Could not save",
+        onSuccess,
+        onError,
+      })
+    );
+    const holder: { promise: Promise<unknown> | undefined } = { promise: undefined };
+
+    act(() => {
+      holder.promise = result.current.mutate(args);
+      void holder.promise?.catch(() => undefined);
+    });
+
+    expect(result.current.isPending).toBe(true);
+    expect(lifecycle.config?.loading).toBe("$ Saving");
+
+    await act(async () => {
+      await holder.promise?.catch(() => undefined);
+    });
+
+    // The mutation itself resolves; sonner's .catch routes the error thrown
+    // by onSuccess into the error callback, so the error end-state wins.
+    await expect(holder.promise).resolves.toBe("created-3");
+    expect(onSuccess).toHaveBeenCalledWith("created-3");
+    expect(lifecycle.errorText).toBe("$ Could not save: callback boom");
+    expect(lifecycle.successText).toBeUndefined();
+    expect(onError).toHaveBeenCalledWith(thrown);
+    expect(result.current.isPending).toBe(false);
   });
 
   it("falls back to String(err) in the loading-branch error text for non-Errors", async () => {
-    mocks.mutation.mockRejectedValue(new Error("kaput"));
+    // The mutation rejects with a non-Error, so the settle lifecycle reaches
+    // the `String(err)` fallback itself ("plain string".message is undefined).
+    mocks.mutation.mockRejectedValue("plain string");
+    const lifecycle = installToastPromiseLifecycle();
     const { result } = renderHook(() =>
       useToastMutation(fakeMutationRef, { loadingMessage: "Saving" })
     );
@@ -325,16 +408,17 @@ describe("useToastMutation", () => {
       void holder.promise?.catch(() => undefined);
     });
 
-    const config = toastPromiseConfig();
+    expect(lifecycle.config?.loading).toBe("$ Saving");
+    expect(lifecycle.errorText).toBeUndefined();
 
-    let errorToastText = "";
-    act(() => {
-      errorToastText = config.error("plain string");
+    await act(async () => {
+      await holder.promise?.catch(() => undefined);
     });
 
-    expect(errorToastText).toBe("$ Operation failed: plain string");
-
-    await expect(holder.promise).rejects.toBeInstanceOf(Error);
+    await expect(holder.promise).rejects.toBe("plain string");
+    expect(lifecycle.errorText).toBe("$ Operation failed: plain string");
+    expect(lifecycle.successText).toBeUndefined();
+    expect(result.current.isPending).toBe(false);
   });
 
   it("skips the loading branch when loadingMessage is empty", async () => {

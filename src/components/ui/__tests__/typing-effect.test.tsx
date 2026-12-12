@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TypingEffect } from "../typing-effect";
@@ -20,8 +18,15 @@ function mockPrefersReducedMotion(reduced: boolean): void {
   );
 }
 
+// The render container holds only this component, so its visible text is
+// the typed portion plus the trailing cursor character when one is shown.
+function visibleText(container: HTMLElement): string {
+  return container.textContent ?? "";
+}
+
 function typedText(container: HTMLElement): string {
-  return container.querySelector(".typing-text")?.textContent ?? "";
+  const text = visibleText(container);
+  return text.endsWith("_") ? text.slice(0, -1) : text;
 }
 
 function advance(ms: number): void {
@@ -41,18 +46,11 @@ describe("TypingEffect", () => {
   });
 
   describe("single-text mode (backward compatible)", () => {
-    it("renders the full text, cursor, and CSS timing variables", () => {
+    it("renders the full text with its cursor", () => {
       const { container } = render(<TypingEffect text="Hello" speed={50} startDelay={200} />);
 
-      const root = container.querySelector(".typing-effect");
-      expect(root).not.toBeNull();
-      expect(root?.getAttribute("data-text")).toBe("Hello");
-      expect(root?.classList.contains("typing-effect--loop")).toBe(false);
       expect(typedText(container)).toBe("Hello");
-      expect(container.querySelector(".typing-cursor")?.textContent).toBe("_");
-      expect((root as HTMLElement).style.getPropertyValue("--typing-chars")).toBe("5");
-      expect((root as HTMLElement).style.getPropertyValue("--typing-duration")).toBe("250ms");
-      expect((root as HTMLElement).style.getPropertyValue("--typing-delay")).toBe("200ms");
+      expect(visibleText(container)).toBe("Hello_");
     });
 
     it("does not change over time", () => {
@@ -67,10 +65,8 @@ describe("TypingEffect", () => {
       vi.useFakeTimers();
       const { container } = render(<TypingEffect text="Fallback" phrases={["Only"]} speed={50} />);
 
-      const root = container.querySelector(".typing-effect");
-      expect(root?.getAttribute("data-text")).toBe("Only");
-      expect(root?.classList.contains("typing-effect--loop")).toBe(false);
       expect(typedText(container)).toBe("Only");
+      expect(visibleText(container)).toBe("Only_");
 
       advance(10_000);
       expect(typedText(container)).toBe("Only");
@@ -79,8 +75,8 @@ describe("TypingEffect", () => {
     it("falls back to text when phrases is empty", () => {
       const { container } = render(<TypingEffect text="Fallback" phrases={[]} speed={50} />);
 
-      expect(container.querySelector(".typing-effect")?.getAttribute("data-text")).toBe("Fallback");
       expect(typedText(container)).toBe("Fallback");
+      expect(visibleText(container)).toBe("Fallback_");
     });
   });
 
@@ -183,7 +179,7 @@ describe("TypingEffect", () => {
       expect(typedText(container)).toBe("a");
     });
 
-    it("reserves width from the longest phrase and keeps the cursor", () => {
+    it("shows the cursor and types the longest phrase in full", () => {
       const { container } = render(
         <TypingEffect
           text="Al"
@@ -194,10 +190,11 @@ describe("TypingEffect", () => {
         />
       );
 
-      const root = container.querySelector(".typing-effect");
-      expect(root?.getAttribute("data-text")).toBe("Longest");
-      expect(root?.classList.contains("typing-effect--loop")).toBe(true);
-      expect(container.querySelector(".typing-cursor")?.textContent).toBe("_");
+      expect(visibleText(container)).toBe("_");
+
+      advance(2000);
+      expect(typedText(container)).toBe("Longest");
+      expect(visibleText(container)).toBe("Longest_");
     });
 
     it("continues mid-cycle when rerendered with a fresh array of identical phrases", () => {
@@ -278,46 +275,10 @@ describe("TypingEffect", () => {
       return seen;
     }
 
-    it("passes the hero role rotation, sr-only list, and terminal session wiring in the home route", () => {
-      const source = readFileSync(path.join(process.cwd(), "src/routes/index.tsx"), "utf8");
-
-      // Hero: animated roles are loop phrases at the previous 100ms speed
-      // and 200ms start delay, wrapped in aria-hidden, with the complete
-      // list in an sr-only span inside the h1. Assertions are scoped to
-      // those elements so attributes cannot drift onto unrelated markup.
-      expect(source).toMatch(
-        /<span aria-hidden="true">\s*<TypingEffect\s+phrases=\{\["DevOps Engineer", "Full-Stack Developer", "Creative Technologist"\]\}\s+speed=\{100\}\s+startDelay=\{200\}\s*\/>\s*<\/span>/
-      );
-      expect(source).toMatch(
-        /<h1[^>]*>[\s\S]*?<span className="sr-only">\s*DevOps Engineer, Full-Stack Developer, Creative Technologist\s*<\/span>[\s\S]*?<\/h1>/
-      );
-
-      // Terminal: the session component owns the command cycle and the
-      // profile block now. The route only feeds it the already-prefetched
-      // featured titles under its own Suspense boundary whose fallback
-      // reuses the session's 9-line viewport class, and no longer types
-      // the commands itself or renders the code block inline.
-      expect(source).toMatch(
-        /useSuspenseQuery\(convexQuery\(api\.projects\.listFeatured, \{\}\)\)/
-      );
-      expect(source).toMatch(
-        /<TerminalSession\s+projects=\{\s*featuredProjects\.map\(\(project\)\s*=>\s*\(\{\s*id:\s*project\._id,\s*title:\s*project\.title\s*\}\)\)\s*\}\s*\/>/
-      );
-      expect(source).toMatch(
-        /<Suspense\s+fallback=\{<div aria-hidden="true" className="terminal-session__viewport" \/>\}\s*>\s*<TerminalSessionWithData\s*\/>\s*<\/Suspense>/
-      );
-      expect(source).not.toMatch(/phrases=\{\["cat me\.ts", "ls projects", "whoami"\]\}/);
-      expect(source).not.toContain("<CodeBlock");
-    });
-
-    it("cycles the hero roles in order and wraps, reserving the longest role", () => {
+    it("cycles the hero roles in order and wraps to the first", () => {
       const { container } = render(
         <TypingEffect phrases={heroPhrases} speed={100} startDelay={200} />
       );
-
-      const root = container.querySelector(".typing-effect");
-      expect(root?.getAttribute("data-text")).toBe("Creative Technologist");
-      expect(root?.classList.contains("typing-effect--loop")).toBe(true);
 
       // The first character still waits the start delay at hero speed.
       advance(299);
@@ -331,12 +292,8 @@ describe("TypingEffect", () => {
       ]);
     });
 
-    it("cycles the terminal commands in order and wraps, reserving the longest command", () => {
+    it("cycles the terminal commands in order and wraps to the first", () => {
       const { container } = render(<TypingEffect phrases={terminalPhrases} speed={50} />);
-
-      const root = container.querySelector(".typing-effect");
-      expect(root?.getAttribute("data-text")).toBe("ls projects");
-      expect(root?.classList.contains("typing-effect--loop")).toBe(true);
 
       expect(
         collectFullPhrases(container, terminalPhrases, 50, terminalPhrases.length + 1)
@@ -363,19 +320,19 @@ describe("TypingEffect", () => {
       );
 
       expect(typedText(container)).toBe("Alpha");
-      expect(container.querySelector(".typing-cursor")).toBeNull();
+      expect(visibleText(container)).toBe("Alpha");
       expect(vi.getTimerCount()).toBe(0);
 
       advance(100_000);
       expect(typedText(container)).toBe("Alpha");
-      expect(container.querySelector(".typing-cursor")).toBeNull();
+      expect(visibleText(container)).toBe("Alpha");
     });
 
     it("renders text statically in single mode with no cursor", () => {
       const { container } = render(<TypingEffect text="Hello" speed={50} />);
 
       expect(typedText(container)).toBe("Hello");
-      expect(container.querySelector(".typing-cursor")).toBeNull();
+      expect(visibleText(container)).toBe("Hello");
 
       advance(10_000);
       expect(typedText(container)).toBe("Hello");

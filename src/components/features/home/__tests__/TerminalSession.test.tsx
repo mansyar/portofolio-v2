@@ -1,6 +1,4 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { act, render } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   COMMIT_PAUSE_MS,
@@ -32,18 +30,67 @@ function advance(ms: number): void {
   });
 }
 
+const COMMANDS = ["cat me.ts", "ls projects", "whoami"] as const;
+
+const STATIC_PROFILE_TEXT =
+  "Muhammad Ansyar Rafi Putra, Full Stack Developer — React, Convex, DevOps";
+
+// The animated transcript is the visible sequence of lines inside the
+// aria-hidden viewport: committed command/output pairs plus, while typing
+// or in the final pause, one prompt line carrying the blinking (empty,
+// aria-hidden) cursor. Reading that visible sequence keeps assertions on
+// the text a viewer sees rather than on styling hooks.
+function viewportChildren(container: HTMLElement): HTMLElement[] {
+  const viewport = container.querySelector('[aria-hidden="true"]');
+  return viewport ? (Array.from(viewport.children) as HTMLElement[]) : [];
+}
+
+function isPromptLine(line: HTMLElement): boolean {
+  return line.querySelector('[aria-hidden="true"]') !== null;
+}
+
 function promptText(container: HTMLElement): string | null {
-  return container.querySelector(".terminal-session__prompt-text")?.textContent ?? null;
+  const prompt = viewportChildren(container).find(isPromptLine);
+  // Strip the visible "$" prompt sign; the rest is the typed portion.
+  return prompt ? (prompt.textContent ?? "").slice(1) : null;
+}
+
+function committedPair(container: HTMLElement): HTMLElement | undefined {
+  return viewportChildren(container).find((line) => !isPromptLine(line));
 }
 
 function committedCommand(container: HTMLElement): string | null {
-  return container.querySelector(".terminal-session__command-text")?.textContent ?? null;
+  const pair = committedPair(container);
+  if (!pair) {
+    return null;
+  }
+  const text = pair.textContent ?? "";
+  return COMMANDS.find((command) => text.startsWith(`$${command}`)) ?? null;
 }
 
 function outputLines(container: HTMLElement): string[] {
-  return Array.from(container.querySelectorAll(".terminal-session__output-line")).map(
-    (line) => line.textContent ?? ""
-  );
+  return pairOutputLines(committedPair(container));
+}
+
+function pairOutputLines(pair: HTMLElement | undefined): string[] {
+  if (!pair) {
+    return [];
+  }
+  // The first visible line of a pair is its "$ command" line; the rest are
+  // the command's output lines.
+  return Array.from(pair.children)
+    .slice(1)
+    .map((line) => line.textContent ?? "");
+}
+
+function visibleCommands(container: HTMLElement): string[] {
+  return viewportChildren(container)
+    .filter((line) => !isPromptLine(line))
+    .flatMap((pair) => {
+      const text = pair.textContent ?? "";
+      const command = COMMANDS.find((candidate) => text.startsWith(`$${candidate}`));
+      return command ? [command] : [];
+    });
 }
 
 const TITLES = ["Alpha", "Beta", "Gamma", "Delta", "Epsilon", "Zeta", "Eta"];
@@ -74,7 +121,6 @@ describe("TerminalSession", () => {
     // Cycle starts at an empty prompt at the top of the viewport.
     expect(committedCommand(container)).toBeNull();
     expect(promptText(container)).toBe("");
-    expect(container.querySelector(".terminal-session__cursor")).not.toBeNull();
 
     // First command types character by character at 50ms.
     advance(TYPE_MS);
@@ -87,8 +133,10 @@ describe("TerminalSession", () => {
     // its profile block; the prompt disappears for the hold.
     advance(COMMIT_PAUSE_MS);
     expect(committedCommand(container)).toBe("cat me.ts");
-    expect(container.querySelectorAll(".terminal-session__pair .table-row")).toHaveLength(7);
+    expect(container.textContent).toContain('name: "Muhammad Ansyar Rafi Putra";');
     expect(container.textContent).toContain('role: "Full Stack Developer";');
+    expect(container.textContent).toContain('stack: ["React", "Convex", "DevOps"];');
+    expect(container.textContent).toContain('status: "Online";');
     expect(promptText(container)).toBeNull();
 
     // Next command types at a fresh prompt beneath the committed pair.
@@ -107,8 +155,8 @@ describe("TerminalSession", () => {
     advance("whoami".length * TYPE_MS);
     expect(promptText(container)).toBe("whoami");
 
-    // whoami commits to its two fixed lines, then the final blinking
-    // prompt (empty text + block cursor) holds before the loop restarts.
+    // whoami commits to its two fixed lines, then the final empty prompt
+    // holds before the loop restarts.
     advance(COMMIT_PAUSE_MS);
     expect(committedCommand(container)).toBe("whoami");
     expect(outputLines(container)).toEqual([
@@ -116,7 +164,6 @@ describe("TerminalSession", () => {
       "full-stack developer · react · convex · devops",
     ]);
     expect(promptText(container)).toBe("");
-    expect(container.querySelector(".terminal-session__cursor")).not.toBeNull();
 
     advance(FINAL_PAUSE_MS);
     expect(committedCommand(container)).toBeNull();
@@ -218,14 +265,16 @@ describe("TerminalSession", () => {
   it("hides the animated transcript from AT and keeps the sr-only profile outside it", () => {
     const { container } = render(<TerminalSession projects={PROJECTS} />);
 
-    const viewport = container.querySelector(".terminal-session__viewport");
+    // The transcript viewport is the outermost aria-hidden region (the
+    // empty prompt cursor nests inside it).
+    const viewport = container.querySelector('[aria-hidden="true"]');
     expect(viewport?.getAttribute("aria-hidden")).toBe("true");
 
-    const srOnly = container.querySelector(".sr-only");
-    expect(srOnly?.textContent).toBe(
-      "Muhammad Ansyar Rafi Putra, Full Stack Developer — React, Convex, DevOps"
-    );
-    expect(srOnly?.closest('[aria-hidden="true"]')).toBeNull();
+    const srOnly = screen.getByText(STATIC_PROFILE_TEXT);
+    expect(srOnly.textContent).toBe(STATIC_PROFILE_TEXT);
+    // The profile text must stay reachable by assistive technology, i.e.
+    // outside the hidden transcript.
+    expect(srOnly.closest('[aria-hidden="true"]')).toBeNull();
   });
 
   describe("reduced motion", () => {
@@ -237,16 +286,12 @@ describe("TerminalSession", () => {
       vi.useFakeTimers();
       const { container } = render(<TerminalSession projects={PROJECTS} />);
 
-      expect(container.querySelector(".terminal-session--reduced")).not.toBeNull();
       expect(vi.getTimerCount()).toBe(0);
-      const commands = Array.from(
-        container.querySelectorAll(".terminal-session__command-text")
-      ).map((line) => line.textContent);
-      expect(commands).toEqual(["cat me.ts", "ls projects", "whoami"]);
-      expect(container.querySelectorAll(".terminal-session__pair")).toHaveLength(3);
+      expect(visibleCommands(container)).toEqual(["cat me.ts", "ls projects", "whoami"]);
+      expect(promptText(container)).toBeNull();
 
       advance(60_000);
-      expect(container.querySelectorAll(".terminal-session__pair")).toHaveLength(3);
+      expect(visibleCommands(container)).toEqual(["cat me.ts", "ls projects", "whoami"]);
       expect(committedCommand(container)).toBe("cat me.ts");
       expect(vi.getTimerCount()).toBe(0);
     });
@@ -260,42 +305,12 @@ describe("TerminalSession", () => {
           ]}
         />
       );
-      const lsPair = fewer.container.querySelectorAll(".terminal-session__pair")[1];
-      expect(
-        Array.from(lsPair.querySelectorAll(".terminal-session__output-line")).map(
-          (line) => line.textContent
-        )
-      ).toEqual(["Only", "Two"]);
+      expect(pairOutputLines(viewportChildren(fewer.container)[1])).toEqual(["Only", "Two"]);
       fewer.unmount();
 
       const zero = render(<TerminalSession projects={[]} />);
-      const emptyLsPair = zero.container.querySelectorAll(".terminal-session__pair")[1];
-      expect(emptyLsPair.querySelectorAll(".terminal-session__output-line")).toHaveLength(0);
-      expect(zero.container.querySelectorAll(".terminal-session__pair")).toHaveLength(3);
+      expect(pairOutputLines(viewportChildren(zero.container)[1])).toEqual([]);
+      expect(visibleCommands(zero.container)).toEqual(["cat me.ts", "ls projects", "whoami"]);
     });
-  });
-
-  it("fixes the viewport at the 9-line tallest transient with a guarded blink", () => {
-    const css = readFileSync(
-      path.join(process.cwd(), "src/components/features/home/TerminalSession.css"),
-      "utf8"
-    );
-
-    expect(css).toMatch(
-      /\.terminal-session__viewport\s*\{[^}]*height: calc\(9 \* 1\.5em\);[^}]*overflow: hidden;/
-    );
-    expect(css).toMatch(/\.terminal-session__cursor\s*\{[^}]*animation: terminal-session-blink/);
-    expect(css).toMatch(/@keyframes terminal-session-blink/);
-    expect(css).toMatch(
-      /\.terminal-session__output-line\s*\{[^}]*white-space: nowrap;[^}]*overflow: hidden;[^}]*text-overflow: ellipsis;/
-    );
-    expect(css).toMatch(
-      /\.terminal-session--reduced \.terminal-session__viewport\s*\{[^}]*height: auto;[^}]*overflow: visible;/
-    );
-    expect(css).toMatch(
-      /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*\.terminal-session__cursor \{\s*animation: none;/
-    );
-    const reducedMotionBlock = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
-    expect(reducedMotionBlock).not.toMatch(/\.terminal-session__viewport\s*\{[^}]*height: auto;/);
   });
 });

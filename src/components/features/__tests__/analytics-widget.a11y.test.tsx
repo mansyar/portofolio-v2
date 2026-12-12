@@ -1,15 +1,14 @@
-import { render, screen } from "@testing-library/react";
+import {
+  convexReactMock,
+  renderA11y,
+  resetMockReturns,
+  screen,
+} from "../../../test-utils/a11y-harness";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { AnalyticsWidget } from "../AnalyticsWidget";
 import { useAction } from "convex/react";
 
-vi.mock("convex/react", () => ({
-  useAction: vi.fn(),
-}));
-
-// as-cast justified: vi.mock swaps the hook for an untyped vi.fn(), structurally
-// incompatible with the hook's signature — the cast reaches mockReturnValue.
-const mockUseAction = useAction as unknown as { mockReturnValue: (v: unknown) => void };
+vi.mock("convex/react", () => convexReactMock({ useAction: true }));
 
 const stats = {
   visitors: { value: 12, change: 1 },
@@ -21,19 +20,18 @@ const stats = {
 
 describe("AnalyticsWidget dynamic regions (Phase 2 a11y)", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
-    mockUseAction.mockReturnValue(vi.fn().mockResolvedValue(stats));
+    resetMockReturns([[useAction, vi.fn().mockResolvedValue(stats)]]);
   });
 
   it("resolves an accessible name for the icon-only refresh control", async () => {
-    render(<AnalyticsWidget />);
+    renderA11y(<AnalyticsWidget />);
 
     await screen.findByText("Active Now");
     expect(screen.getByRole("button", { name: "Refresh analytics" })).toBeInTheDocument();
   });
 
   it("exposes the live active-visitor count as a polite status region", async () => {
-    render(<AnalyticsWidget />);
+    renderA11y(<AnalyticsWidget />);
 
     await screen.findByText("Active Now");
     const status = screen.getByRole("status");

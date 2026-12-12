@@ -1,19 +1,26 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import {
+  convexReactMock,
+  fireEvent,
+  renderA11y,
+  resetMockReturns,
+  routerMock,
+  screen,
+} from "../../test-utils/a11y-harness";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { AdminLayout } from "../admin";
 import { useConvexAuth } from "convex/react";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 
-vi.mock("convex/react", () => ({
-  useConvexAuth: vi.fn(),
-}));
+vi.mock("convex/react", () => convexReactMock({ useConvexAuth: true }));
 
-vi.mock("@tanstack/react-router", () => ({
-  createFileRoute: () => (options: unknown) => options,
-  useRouter: vi.fn(),
-  useRouterState: vi.fn(),
-  Outlet: () => <div data-testid="outlet" />,
-}));
+vi.mock("@tanstack/react-router", () =>
+  routerMock({
+    createFileRoute: true,
+    useRouter: true,
+    useRouterState: true,
+    outlet: true,
+  })
+);
 
 vi.mock("../../components/layout/AdminSidebar", () => ({
   AdminSidebar: () => <nav data-testid="admin-sidebar" />,
@@ -29,16 +36,6 @@ vi.mock("../../components/layout/AdminHeader", () => ({
 
 vi.mock("../../styles/admin.css", () => ({}));
 
-// as-cast justified: vi.mock swaps each hook for an untyped vi.fn(), structurally
-// incompatible with the hook's signature — the casts reach mockReturnValue.
-const mockUseConvexAuth = useConvexAuth as unknown as {
-  mockReturnValue: (v: unknown) => void;
-};
-const mockUseRouter = useRouter as unknown as { mockReturnValue: (v: unknown) => void };
-const mockUseRouterState = useRouterState as unknown as {
-  mockReturnValue: (v: unknown) => void;
-};
-
 /**
  * jsdom does not synthesize click events from keyboard activation, and
  * @testing-library/user-event is not a dependency (NFR-2). Native <button>
@@ -52,14 +49,15 @@ const activateWithKeyboard = (element: Element, key: string) => {
 
 describe("AdminLayout mobile drawer close control (Phase 1 a11y)", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
-    mockUseConvexAuth.mockReturnValue({ isLoading: false, isAuthenticated: true });
-    mockUseRouter.mockReturnValue({ navigate: vi.fn() });
-    mockUseRouterState.mockReturnValue({ location: { pathname: "/admin" } });
+    resetMockReturns([
+      [useConvexAuth, { isLoading: false, isAuthenticated: true }],
+      [useRouter, { navigate: vi.fn() }],
+      [useRouterState, { location: { pathname: "/admin" } }],
+    ]);
   });
 
   it("exposes a reachable button to close the mobile drawer, active via keyboard", () => {
-    render(<AdminLayout />);
+    renderA11y(<AdminLayout />);
 
     expect(screen.getByTestId("admin-sidebar")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Close navigation menu" })).not.toBeInTheDocument();

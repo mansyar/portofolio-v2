@@ -1,35 +1,33 @@
 import { StrictMode } from "react";
-import { render, screen, waitFor } from "@testing-library/react";
+import {
+  convexReactMock,
+  renderA11y,
+  resetMockReturns,
+  routerMock,
+  screen,
+  waitFor,
+} from "../../test-utils/a11y-harness";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useMutation } from "convex/react";
 import { UnsubscribePage } from "../newsletter/unsubscribe";
 
-vi.mock("@tanstack/react-router", () => ({
-  createFileRoute: () => (options: unknown) => options,
-}));
+vi.mock("@tanstack/react-router", () => routerMock({ createFileRoute: true }));
 
-vi.mock("convex/react", () => ({
-  useMutation: vi.fn(),
-}));
+vi.mock("convex/react", () => convexReactMock({ useMutation: true }));
 
 vi.mock("../../components/seo", () => ({
   Seo: () => null,
 }));
 
-// as-cast justified: vi.mock swaps the hook for an untyped vi.fn(), structurally
-// incompatible with the hook's signature — the cast reaches the mock controls.
-const mockUseMutation = useMutation as unknown as { mockReturnValue: (v: unknown) => void };
-
 describe("newsletter unsubscribe page", () => {
   const unsubscribe = vi.fn();
 
   beforeEach(() => {
-    vi.clearAllMocks();
-    mockUseMutation.mockReturnValue(unsubscribe);
+    resetMockReturns([[useMutation, unsubscribe]]);
   });
 
   it("explains a link with no token instead of calling the mutation", () => {
-    render(<UnsubscribePage />);
+    renderA11y(<UnsubscribePage />);
 
     expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent(/missing its token/i);
@@ -39,7 +37,7 @@ describe("newsletter unsubscribe page", () => {
   it("unsubscribes once with the token and announces the result", async () => {
     unsubscribe.mockResolvedValue({ success: true, status: "unsubscribed" });
 
-    render(
+    renderA11y(
       <StrictMode>
         <UnsubscribePage token="token-abc" />
       </StrictMode>
@@ -56,7 +54,7 @@ describe("newsletter unsubscribe page", () => {
   it("acts on a second token opened in the same tab", async () => {
     unsubscribe.mockResolvedValue({ success: true, status: "unsubscribed" });
 
-    const { rerender } = render(<UnsubscribePage token="token-first" />);
+    const { rerender } = renderA11y(<UnsubscribePage token="token-first" />);
     await waitFor(() => expect(unsubscribe).toHaveBeenCalledWith({ token: "token-first" }));
 
     // Same route, different search: a one-shot boolean guard would stop here.
@@ -69,7 +67,7 @@ describe("newsletter unsubscribe page", () => {
   it("reports a failure without claiming success", async () => {
     unsubscribe.mockRejectedValue(new Error("network"));
 
-    render(<UnsubscribePage token="token-abc" />);
+    renderA11y(<UnsubscribePage token="token-abc" />);
 
     await waitFor(() => {
       expect(screen.getByRole("status")).toHaveTextContent(/couldn't update/i);
