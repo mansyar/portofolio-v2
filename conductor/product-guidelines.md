@@ -93,7 +93,7 @@ Applies to blog posts, the about page, and project descriptions.
 | Terminal window card | `terminal-window.tsx` | Title bar + traffic-light dots for grouped content |
 | Prompt input | `input.tsx` | `>` prefix inside the wrapper; label always present |
 | Command button | `button.tsx` | `$` prefix on primary actions only, not on every button |
-| Typing effect | `typing-effect.tsx` | Hero and terminal output only; must honor reduced motion |
+| Typing effect | `typing-effect.tsx` | Hero heading only; must honor reduced motion (hero terminal animation lives in `TerminalSession.tsx`) |
 | Toast | `sonner` + `toast-provider.tsx` | One toast per completed mutation; never a modal |
 | Skeleton | `section-skeleton.tsx` | Public data loading; no spinners on public pages |
 | Bulk action bar | `bulk-action-bar.tsx` | Admin lists with selection |

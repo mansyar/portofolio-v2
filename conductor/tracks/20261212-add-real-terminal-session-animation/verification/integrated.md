@@ -29,3 +29,14 @@ packaging) exist in `conductor/workflow.md` beyond those already run.
 
 All configured verification layers pass on the exact code tree being reviewed.
 Result: **pass**.
+
+## Post-review addendum (2026-12-12)
+
+Round 1 review (PASS WITH FINDINGS, F1–F5) was fixed in Phase R1, checkpoint
+`000d5d1d97e46484b5962f17fb7915e93b6a2472`, and independently verified by the
+primary at that head: `pnpm type-check`, `pnpm lint`, `pnpm format:check`,
+`pnpm test` (65 files / 379 tests), and `pnpm build` all exit 0
+(`verification/phase-R1.md`, Primary verification). Round 2 delta re-review:
+**PASS**, all findings resolved, no new findings (`review.md`). The post-review
+doc sync that follows touches documentation only (`conductor/product-guidelines.md`,
+track state), so no verification layer is affected and none was re-run.
