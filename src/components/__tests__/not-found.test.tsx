@@ -17,4 +17,17 @@ describe("NotFound", () => {
     expect(document.querySelector('meta[name="robots"]')?.getAttribute("content")).toBe("noindex");
     expect(screen.getByRole("heading", { name: /404/i })).toBeInTheDocument();
   });
+
+  it("places the lost companion cameo in the card", () => {
+    render(<NotFound />);
+
+    const lost = screen.getByRole("button", {
+      name: "Say hello to the lost terminal robot",
+    });
+
+    expect(lost).toBeInTheDocument();
+    expect(lost).toHaveClass("pixel-companion--lost");
+    expect(lost.querySelector(".pixel-companion__sprite")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /404/i })).toBeInTheDocument();
+  });
 });

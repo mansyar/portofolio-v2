@@ -14,6 +14,11 @@ import "./PixelCompanion.css";
  * then auto-hides after a few seconds; the CSS walk timeline is unaffected
  * by speech. Sprite and bubble share an inner wrapper so the speaking hop
  * moves them together and the bubble tail gap never changes.
+ *
+ * Cameo variants reuse the same sprite (idle/blink frames only, stationary):
+ * `lost` is the interactive 404 robot speaking from the lost-page generic
+ * pool, and `footer` is a decorative, non-interactive mini. The default
+ * `hero` variant is unchanged.
  */
 const SPEECH_LINES = [
   "hello, world.",
@@ -22,6 +27,15 @@ const SPEECH_LINES = [
   "ready when you are.",
   "$ ls feelings",
   "no bugs found. today.",
+] as const;
+
+const LOST_SPEECH_LINES = [
+  "404: robot not found.",
+  "$ cd ../",
+  "this page never existed.",
+  "have you tried turning the page off and on?",
+  "$ ls /home",
+  "signal lost. try the button below.",
 ] as const;
 
 const SPEECH_HIDE_MS = 3200;
@@ -39,7 +53,13 @@ function arrivalGreeting(timestamp: number): string {
   return "evening, human.";
 }
 
-export function PixelCompanion() {
+export type PixelCompanionVariant = "hero" | "lost" | "footer";
+
+interface PixelCompanionProps {
+  variant?: PixelCompanionVariant;
+}
+
+function InteractivePixelCompanion({ variant }: { variant: "hero" | "lost" }) {
   const [speech, setSpeech] = useState<string | null>(null);
   const lineIndexRef = useRef(-1);
   const lastActivationRef = useRef<number | null>(null);
@@ -89,8 +109,9 @@ export function PixelCompanion() {
       line = arrivalGreeting(now);
     } else {
       streakPositionRef.current = 1;
-      lineIndexRef.current = (lineIndexRef.current + 1) % SPEECH_LINES.length;
-      line = SPEECH_LINES[lineIndexRef.current];
+      const lines = variant === "lost" ? LOST_SPEECH_LINES : SPEECH_LINES;
+      lineIndexRef.current = (lineIndexRef.current + 1) % lines.length;
+      line = lines[lineIndexRef.current];
     }
 
     lastActivationRef.current = now;
@@ -101,12 +122,20 @@ export function PixelCompanion() {
     }, SPEECH_HIDE_MS);
   };
 
+  const isLost = variant === "lost";
+
   return (
     <button
       type="button"
-      className="pixel-companion"
+      className={
+        isLost
+          ? "pixel-companion pixel-companion--lost pixel-companion--stationary"
+          : "pixel-companion"
+      }
       data-state={speech ? "speaking" : "idle"}
-      aria-label="Say hello to the terminal robot"
+      aria-label={
+        isLost ? "Say hello to the lost terminal robot" : "Say hello to the terminal robot"
+      }
       onClick={handleActivate}
     >
       <span className="pixel-companion__wrapper">
@@ -117,4 +146,21 @@ export function PixelCompanion() {
       </span>
     </button>
   );
+}
+
+export function PixelCompanion({ variant = "hero" }: PixelCompanionProps) {
+  // The footer cameo carries no speech state or timers, so it dispatches
+  // before the interactive component's hooks rather than rendering them idle.
+  if (variant === "footer") {
+    return (
+      <span
+        className="pixel-companion pixel-companion--footer pixel-companion--stationary"
+        aria-hidden="true"
+      >
+        <span className="pixel-companion__sprite" />
+      </span>
+    );
+  }
+
+  return <InteractivePixelCompanion variant={variant} />;
 }

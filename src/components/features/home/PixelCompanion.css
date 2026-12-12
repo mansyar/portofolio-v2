@@ -286,6 +286,65 @@
   visibility: visible;
 }
 
+/* Stationary cameos (lost/footer): no walk translation or edge anchoring.
+   The sprite keeps only the idle/blink frames (plus the hero bob) on its
+   own timeline, so cameos never show the walk frames. Placed after the hero
+   rules so equal-specificity overrides win; hero selectors are untouched. */
+.pixel-companion--stationary {
+  position: relative;
+  top: auto;
+  right: auto;
+  transform: none;
+  animation: none;
+}
+
+.pixel-companion--footer {
+  cursor: default;
+}
+
+.pixel-companion--stationary .pixel-companion__sprite {
+  animation:
+    pixel-companion-idle-timeline 4s steps(1, end) infinite,
+    pixel-companion-bob 1.2s steps(1, end) infinite;
+}
+
+/* Lost cameo: the robot is centered in the 404 card, so center the bubble
+   on it and let long lines wrap within the viewport instead of inheriting
+   the hero's right-anchored nowrap geometry (which clips off-edge). */
+.pixel-companion--lost .pixel-companion__bubble {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(20rem, calc(100vw - 2rem));
+  white-space: normal;
+  text-align: center;
+}
+
+.pixel-companion--lost .pixel-companion__bubble::after {
+  right: auto;
+  left: calc(50% - 5px);
+}
+
+@keyframes pixel-companion-idle-timeline {
+  0% {
+    background-position: 0 0;
+  }
+  10% {
+    background-position: -48px 0;
+  }
+  14% {
+    background-position: 0 0;
+  }
+  50% {
+    background-position: -48px 0;
+  }
+  54%,
+  100% {
+    background-position: 0 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* Static idle-1 frame: no walk translation, blink, bob, or hop. The button
      falls back to its base transform (translateY(-100%)) so it still stands
@@ -308,5 +367,23 @@
 
   .pixel-companion__bubble {
     transition: none;
+  }
+
+  /* Cameos: same static idle-1 frame under reduced motion. The stationary
+     sprite selector out-specifies the plain sprite rule above, so it is
+     repeated here at equal specificity and later order to disable the
+     idle/blink timeline (and the lost speaking hop) too. */
+  .pixel-companion--stationary {
+    animation: none;
+  }
+
+  .pixel-companion--stationary .pixel-companion__sprite {
+    animation: none;
+    background-position: 0 0;
+    transform: none;
+  }
+
+  .pixel-companion--stationary[data-state="speaking"] .pixel-companion__wrapper {
+    animation: none;
   }
 }

@@ -1,3 +1,4 @@
+import { PixelCompanion } from "../features/home/PixelCompanion";
 import { NewsletterForm } from "../features/NewsletterForm";
 import "./Footer.css";
 
@@ -28,6 +29,7 @@ export function Footer() {
           </a>
         </div>
         <div className="footer__status">
+          <PixelCompanion variant="footer" />
           <span className="footer__status-dot"></span>
           System Online
         </div>

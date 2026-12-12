@@ -11,6 +11,15 @@ const SPEECH_LINES = [
   "no bugs found. today.",
 ] as const;
 
+const LOST_SPEECH_LINES = [
+  "404: robot not found.",
+  "$ cd ../",
+  "this page never existed.",
+  "have you tried turning the page off and on?",
+  "$ ls /home",
+  "signal lost. try the button below.",
+] as const;
+
 const FOUR_HOURS_MS = 4 * 60 * 60 * 1000;
 
 // Local-time constructor so the mocked hour is the viewer's local hour in
@@ -23,6 +32,18 @@ function advanceTime(ms: number) {
   act(() => {
     vi.advanceTimersByTime(ms);
   });
+}
+
+function renderLostCompanion() {
+  const { container } = render(<PixelCompanion variant="lost" />);
+  const button = screen.getByRole("button", {
+    name: "Say hello to the lost terminal robot",
+  });
+  return {
+    button,
+    bubble: container.querySelector(".pixel-companion__bubble"),
+    wrapper: container.querySelector(".pixel-companion__wrapper"),
+  };
 }
 
 function renderCompanion() {
@@ -259,5 +280,145 @@ describe("PixelCompanion", () => {
     expect(bubble?.textContent).toBe("boop.");
     expect(button).toHaveAttribute("data-state", "speaking");
     expect(wrapper?.parentElement).toBe(button);
+  });
+
+  it("treats the explicit hero variant exactly like the default", () => {
+    render(<PixelCompanion variant="hero" />);
+
+    const button = screen.getByRole("button", {
+      name: "Say hello to the terminal robot",
+    });
+
+    expect(button.className).toBe("pixel-companion");
+    expect(button).toHaveAttribute("data-state", "idle");
+  });
+
+  it("renders the lost cameo as a stationary interactive button with the lost label", () => {
+    const { button, bubble, wrapper } = renderLostCompanion();
+
+    expect(button.tagName).toBe("BUTTON");
+    expect(button).toHaveClass("pixel-companion--lost");
+    expect(button).toHaveClass("pixel-companion--stationary");
+    expect(button).toHaveAttribute("data-state", "idle");
+    expect(wrapper?.parentElement).toBe(button);
+    expect(wrapper?.querySelector(".pixel-companion__bubble")).toBe(bubble);
+    expect(bubble).toHaveAttribute("aria-live", "polite");
+    expect(wrapper?.querySelector(".pixel-companion__sprite")).toBeInTheDocument();
+    expect(wrapper?.firstElementChild).toHaveClass("pixel-companion__bubble");
+    expect(wrapper?.lastElementChild).toHaveClass("pixel-companion__sprite");
+  });
+
+  it.each([
+    [9, "morning, human."],
+    [13, "afternoon, human."],
+    [19, "evening, human."],
+  ] as const)("greets a first lost activation at local hour %i with %s", (hour, greeting) => {
+    vi.useFakeTimers();
+    vi.setSystemTime(localTimeAtHour(hour));
+
+    const { button, bubble } = renderLostCompanion();
+
+    fireEvent.click(button);
+    expect(bubble?.textContent).toBe(greeting);
+    expect(button).toHaveAttribute("data-state", "speaking");
+  });
+
+  it("cycles the verbatim lost pool after the arrival greeting and wraps", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(localTimeAtHour(9));
+
+    const { button, bubble } = renderLostCompanion();
+
+    expect(bubble?.textContent).toBe("");
+
+    fireEvent.click(button);
+    expect(bubble?.textContent).toBe("morning, human.");
+
+    for (const line of LOST_SPEECH_LINES) {
+      advanceTime(10000);
+      fireEvent.click(button);
+      expect(bubble?.textContent).toBe(line);
+      expect(button).toHaveAttribute("data-state", "speaking");
+    }
+
+    advanceTime(10000);
+    fireEvent.click(button);
+    expect(bubble?.textContent).toBe(LOST_SPEECH_LINES[0]);
+  });
+
+  it("escalates rapid lost activations with the shared RM-13 precedence and caps", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(localTimeAtHour(9));
+
+    const { button, bubble } = renderLostCompanion();
+
+    fireEvent.click(button);
+    expect(bubble?.textContent).toBe("morning, human.");
+
+    advanceTime(1000);
+    fireEvent.click(button);
+    expect(bubble?.textContent).toBe("boop.");
+
+    advanceTime(1000);
+    fireEvent.click(button);
+    expect(bubble?.textContent).toBe("boop boop.");
+
+    advanceTime(1000);
+    fireEvent.click(button);
+    expect(bubble?.textContent).toBe("okay, that's enough boops.");
+
+    advanceTime(1000);
+    fireEvent.click(button);
+    expect(bubble?.textContent).toBe("okay, that's enough boops.");
+
+    advanceTime(10000);
+    fireEvent.click(button);
+    expect(bubble?.textContent).toBe(LOST_SPEECH_LINES[0]);
+  });
+
+  it("keeps lost speech state per instance", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(localTimeAtHour(9));
+
+    const first = render(<PixelCompanion variant="lost" />);
+    const second = render(<PixelCompanion variant="lost" />);
+    const buttons = screen.getAllByRole("button", {
+      name: "Say hello to the lost terminal robot",
+    });
+    const firstBubble = first.container.querySelector(".pixel-companion__bubble");
+    const secondBubble = second.container.querySelector(".pixel-companion__bubble");
+
+    fireEvent.click(buttons[0] as HTMLElement);
+    expect(firstBubble?.textContent).toBe("morning, human.");
+    expect(secondBubble?.textContent).toBe("");
+
+    fireEvent.click(buttons[1] as HTMLElement);
+    expect(secondBubble?.textContent).toBe("morning, human.");
+  });
+
+  it("renders the footer cameo decoratively with no button, bubble, or timers", () => {
+    vi.useFakeTimers();
+    try {
+      const { container } = render(<PixelCompanion variant="footer" />);
+
+      const mini = container.querySelector(".pixel-companion--footer");
+
+      expect(mini).not.toBeNull();
+      expect(mini?.tagName).toBe("SPAN");
+      expect(mini).toHaveAttribute("aria-hidden", "true");
+      expect(mini?.querySelector(".pixel-companion__sprite")).toBeInTheDocument();
+      expect(mini?.querySelector(".pixel-companion__bubble")).toBeNull();
+      expect(mini?.querySelector("button")).toBeNull();
+      expect(screen.queryByRole("button")).toBeNull();
+      expect(screen.queryByRole("img")).toBeNull();
+
+      advanceTime(60000);
+
+      expect(container.querySelector(".pixel-companion__bubble")).toBeNull();
+      expect(screen.queryByRole("button")).toBeNull();
+      expect(container.querySelector(".pixel-companion--footer")).toBe(mini);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
