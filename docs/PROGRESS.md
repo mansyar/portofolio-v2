@@ -605,7 +605,7 @@
 │  └── Resume page                                               │
 ├─────────────────────────────────────────────────────────────────┤
 │  Phase 11: Power User Features                                 │
-│  ├── Command palette                                           │
+│  ├── Command palette (Phase 11-lite shipped)                   │
 │  └── View transitions                                          │
 ├─────────────────────────────────────────────────────────────────┤
 │  Phase 12: Platform Expansion                                  │
