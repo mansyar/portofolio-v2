@@ -1,0 +1,16 @@
+# Add contextual speech lines to pixel companion
+
+- [Specification](./spec.md)
+- [Implementation Plan](./plan.md)
+- [Metadata](./metadata.json)
+
+**Type:** `feature`
+**Priority:** `low`
+**Branch:** `t3/contextual-speech-lines`
+**Depends on:** `20261211-add-pixel-companion-hero`
+
+## Artifacts
+
+- `verification/` — phase evidence, created during implementation
+- `review.md` — created by `conductor-review`
+- `pr.md` — created by `conductor-implement` before opening a PR
