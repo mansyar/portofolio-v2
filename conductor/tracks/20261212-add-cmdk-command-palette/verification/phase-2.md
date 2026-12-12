@@ -72,3 +72,12 @@ All commands run synchronously in the foreground in this worktree, each waited t
 - Fix iterations stayed within the two-retry budget: one test rewrite (`user-event` → `fireEvent`, combobox-role query helper, fresh-element rerender for the route-change test, contentEditable fallback in `isTypingTarget` for jsdom), then one lint-fix pass (fieldset, reset-active-index moved into the input `onChange`, Biome formatting, fixture suppression). Final state: tests, type-check, and lint all exit 0 with no new findings in touched files.
 - No files outside `Touches` were modified. No new dependencies. Named exports only in new modules; no `any`, no non-null assertions in new code; tokens before literals.
 - The primary should re-run `pnpm test src/components/command-palette/__tests__/`, `pnpm type-check`, and `pnpm lint` at the phase gate.
+
+## Primary verification (conductor-implement)
+
+- Phase base: `6ee94504fdb4a4fae8dd42eef857d70d4005ce9c`; squashed checkpoint: `20dec093426359e827ee11ad13c83b37c50dd924` (`feat(command-palette): add palette UI, shortcut, and mounting`)
+- Primary ran `pnpm exec vitest run src/components/command-palette/__tests__/` independently: Test Files 3 passed, Tests 53 passed, exit 0.
+- Primary ran `pnpm type-check`: clean, exit 0.
+- Primary ran `pnpm lint`: exit 0, 21 pre-existing warnings in unrelated files, none in touched files.
+- `phase_guard.py --phase 2`: `ok: true`, `can_squash: true`, no state/secret violations, all changed files in Touches (plus this evidence file).
+- Accepted deviations recorded above; the ~410-line single-file provider/dialog and first-use `useQuery_experimental` data layer are flagged for the mandatory review.

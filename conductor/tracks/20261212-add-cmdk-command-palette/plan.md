@@ -34,23 +34,23 @@
 - **Covers:** FR-1, FR-2, FR-6, FR-7, FR-8, AC-1, AC-2, AC-6, AC-7, AC-8
 - **Touches:** `src/components/command-palette/CommandPalette.tsx`, `src/components/command-palette/use-command-palette.ts`, `src/components/command-palette/__tests__/command-palette.test.tsx`, `src/components/Header.tsx`, `src/routes/__root.tsx`
 - **Verification:** `pnpm exec vitest run src/components/command-palette/__tests__/ && pnpm typecheck && pnpm lint`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P2.T1: Provider and shortcut hook** — covers: FR-1, FR-2, FR-8, AC-1, AC-2, AC-9
-  - [ ] **P2.T1.1: Open state + Cmd/Ctrl+K toggle with typing-guard (input/textarea/select/contentEditable; palette input excepted)**
-  - [ ] **P2.T1.2: `/admin` pathname guard — inert, no mount, no trigger**
-  - [ ] **P2.T1.3: Close on Escape and on route change; focus trap and restore to invoker**
-- [ ] **P2.T2: Dialog UI** — covers: FR-6, FR-8, AC-6, AC-8
-  - [ ] **P2.T2.1: Modal dialog with labelled input (`>` prompt), grouped listbox/options, visible active entry, ≥44px targets**
-  - [ ] **P2.T2.2: Arrow/Home/End + Enter navigation with mouse parity; scrollable list region**
-  - [ ] **P2.T2.3: Loading, no-results (named query + next action), and load-error states in terminal-register copy**
-- [ ] **P2.T3: Lazy data wiring** — covers: FR-7, AC-7
-  - [ ] **P2.T3.1: First open fetches `api.projects.listVisible` and `api.blog.listPublished({ page: 1, pageSize: 50 })`; session cache in provider state; Pages filter immediately**
-- [ ] **P2.T4: Mounting and triggers** — covers: FR-1, AC-1, AC-9
-  - [ ] **P2.T4.1: Provider mounted in `__root.tsx` beside `ToastProvider`; header trigger buttons in desktop and mobile rows (hidden on admin)**
-- [ ] **P2.T5: Component tests** — covers: AC-1, AC-2, AC-6, AC-7, AC-8, AC-9
-  - [ ] **P2.T5.1: Open via shortcut/button, typing-guard, toggle/Escape close, keyboard selection navigates and closes**
-  - [ ] **P2.T5.2: Query-call counting proves no fetch before first open and cache reuse; focus trap/restore; admin inert**
+- [x] **P2.T1: Provider and shortcut hook** — covers: FR-1, FR-2, FR-8, AC-1, AC-2, AC-9
+  - [x] **P2.T1.1: Open state + Cmd/Ctrl+K toggle with typing-guard (input/textarea/select/contentEditable; palette input excepted)**
+  - [x] **P2.T1.2: `/admin` pathname guard — inert, no mount, no trigger**
+  - [x] **P2.T1.3: Close on Escape and on route change; focus trap and restore to invoker**
+- [x] **P2.T2: Dialog UI** — covers: FR-6, FR-8, AC-6, AC-8
+  - [x] **P2.T2.1: Modal dialog with labelled input (`>` prompt), grouped listbox/options, visible active entry, ≥44px targets**
+  - [x] **P2.T2.2: Arrow/Home/End + Enter navigation with mouse parity; scrollable list region**
+  - [x] **P2.T2.3: Loading, no-results (named query + next action), and load-error states in terminal-register copy**
+- [x] **P2.T3: Lazy data wiring** — covers: FR-7, AC-7
+  - [x] **P2.T3.1: First open fetches `api.projects.listVisible` and `api.blog.listPublished({ page: 1, pageSize: 50 })`; session cache in provider state; Pages filter immediately**
+- [x] **P2.T4: Mounting and triggers** — covers: FR-1, AC-1, AC-9
+  - [x] **P2.T4.1: Provider mounted in `__root.tsx` beside `ToastProvider`; header trigger buttons in desktop and mobile rows (hidden on admin)**
+- [x] **P2.T5: Component tests** — covers: AC-1, AC-2, AC-6, AC-7, AC-8, AC-9
+  - [x] **P2.T5.1: Open via shortcut/button, typing-guard, toggle/Escape close, keyboard selection navigates and closes**
+  - [x] **P2.T5.2: Query-call counting proves no fetch before first open and cache reuse; focus trap/restore; admin inert**
 
 ## Phase 3: Integration Verification
 
