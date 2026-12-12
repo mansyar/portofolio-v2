@@ -48,7 +48,17 @@ function App() {
                 Muhammad Ansyar Rafi Putra
                 <br />
                 <span className="text-(--color-ubuntu-orange)">
-                  & <TypingEffect text="DevOps Engineer" speed={100} startDelay={200} />
+                  &{" "}
+                  <span aria-hidden="true">
+                    <TypingEffect
+                      phrases={["DevOps Engineer", "Full-Stack Developer", "Creative Technologist"]}
+                      speed={100}
+                      startDelay={200}
+                    />
+                  </span>
+                  <span className="sr-only">
+                    DevOps Engineer, Full-Stack Developer, Creative Technologist
+                  </span>
                 </span>
               </h1>
 
@@ -78,7 +88,7 @@ function App() {
                 <TerminalWindow title="ansyar@portfolio:~/about" className="shadow-2xl">
                   <div className="mb-4 flex items-center gap-2 text-(--color-terminal-green)">
                     <span>$</span>
-                    <TypingEffect text="cat me.ts" speed={50} />
+                    <TypingEffect phrases={["cat me.ts", "ls projects", "whoami"]} speed={50} />
                   </div>
                   <CodeBlock
                     code={`interface Developer {

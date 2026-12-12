@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TypingEffect } from "../typing-effect";
@@ -213,6 +215,95 @@ describe("TypingEffect", () => {
       expect(typedText(second.container)).toBe("");
       advance(300);
       expect(typedText(second.container)).toBe("a");
+    });
+  });
+
+  describe("hero and terminal wiring", () => {
+    const heroPhrases = ["DevOps Engineer", "Full-Stack Developer", "Creative Technologist"];
+    const terminalPhrases = ["cat me.ts", "ls projects", "whoami"];
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    // Advance in stepMs increments until `expected` distinct full phrases
+    // have been seen in order (including a repeat of the first on wrap).
+    // Stepping rather than one large advance keeps the assertion about the
+    // visible sequence instead of exact cumulative timing, which the loop
+    // tests above already pin.
+    function collectFullPhrases(
+      container: HTMLElement,
+      phrases: string[],
+      stepMs: number,
+      expected: number
+    ): string[] {
+      const seen: string[] = [];
+      for (let step = 0; step < 1000 && seen.length < expected; step += 1) {
+        advance(stepMs);
+        const text = typedText(container);
+        if (phrases.includes(text) && seen[seen.length - 1] !== text) {
+          seen.push(text);
+        }
+      }
+      return seen;
+    }
+
+    it("passes the hero role rotation, sr-only list, and terminal cycle in the home route", () => {
+      const source = readFileSync(path.join(process.cwd(), "src/routes/index.tsx"), "utf8");
+
+      // Hero: animated roles are loop phrases at the previous 100ms speed
+      // and 200ms start delay, hidden from assistive technology, with the
+      // complete list available to it in an sr-only span inside the h1.
+      for (const phrase of heroPhrases) {
+        expect(source).toContain(`"${phrase}"`);
+      }
+      expect(source).toContain('aria-hidden="true"');
+      expect(source).toContain('className="sr-only"');
+      expect(source).toContain("DevOps Engineer, Full-Stack Developer, Creative Technologist");
+      expect(source).toContain("speed={100}");
+      expect(source).toContain("startDelay={200}");
+
+      // Terminal: the three commands cycle at the previous 50ms speed, and
+      // the static code block below the typed line is unchanged.
+      for (const phrase of terminalPhrases) {
+        expect(source).toContain(`"${phrase}"`);
+      }
+      expect(source).toContain("speed={50}");
+      expect(source).toContain("interface Developer {");
+      expect(source).toContain('role: "Full Stack Developer";');
+    });
+
+    it("cycles the hero roles in order and wraps, reserving the longest role", () => {
+      const { container } = render(
+        <TypingEffect phrases={heroPhrases} speed={100} startDelay={200} />
+      );
+
+      const root = container.querySelector(".typing-effect");
+      expect(root?.getAttribute("data-text")).toBe("Creative Technologist");
+      expect(root?.classList.contains("typing-effect--loop")).toBe(true);
+
+      // The first character still waits the start delay at hero speed.
+      advance(299);
+      expect(typedText(container)).toBe("");
+      advance(1);
+      expect(typedText(container)).toBe("D");
+
+      expect(collectFullPhrases(container, heroPhrases, 100, heroPhrases.length + 1)).toEqual([
+        ...heroPhrases,
+        heroPhrases[0],
+      ]);
+    });
+
+    it("cycles the terminal commands in order and wraps, reserving the longest command", () => {
+      const { container } = render(<TypingEffect phrases={terminalPhrases} speed={50} />);
+
+      const root = container.querySelector(".typing-effect");
+      expect(root?.getAttribute("data-text")).toBe("ls projects");
+      expect(root?.classList.contains("typing-effect--loop")).toBe(true);
+
+      expect(
+        collectFullPhrases(container, terminalPhrases, 50, terminalPhrases.length + 1)
+      ).toEqual([...terminalPhrases, terminalPhrases[0]]);
     });
   });
 
