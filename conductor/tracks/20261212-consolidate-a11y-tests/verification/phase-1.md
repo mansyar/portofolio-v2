@@ -58,3 +58,9 @@ None. All changes stayed within Touches (`src/test-utils/a11y-harness.tsx`, `src
 - Each suite's existing `vi.mock` path strings were preserved exactly (e.g. `../../hooks/use-toast-mutation` in features suites).
 - Tooling: `pnpm format` was not used; files were hand-formatted to Biome style (double quotes, semicolons, LF, line width 100, trailing commas es5, arrow parens always) so `pnpm format:check` passes.
 - The 21 lint/format warnings and the biome.json schema-version info note are pre-existing at base `d7deb33` and unchanged by this phase.
+
+## Primary verification (orchestrator)
+
+- Re-ran the full chain independently at `a49d750`: `pnpm type-check && pnpm lint && pnpm format:check && pnpm test` — exit 0; Vitest 79 files / 679 tests passed.
+- `phase_guard.py` is not present in this repo (no `scripts/conductor/phase_guard.py` on disk); manual guard checks instead: working tree clean before verification; diff vs `d7deb33` is exactly the 19 a11y suites + `src/test-utils/a11y-harness.tsx` + this evidence file (all inside Phase 1 Touches); no conductor state files, no secrets in the diff.
+- Accepted: deviations [] (none).
