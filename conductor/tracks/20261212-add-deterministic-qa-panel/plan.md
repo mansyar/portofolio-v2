@@ -19,8 +19,8 @@
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm build`
 - **Status:** pending
 
-- [ ] **P1.T1: Intent matcher** — covers: FR-2 — pure module: normalization (lowercase/trim/punctuation/whitespace), weighted phrase scoring per intent (greeting, projects, blog, skills, about, contact), project-detail entity detection via featured-title substring, fixed tie-break priority, zero-score fallback; unit tests for representative phrasings per intent, drill-down match, tie-break, normalization, fallback
-- [ ] **P1.T2: Answer builders** — covers: FR-3, FR-5, FR-6 — pure builders mapping intent + live-data snapshots (featured projects, recent posts, visible skills, profile/experiences, public settings) to ≤3-line robot text + ≤3 link descriptors (case-study/post/résumé/social targets), greeting reuse of the RM-13 arrival line, FR-6 empty-data one-liners, and the locked FR-5 fallback copy; unit tests incl. caps and empty data
+- [x] **P1.T1: Intent matcher** — covers: FR-2 — pure module: normalization (lowercase/trim/punctuation/whitespace), weighted phrase scoring per intent (greeting, projects, blog, skills, about, contact), project-detail entity detection via featured-title substring, fixed tie-break priority, zero-score fallback; unit tests for representative phrasings per intent, drill-down match, tie-break, normalization, fallback
+- [x] **P1.T2: Answer builders** — covers: FR-3, FR-5, FR-6 — pure builders mapping intent + live-data snapshots (featured projects, recent posts, visible skills, profile/experiences, public settings) to ≤3-line robot text + ≤3 link descriptors (case-study/post/résumé/social targets), greeting reuse of the RM-13 arrival line, FR-6 empty-data one-liners, and the locked FR-5 fallback copy; unit tests incl. caps and empty data
 
 ## Phase 2: Chat panel UI and hero wiring
 
