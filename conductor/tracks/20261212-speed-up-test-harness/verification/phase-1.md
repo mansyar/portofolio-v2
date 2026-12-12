@@ -96,3 +96,21 @@ agree within 0.4s and both sit clearly below the baseline.
   match the spec's post-CmdK gates exactly, with headroom above the 55/42 floor.
 - No Convex test relied on a DOM global under node; no edge-case fix beyond the
   setup guard was needed.
+
+## Primary verification
+
+Independently re-run by the primary agent after accepting the phase report
+(2026-12-12, same worktree, head `0cedf79`):
+
+- Command: `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm test:coverage`
+- Exit: 0 (full chain completed)
+- Summary: type-check clean; lint/format:check exit 0 with 21 pre-existing
+  warnings (none in touched files); `pnpm test` — 71 files / 569 tests pass,
+  Duration 42.99s on this noisier primary rerun (environment 43%);
+  `pnpm test:coverage` — 71 / 569 pass, lines 59.7% ≥ 55, functions 47.2% ≥ 42.
+- Guard check: clean working tree; changed files within Touches plus this
+  evidence file; `environmentMatchGlobs` confirmed absent from installed
+  Vitest 5.1.2 dist (zero grep hits), validating the `test.projects` deviation.
+- Timing comparator remains the delegate's same-session warm baseline
+  (35.66s → 31.26–31.65s); test count unchanged at 569 (spec assumed 505 —
+  recorded deviation, NFR-1 holds relative to the real base).
