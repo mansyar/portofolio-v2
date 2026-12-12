@@ -50,9 +50,7 @@ function installMatchMedia(initialMatches: Record<string, boolean> = {}) {
     return list;
   };
 
-  const matchMedia = vi.fn(
-    (query: string) => getList(query) as unknown as MediaQueryList
-  );
+  const matchMedia = vi.fn((query: string) => getList(query) as unknown as MediaQueryList);
   // as-cast justified: the vi.fn() stub is structurally a MediaQueryList
   // factory, but its inferred signature does not match window.matchMedia.
   window.matchMedia = matchMedia as unknown as typeof window.matchMedia;
@@ -68,6 +66,11 @@ function installMatchMedia(initialMatches: Record<string, boolean> = {}) {
       }
     },
   };
+}
+
+function ServerProbe() {
+  const matches = useMediaQuery(QUERY);
+  return createElement("span", null, String(matches));
 }
 
 afterEach(() => {
@@ -127,9 +130,12 @@ describe("useMediaQuery", () => {
       "(min-width: 768px)": false,
       "(prefers-color-scheme: dark)": true,
     });
-    const { result, rerender } = renderHook(({ query }: { query: string }) => useMediaQuery(query), {
-      initialProps: { query: "(min-width: 768px)" },
-    });
+    const { result, rerender } = renderHook(
+      ({ query }: { query: string }) => useMediaQuery(query),
+      {
+        initialProps: { query: "(min-width: 768px)" },
+      }
+    );
 
     expect(result.current).toBe(false);
 
@@ -172,11 +178,6 @@ describe("useMediaQuery", () => {
   it("uses the false server snapshot during server rendering", () => {
     installMatchMedia({ [QUERY]: true });
 
-    function Probe() {
-      const matches = useMediaQuery(QUERY);
-      return createElement("span", null, String(matches));
-    }
-
-    expect(renderToString(createElement(Probe))).toBe("<span>false</span>");
+    expect(renderToString(createElement(ServerProbe))).toBe("<span>false</span>");
   });
 });
