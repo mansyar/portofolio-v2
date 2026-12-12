@@ -1,6 +1,6 @@
 # Add deterministic Q&A panel to pixel companion — Implementation Plan
 
-> **Branch:** `feat/20261212-add-deterministic-qa-panel`
+> **Branch:** `t3/add-deterministic-qa-panel`
 > **Base:** `main` @ `d6a699e132345c493d871ed1d420a41c64b6f278`
 >
 > Phase states are `pending`, `in_progress`, `verified`, `failed`, or `blocked`.
