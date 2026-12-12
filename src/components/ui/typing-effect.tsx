@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import "./typing-effect.css";
 
 interface TypingEffectProps {
@@ -12,24 +12,37 @@ interface TypingEffectProps {
   cursorChar?: string;
 }
 
-// Start as not-reduced so SSR markup matches the first client render; the
-// effect below syncs from matchMedia after mount (effect state updates are
-// flushed before paint in practice, and CSS covers the reveal regardless).
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+function subscribeToReducedMotion(onStoreChange: () => void): () => void {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return () => undefined;
+  }
+  const media = window.matchMedia(REDUCED_MOTION_QUERY);
+  media.addEventListener("change", onStoreChange);
+  return () => media.removeEventListener("change", onStoreChange);
+}
+
+function getReducedMotionSnapshot(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return false;
+  }
+  return window.matchMedia(REDUCED_MOTION_QUERY).matches;
+}
+
+// Server snapshot is not-reduced so SSR markup matches the first client
+// render; the client snapshot then applies before paint on hydration instead
+// of syncing in a post-mount effect.
+function getReducedMotionServerSnapshot(): boolean {
+  return false;
+}
+
 function usePrefersReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-      return;
-    }
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduced(media.matches);
-    const onChange = (event: MediaQueryListEvent) => setReduced(event.matches);
-    media.addEventListener("change", onChange);
-    return () => media.removeEventListener("change", onChange);
-  }, []);
-
-  return reduced;
+  return useSyncExternalStore(
+    subscribeToReducedMotion,
+    getReducedMotionSnapshot,
+    getReducedMotionServerSnapshot
+  );
 }
 
 export function TypingEffect({
@@ -46,6 +59,12 @@ export function TypingEffect({
   const reducedMotion = usePrefersReducedMotion();
 
   const loopPhrases = phrases ?? [];
+  // Stabilize the loop by phrases content, not array identity: callers pass
+  // inline literals, so a keyed effect would restart the cycle on every
+  // parent re-render even when the phrases themselves are unchanged.
+  const phrasesKey = JSON.stringify(loopPhrases);
+  const loopPhrasesRef = useRef(loopPhrases);
+  loopPhrasesRef.current = loopPhrases;
   const isLoop = loopPhrases.length > 1;
   // A single phrase entry falls back to the one-shot reveal with that phrase.
   const singleText = loopPhrases.length === 1 ? loopPhrases[0] : (text ?? "");
@@ -76,6 +95,7 @@ export function TypingEffect({
   // (not from render), so progression continues even when timers fire faster
   // than React re-renders. Cleanup cancels the pending timeout and the flag
   // stops any already-queued callback after unmount.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: phrasesKey is a content trigger -- the effect must restart when phrase contents change, while phrases themselves are read via ref so identical content in a new array does not restart it
   useEffect(() => {
     if (!isLoop || reducedMotion) return;
 
@@ -94,11 +114,12 @@ export function TypingEffect({
     };
 
     const scheduleErase = () => {
-      const phrase = loopPhrases[phraseIndex];
+      const currentPhrases = loopPhrasesRef.current;
+      const phrase = currentPhrases[phraseIndex];
       schedule(() => {
         if (charCount <= 1) {
           charCount = 0;
-          phraseIndex = (phraseIndex + 1) % loopPhrases.length;
+          phraseIndex = (phraseIndex + 1) % currentPhrases.length;
           setLoopText("");
           scheduleType();
         } else {
@@ -114,7 +135,7 @@ export function TypingEffect({
     };
 
     const scheduleType = () => {
-      const phrase = loopPhrases[phraseIndex];
+      const phrase = loopPhrasesRef.current[phraseIndex];
       if (charCount >= phrase.length) {
         scheduleHold();
         return;
@@ -141,7 +162,7 @@ export function TypingEffect({
         clearTimeout(timeoutId);
       }
     };
-  }, [isLoop, reducedMotion, loopPhrases, speed, startDelay, pauseMs, eraseSpeed]);
+  }, [isLoop, reducedMotion, phrasesKey, speed, startDelay, pauseMs, eraseSpeed]);
 
   const visibleText = reducedMotion
     ? isLoop

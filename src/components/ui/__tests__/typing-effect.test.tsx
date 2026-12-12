@@ -200,6 +200,36 @@ describe("TypingEffect", () => {
       expect(container.querySelector(".typing-cursor")?.textContent).toBe("_");
     });
 
+    it("continues mid-cycle when rerendered with a fresh array of identical phrases", () => {
+      const { container, rerender } = render(
+        <TypingEffect
+          phrases={["ab", "cde"]}
+          speed={100}
+          startDelay={200}
+          pauseMs={1000}
+          eraseSpeed={50}
+        />
+      );
+
+      advance(300);
+      expect(typedText(container)).toBe("a");
+
+      // A new array identity with identical contents (as inline route
+      // literals produce on every parent render) must not restart the loop.
+      rerender(
+        <TypingEffect
+          phrases={["ab", "cde"]}
+          speed={100}
+          startDelay={200}
+          pauseMs={1000}
+          eraseSpeed={50}
+        />
+      );
+
+      advance(100);
+      expect(typedText(container)).toBe("ab");
+    });
+
     it("cleans up timers on unmount and restarts cleanly on remount", () => {
       const first = renderLoop();
       advance(300);
@@ -252,23 +282,22 @@ describe("TypingEffect", () => {
       const source = readFileSync(path.join(process.cwd(), "src/routes/index.tsx"), "utf8");
 
       // Hero: animated roles are loop phrases at the previous 100ms speed
-      // and 200ms start delay, hidden from assistive technology, with the
-      // complete list available to it in an sr-only span inside the h1.
-      for (const phrase of heroPhrases) {
-        expect(source).toContain(`"${phrase}"`);
-      }
-      expect(source).toContain('aria-hidden="true"');
-      expect(source).toContain('className="sr-only"');
-      expect(source).toContain("DevOps Engineer, Full-Stack Developer, Creative Technologist");
-      expect(source).toContain("speed={100}");
-      expect(source).toContain("startDelay={200}");
+      // and 200ms start delay, wrapped in aria-hidden, with the complete
+      // list in an sr-only span inside the h1. Assertions are scoped to
+      // those elements so attributes cannot drift onto unrelated markup.
+      expect(source).toMatch(
+        /<span aria-hidden="true">\s*<TypingEffect\s+phrases=\{\["DevOps Engineer", "Full-Stack Developer", "Creative Technologist"\]\}\s+speed=\{100\}\s+startDelay=\{200\}\s*\/>\s*<\/span>/
+      );
+      expect(source).toMatch(
+        /<h1[^>]*>[\s\S]*?<span className="sr-only">\s*DevOps Engineer, Full-Stack Developer, Creative Technologist\s*<\/span>[\s\S]*?<\/h1>/
+      );
 
-      // Terminal: the three commands cycle at the previous 50ms speed, and
-      // the static code block below the typed line is unchanged.
-      for (const phrase of terminalPhrases) {
-        expect(source).toContain(`"${phrase}"`);
-      }
-      expect(source).toContain("speed={50}");
+      // Terminal: the three commands cycle at the previous 50ms speed,
+      // likewise aria-hidden, and the static code block below the typed
+      // line is unchanged.
+      expect(source).toMatch(
+        /<span aria-hidden="true">\s*<TypingEffect\s+phrases=\{\["cat me\.ts", "ls projects", "whoami"\]\}\s+speed=\{50\}\s*\/>\s*<\/span>/
+      );
       expect(source).toContain("interface Developer {");
       expect(source).toContain('role: "Full Stack Developer";');
     });
