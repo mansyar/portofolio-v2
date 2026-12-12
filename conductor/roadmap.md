@@ -1,6 +1,6 @@
 # Conductor Roadmap
 
-<!-- next-rm-id: 18 -->
+<!-- next-rm-id: 19 -->
 
 > Planned and future work. The roadmap stores **intent** — ordering, priority,
 > and dependencies — not live state. `conductor-status` joins every entry whose
@@ -22,6 +22,7 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
+| RM-18 | Speed up test harness: node environment for Convex tests, ratchet coverage floor to current actuals | chore | high | — | — | user |
 
 ## Later
 
