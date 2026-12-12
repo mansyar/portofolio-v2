@@ -1,5 +1,5 @@
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CommandPaletteProvider } from "../CommandPalette";
 import Header from "../../Header";
@@ -450,10 +450,30 @@ describe("command palette focus behaviour", () => {
 
     const backdrop = screen.getByRole("dialog").parentElement;
     if (!backdrop) throw new Error("palette backdrop not found");
-    fireEvent.pointerDown(backdrop);
-    if (screen.queryByRole("dialog")) {
-      fireEvent.mouseDown(backdrop);
-    }
+    // Dispatch cancelable events as a browser would: jsdom does not perform
+    // the mousedown default focus shift itself, so asserting the event was
+    // prevented is what guards the live-browser regression where that
+    // default focus change (to the backdrop/body) ran after unmount and
+    // overrode the restore to the invoker.
+    const mousedown = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+    act(() => {
+      backdrop.dispatchEvent(mousedown);
+    });
+    expect(mousedown.defaultPrevented).toBe(true);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(button).toHaveFocus();
+
+    // Same guarantee on the pointerdown path, which fires first in a real
+    // press and must suppress the compatibility mousedown that follows.
+    fireEvent.click(button);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    const reopenedBackdrop = screen.getByRole("dialog").parentElement;
+    if (!reopenedBackdrop) throw new Error("palette backdrop not found");
+    const pointerdown = new MouseEvent("pointerdown", { bubbles: true, cancelable: true });
+    act(() => {
+      reopenedBackdrop.dispatchEvent(pointerdown);
+    });
+    expect(pointerdown.defaultPrevented).toBe(true);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(button).toHaveFocus();
   });

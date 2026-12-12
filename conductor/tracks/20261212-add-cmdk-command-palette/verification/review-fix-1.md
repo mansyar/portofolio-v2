@@ -58,3 +58,18 @@ Base: `3678d62`. Findings source: `conductor/tracks/20261212-add-cmdk-command-pa
 | `pnpm lint` | exit 0 — 21 pre-existing warnings (same count as review baseline), no new diagnostics in touched files |
 
 First test run had 2 failures in the new F5 tests: the empty-query state lists only static pages by design (`filterEntries`), so no project/post options rendered. Fixed the tests to type a matching query (“portfolio” / “convex”) before asserting the working source's entries; re-run passed 64/64.
+
+## Round 2 — backdrop-close focus restore
+
+Base: `4fe2dfc`. Finding: live smoke showed a backdrop click closes the dialog but focus ends on `<body>`, not the invoking control — the unmount focus restore ran first, then the mousedown default focus change to the clicked backdrop overrode it (AC-8).
+
+- Fix (`src/components/command-palette/CommandPalette.tsx`): the document-level backdrop pointer/mousedown handler now calls `event.preventDefault()` when `event.target` is the backdrop itself, before calling `onClose()`. Canceling the mousedown stops the browser's default focus shift; canceling pointerdown also suppresses the compatibility mousedown that follows a press, so the unmount restore to the invoker wins. Dismissal behaviour is otherwise unchanged (panel presses still do not close).
+- Regression test (`closes when the backdrop itself is pressed and restores focus to the invoker`): now dispatches cancelable `mousedown` and `pointerdown` events on the backdrop (jsdom does not perform the browser's default focus shift, so `defaultPrevented` is asserted directly — it would fail without the fix), and asserts the dialog closes and focus returns to the invoking trigger button on both paths (the palette is reopened via the same invoker for the pointerdown leg).
+
+Verification (run synchronously as separate foreground commands):
+
+| Command | Result |
+|---|---|
+| `pnpm test src/components/command-palette/__tests__/` | exit 0 — 3 files, 64 tests passed |
+| `pnpm type-check` | exit 0 |
+| `pnpm lint` | exit 0 — 21 pre-existing warnings (same count as Round 1 baseline), no diagnostics in touched files |

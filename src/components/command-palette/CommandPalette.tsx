@@ -235,7 +235,14 @@ function CommandPaletteDialog({
     };
     const onBackdropPointerDown = (event: Event) => {
       const backdrop = backdropRef.current;
-      if (backdrop && event.target === backdrop) onClose();
+      if (backdrop && event.target === backdrop) {
+        // Cancel before closing: the mousedown default would move focus to
+        // the backdrop/body after unmount, overriding the focus restore to
+        // the invoker. Canceling pointerdown also suppresses the
+        // compatibility mousedown that would otherwise do the same.
+        event.preventDefault();
+        onClose();
+      }
     };
     document.addEventListener("keydown", onKeyDown);
     document.addEventListener("pointerdown", onBackdropPointerDown);
