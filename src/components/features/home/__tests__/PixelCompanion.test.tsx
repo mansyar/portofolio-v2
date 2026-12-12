@@ -2,14 +2,10 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PixelCompanion, seasonForDate } from "../PixelCompanion";
 
-const SPEECH_LINES = [
-  "hello, world.",
-  "$ whoami",
-  "uptime: delighted to meet you",
-  "ready when you are.",
-  "$ ls feelings",
-  "no bugs found. today.",
-] as const;
+// The hero panel loads live queries lazily on open; hero tests below only
+// pin the open/close lifecycle, so every query stays pending here (the
+// dedicated CompanionChatPanel tests mock settled snapshots per query).
+vi.mock("convex/react", () => ({ useQuery: () => undefined }));
 
 const LOST_SPEECH_LINES = [
   "404: robot not found.",
@@ -53,7 +49,6 @@ function renderCompanion() {
   });
   return {
     button,
-    bubble: container.querySelector(".pixel-companion__bubble"),
     wrapper: container.querySelector(".pixel-companion__wrapper"),
   };
 }
@@ -78,7 +73,7 @@ describe("PixelCompanion", () => {
     expect(sprite).toHaveAttribute("aria-hidden", "true");
   });
 
-  it("wraps the bubble and sprite in the single wrapper the hop animates", () => {
+  it("keeps only the sprite in the wrapper and renders no hero bubble", () => {
     const { container } = render(<PixelCompanion />);
 
     const button = screen.getByRole("button", {
@@ -88,11 +83,11 @@ describe("PixelCompanion", () => {
 
     expect(wrapper).not.toBeNull();
     expect(wrapper?.parentElement).toBe(button);
-    expect(wrapper?.querySelector(".pixel-companion__bubble")).toBeInTheDocument();
+    expect(wrapper?.querySelector(".pixel-companion__bubble")).toBeNull();
     expect(wrapper?.querySelector(".pixel-companion__sprite")).toBeInTheDocument();
-    // Bubble first, sprite last: the hop lifts the pair as rendered.
-    expect(wrapper?.firstElementChild).toHaveClass("pixel-companion__bubble");
+    expect(wrapper?.firstElementChild).toHaveClass("pixel-companion__sprite");
     expect(wrapper?.lastElementChild).toHaveClass("pixel-companion__sprite");
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("exposes the idle/walk animation hooks the CSS timelines attach to", () => {
@@ -104,151 +99,118 @@ describe("PixelCompanion", () => {
 
     expect(button).toHaveClass("pixel-companion");
     expect(button.querySelector(".pixel-companion__sprite")).toBeInTheDocument();
-    expect(button.querySelector(".pixel-companion__bubble")).toBeInTheDocument();
-    expect(button.querySelector(".pixel-companion__bubble")).toHaveAttribute("aria-live", "polite");
+    expect(button.querySelector(".pixel-companion__bubble")).toBeNull();
     expect(button).toHaveAttribute("data-state", "idle");
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    expect(button.getAttribute("aria-controls")).toBeTruthy();
   });
 
   it.each([
     [9, "morning, human."],
     [13, "afternoon, human."],
     [19, "evening, human."],
-  ] as const)("greets a first activation at local hour %i with %s", (hour, greeting) => {
-    vi.useFakeTimers();
-    vi.setSystemTime(localTimeAtHour(hour));
+  ] as const)(
+    "seeds the panel with the arrival greeting at local hour %i: %s",
+    (hour, greeting) => {
+      vi.useFakeTimers();
+      vi.setSystemTime(localTimeAtHour(hour));
 
-    const { button, bubble } = renderCompanion();
+      const { button } = renderCompanion();
 
-    fireEvent.click(button);
-    expect(bubble?.textContent).toBe(greeting);
-    expect(button).toHaveAttribute("data-state", "speaking");
-  });
+      fireEvent.click(button);
 
-  it("greets again after a 4h idle gap without consuming a generic line", () => {
+      const dialog = screen.getByRole("dialog", { name: "$ ask-the-robot" });
+      expect(dialog).toBeInTheDocument();
+      expect(dialog).toHaveTextContent(greeting);
+      expect(button).toHaveAttribute("aria-expanded", "true");
+      expect(button).toHaveAttribute("aria-controls", dialog.id);
+      expect(document.activeElement).toBe(screen.getByLabelText("Ask a question"));
+    }
+  );
+
+  it("reseeds the greeting from the current hour on every open", () => {
     vi.useFakeTimers();
     vi.setSystemTime(localTimeAtHour(9));
 
-    const { button, bubble } = renderCompanion();
+    const { button } = renderCompanion();
 
     fireEvent.click(button);
-    expect(bubble?.textContent).toBe("morning, human.");
+    expect(screen.getByRole("dialog")).toHaveTextContent("morning, human.");
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
 
     advanceTime(FOUR_HOURS_MS);
     fireEvent.click(button);
-    // Exactly 4h later is 13:00 local: arrival again, now afternoon.
-    expect(bubble?.textContent).toBe("afternoon, human.");
-
-    advanceTime(10000);
-    fireEvent.click(button);
-    expect(bubble?.textContent).toBe("hello, world.");
+    // Exactly 4h later is 13:00 local: the fresh seed is now afternoon.
+    expect(screen.getByRole("dialog")).toHaveTextContent("afternoon, human.");
+    expect(screen.getByRole("dialog")).not.toHaveTextContent("morning, human.");
   });
 
-  it("cycles spaced generic lines after the arrival greeting and wraps", () => {
+  it("toggles the panel closed on a second activation and returns focus", () => {
     vi.useFakeTimers();
     vi.setSystemTime(localTimeAtHour(9));
 
-    const { button, bubble, wrapper } = renderCompanion();
+    const { button, wrapper } = renderCompanion();
 
-    expect(bubble).not.toBeNull();
-    expect(wrapper).not.toBeNull();
-    expect(bubble?.textContent).toBe("");
-
-    // The first activation ever is the arrival greeting; it must not shift
-    // the generic cycle below.
+    expect(wrapper?.parentElement).toBe(button);
     fireEvent.click(button);
-    expect(bubble?.textContent).toBe("morning, human.");
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(button).toHaveAttribute("aria-expanded", "true");
 
-    for (const line of SPEECH_LINES) {
-      advanceTime(10000);
-      fireEvent.click(button);
-      expect(bubble?.textContent).toBe(line);
-      expect(button).toHaveAttribute("data-state", "speaking");
-      // The hop hook is
-      // `.pixel-companion[data-state="speaking"] .pixel-companion__wrapper`:
-      // the state sits on the button and the wrapper stays inside it on
-      // every activation. Repeated clicks keep `speaking`, so lines cycle
-      // without the state toggling (and without a hop restart).
-      expect(wrapper?.parentElement).toBe(button);
-      expect(wrapper?.querySelector(".pixel-companion__bubble")).toBe(bubble);
-    }
-
-    advanceTime(10000);
     fireEvent.click(button);
-    expect(bubble?.textContent).toBe(SPEECH_LINES[0]);
-    expect(button).toHaveAttribute("data-state", "speaking");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    expect(document.activeElement).toBe(button);
   });
 
-  it("escalates rapid activations, caps, and resets after a spaced gap", () => {
+  it("closes on Escape, returns focus to the trigger, and unmounts the panel", () => {
     vi.useFakeTimers();
     vi.setSystemTime(localTimeAtHour(9));
 
-    const { button, bubble } = renderCompanion();
+    const { button } = renderCompanion();
 
     fireEvent.click(button);
-    expect(bubble?.textContent).toBe("morning, human.");
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
 
-    advanceTime(1000);
-    fireEvent.click(button);
-    expect(bubble?.textContent).toBe("boop.");
+    fireEvent.keyDown(document, { key: "Escape" });
 
-    advanceTime(1000);
-    fireEvent.click(button);
-    expect(bubble?.textContent).toBe("boop boop.");
-
-    advanceTime(1000);
-    fireEvent.click(button);
-    expect(bubble?.textContent).toBe("okay, that's enough boops.");
-
-    advanceTime(1000);
-    fireEvent.click(button);
-    expect(bubble?.textContent).toBe("okay, that's enough boops.");
-
-    // A ≥10s gap leaves the streak: the next generic line shows (the
-    // greeting and escalations never advanced the generic index)...
-    advanceTime(10000);
-    fireEvent.click(button);
-    expect(bubble?.textContent).toBe("hello, world.");
-
-    // ...and the following rapid activation restarts the escalation.
-    advanceTime(1000);
-    fireEvent.click(button);
-    expect(bubble?.textContent).toBe("boop.");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    expect(document.activeElement).toBe(button);
   });
 
-  it("auto-hides the speech bubble back to idle after the display interval", () => {
+  it("resets the conversation on reopen: only the seed greeting, no stale history", () => {
     vi.useFakeTimers();
-    try {
-      const { button, bubble } = renderCompanion();
+    vi.setSystemTime(localTimeAtHour(9));
 
-      fireEvent.click(button);
-      expect(button).toHaveAttribute("data-state", "speaking");
+    const { button } = renderCompanion();
 
-      // A rapid re-activation swaps the line in place and restarts the
-      // 3.2s hide timer, so the bubble outlives the first deadline.
-      advanceTime(2000);
-      fireEvent.click(button);
-      expect(bubble?.textContent).toBe("boop.");
-      expect(button).toHaveAttribute("data-state", "speaking");
+    fireEvent.click(button);
+    const input = screen.getByLabelText("Ask a question");
+    fireEvent.change(input, { target: { value: "show me his projects" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send question" }));
+    expect(screen.getByRole("dialog")).toHaveTextContent("show me his projects");
 
-      advanceTime(2000);
-      expect(button).toHaveAttribute("data-state", "speaking");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
 
-      advanceTime(1200);
-      expect(button).toHaveAttribute("data-state", "idle");
-    } finally {
-      vi.useRealTimers();
-    }
+    fireEvent.click(button);
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveTextContent("morning, human.");
+    expect(dialog.querySelectorAll(".companion-chat__bubble--user")).toHaveLength(0);
+    expect(dialog).not.toHaveTextContent("thinking…");
+    expect(screen.getByLabelText("Ask a question")).toHaveValue("");
   });
 
   // jsdom cannot evaluate `@media (prefers-reduced-motion: reduce)`, and the
   // component has no JS matchMedia hook: reduced-motion behavior (animation:
   // none on the button walk track, the sprite timeline, the bob, and the
-  // wrapper hop, leaving a static idle-1 frame) is verified by CSS
-  // inspection in the Phase 2 evidence. This test pins the DOM hooks that
-  // the reduced-motion block targets — including the wrapper the hop rule
-  // and its reduced-motion override both select — and that speech still
-  // works without any motion.
-  it("keeps speech activation working through the reduced-motion DOM hooks", () => {
+  // wrapper hop, leaving a static idle-1 frame; the panel entrance likewise)
+  // is verified by CSS inspection in the Phase 2 evidence. This test pins the
+  // DOM hooks the reduced-motion blocks target and that panel activation
+  // still works without any motion.
+  it("keeps panel activation working through the reduced-motion DOM hooks", () => {
     vi.useFakeTimers();
     vi.setSystemTime(localTimeAtHour(9));
 
@@ -259,26 +221,24 @@ describe("PixelCompanion", () => {
     });
     const wrapper = button.querySelector(".pixel-companion__wrapper");
     const sprite = button.querySelector(".pixel-companion__sprite");
-    const bubble = container.querySelector(".pixel-companion__bubble");
 
     expect(button).toHaveClass("pixel-companion");
     expect(wrapper).not.toBeNull();
     expect(sprite).toHaveClass("pixel-companion__sprite");
     expect(wrapper?.querySelector(".pixel-companion__sprite")).toBe(sprite);
-    expect(wrapper?.querySelector(".pixel-companion__bubble")).toBe(bubble);
+    expect(container.querySelector(".pixel-companion__bubble")).toBeNull();
 
     fireEvent.click(button);
 
-    expect(bubble?.textContent).toBe("morning, human.");
-    expect(button).toHaveAttribute("data-state", "speaking");
+    expect(screen.getByRole("dialog")).toHaveTextContent("morning, human.");
+    expect(button).toHaveAttribute("aria-expanded", "true");
 
     // Activation keeps working with every motion hook the reduced-motion
-    // block disables; only the animation is removed. The clicks here are
-    // sub-second apart, so the second one takes the rapid-streak path.
+    // blocks disable; only the animation is removed.
     fireEvent.click(button);
 
-    expect(bubble?.textContent).toBe("boop.");
-    expect(button).toHaveAttribute("data-state", "speaking");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(button).toHaveAttribute("aria-expanded", "false");
     expect(wrapper?.parentElement).toBe(button);
   });
 
@@ -291,6 +251,8 @@ describe("PixelCompanion", () => {
 
     expect(button.className).toBe("pixel-companion");
     expect(button).toHaveAttribute("data-state", "idle");
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    expect(button).toHaveAttribute("aria-controls");
   });
 
   it("renders the lost cameo as a stationary interactive button with the lost label", () => {
