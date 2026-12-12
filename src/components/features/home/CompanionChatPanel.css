@@ -1,0 +1,217 @@
+/* Deterministic Q&A panel anchored to the hero terminal robot (FR-1, FR-4).
+   The hero button stands on the terminal window's top edge (see
+   PixelCompanion.css), so the panel overlays the window's top-right corner
+   below the robot. It is a sibling of the button in the same relatively
+   positioned hero wrapper, so opening it never shifts page layout. */
+
+.companion-chat {
+  position: absolute;
+  top: 0.5rem;
+  right: 1rem;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  width: min(20rem, calc(100vw - 2rem));
+  max-height: min(28rem, calc(100vh - 2rem));
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-small);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  animation: companion-chat-enter 150ms ease-out 1;
+}
+
+@keyframes companion-chat-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.companion-chat__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.companion-chat__title {
+  margin: 0;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-regular);
+  line-height: 1.4;
+}
+
+.companion-chat__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.companion-chat__close:focus-visible,
+.companion-chat__send:focus-visible,
+.companion-chat__suggestion:focus-visible,
+.companion-chat__link-chip:focus-visible {
+  outline: 2px solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.companion-chat__log {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  overflow-y: auto;
+  padding: 0.75rem;
+}
+
+.companion-chat__row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  max-width: 100%;
+}
+
+.companion-chat__row--user {
+  align-items: flex-end;
+}
+
+.companion-chat__row--robot {
+  align-items: flex-start;
+}
+
+.companion-chat__bubble {
+  margin: 0;
+  max-width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  line-height: 1.4;
+  white-space: pre-line;
+  overflow-wrap: break-word;
+}
+
+.companion-chat__bubble--robot {
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+}
+
+.companion-chat__bubble--user {
+  background: var(--color-border);
+  color: var(--color-text-primary);
+}
+
+.companion-chat__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.companion-chat__link-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-small);
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.companion-chat__suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.companion-chat__suggestion {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-small);
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.companion-chat__form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 0.75rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.companion-chat__label {
+  font-size: var(--font-size-small);
+  line-height: 1.4;
+}
+
+.companion-chat__input-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.companion-chat__input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-small);
+  line-height: 1.4;
+}
+
+.companion-chat__input::placeholder {
+  color: var(--color-placeholder-text);
+}
+
+.companion-chat__input:focus-visible {
+  outline: 2px solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.companion-chat__send {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-small);
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .companion-chat {
+    animation: none;
+  }
+}
