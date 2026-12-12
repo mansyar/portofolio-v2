@@ -37,10 +37,10 @@
   `src/routes/__tests__/blog-index-prefetch.test.tsx`,
   `conductor/tracks/20261212-add-blog-full-text-search/verification/phase-2.md`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm build`
-- **Status:** in_progress
+- **Status:** complete
 
-- [ ] **P2.T1: `?q=` plumbing and search input** — covers: FR-3, FR-4 — add `q` to the `/blog` search schema, `loaderDeps`, and loader prefetch (query arg threaded to `listPublished`); preserve `q` in `Pagination` links; add terminal-styled `BlogSearchInput` with ~300ms debounce, clear control while active, page reset to 1 on change/clear, category/tag preserved
-- [ ] **P2.T2: Count/empty states, UI tests, final verification** — covers: FR-5, FR-6 (UI half) — render the exact-match count line while `q` is active and the query-named empty state with clear-search action on zero matches (existing empty state otherwise); extend `blog-content.test.tsx` and the index prefetch test for `?q=` seeding, debounce/page-reset, clear, pagination preservation, count/empty states; run the full Phase 2 Verification including build and record results in phase evidence
+- [x] **P2.T1: `?q=` plumbing and search input** — covers: FR-3, FR-4 — add `q` to the `/blog` search schema, `loaderDeps`, and loader prefetch (query arg threaded to `listPublished`); preserve `q` in `Pagination` links; add terminal-styled `BlogSearchInput` with ~300ms debounce, clear control while active, page reset to 1 on change/clear, category/tag preserved
+- [x] **P2.T2: Count/empty states, UI tests, final verification** — covers: FR-5, FR-6 (UI half) — render the exact-match count line while `q` is active and the query-named empty state with clear-search action on zero matches (existing empty state otherwise); extend `blog-content.test.tsx` and the index prefetch test for `?q=` seeding, debounce/page-reset, clear, pagination preservation, count/empty states; run the full Phase 2 Verification including build and record results in phase evidence
 
 <!--
 Review fixes are appended by `conductor-review` as:
