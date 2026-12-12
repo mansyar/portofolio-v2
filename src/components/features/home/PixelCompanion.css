@@ -287,7 +287,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* Static idle-1 frame: no walk translation, blink, or bob. The button
+  /* Static idle-1 frame: no walk translation, blink, bob, or hop. The button
      falls back to its base transform (translateY(-100%)) so it still stands
      on the terminal's top edge; speech activation is untouched. */
   .pixel-companion {
@@ -298,6 +298,12 @@
     animation: none;
     background-position: 0 0;
     transform: none;
+  }
+
+  /* Same selector as the hop rule above, so this wins on specificity
+     as well as order: the speaking hop is disabled, not just bob/walk. */
+  .pixel-companion[data-state="speaking"] .pixel-companion__wrapper {
+    animation: none;
   }
 
   .pixel-companion__bubble {
