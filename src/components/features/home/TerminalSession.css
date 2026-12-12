@@ -56,11 +56,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .terminal-session__viewport {
-    height: auto;
-    overflow: visible;
-  }
-
   .terminal-session__cursor {
     animation: none;
   }

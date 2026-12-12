@@ -30,10 +30,14 @@ export const Route = createFileRoute("/")({
 });
 
 // Same prefetched featured query ProjectsSection reads; the terminal owns
-// its Suspense boundary so streaming titles never block the hero (FR-8).
+// its Suspense boundary so streaming titles never block the hero (NFR-1).
 function TerminalSessionWithData() {
   const { data: featuredProjects } = useSuspenseQuery(convexQuery(api.projects.listFeatured, {}));
-  return <TerminalSession projectTitles={featuredProjects.map((project) => project.title)} />;
+  return (
+    <TerminalSession
+      projects={featuredProjects.map((project) => ({ id: project._id, title: project.title }))}
+    />
+  );
 }
 
 function App() {

@@ -48,6 +48,8 @@ function outputLines(container: HTMLElement): string[] {
 
 const TITLES = ["Alpha", "Beta", "Gamma", "Delta", "Epsilon", "Zeta", "Eta"];
 
+const PROJECTS = TITLES.map((title, index) => ({ id: `project-${index}`, title }));
+
 describe("TerminalSession", () => {
   beforeEach(() => {
     mockPrefersReducedMotion(false);
@@ -58,14 +60,16 @@ describe("TerminalSession", () => {
     vi.unstubAllGlobals();
   });
 
-  it("pins the brief's type speed and final pause", () => {
+  it("pins all of the brief's timing constants", () => {
     expect(TYPE_MS).toBe(50);
+    expect(COMMIT_PAUSE_MS).toBe(350);
+    expect(HOLD_MS).toBe(1600);
     expect(FINAL_PAUSE_MS).toBe(3500);
   });
 
   it("types, commits, holds, and loops through all three commands", () => {
     vi.useFakeTimers();
-    const { container } = render(<TerminalSession projectTitles={TITLES} />);
+    const { container } = render(<TerminalSession projects={PROJECTS} />);
 
     // Cycle starts at an empty prompt at the top of the viewport.
     expect(committedCommand(container)).toBeNull();
@@ -121,9 +125,75 @@ describe("TerminalSession", () => {
     expect(promptText(container)).toBe("c");
   });
 
+  it("renders duplicate ls titles under distinct ids without a duplicate-key warning", () => {
+    vi.useFakeTimers();
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      const { container } = render(
+        <TerminalSession
+          projects={[
+            { id: "dup-1", title: "Same" },
+            { id: "dup-2", title: "Same" },
+          ]}
+        />
+      );
+
+      advance("cat me.ts".length * TYPE_MS);
+      advance(COMMIT_PAUSE_MS);
+      advance(HOLD_MS);
+      advance("ls projects".length * TYPE_MS);
+      advance(COMMIT_PAUSE_MS);
+
+      expect(committedCommand(container)).toBe("ls projects");
+      expect(outputLines(container)).toEqual(["Same", "Same"]);
+      const keyWarnings = errorSpy.mock.calls.filter((call) =>
+        call.some((arg) => typeof arg === "string" && arg.includes("same key"))
+      );
+      expect(keyWarnings).toEqual([]);
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
+  it("prints exactly three ls lines in animated mode when fewer than five exist", () => {
+    vi.useFakeTimers();
+    const { container } = render(
+      <TerminalSession
+        projects={[
+          { id: "one", title: "One" },
+          { id: "two", title: "Two" },
+          { id: "three", title: "Three" },
+        ]}
+      />
+    );
+
+    advance("cat me.ts".length * TYPE_MS);
+    advance(COMMIT_PAUSE_MS);
+    advance(HOLD_MS);
+    advance("ls projects".length * TYPE_MS);
+    advance(COMMIT_PAUSE_MS);
+
+    expect(committedCommand(container)).toBe("ls projects");
+    expect(outputLines(container)).toEqual(["One", "Two", "Three"]);
+  });
+
+  it("prints no ls lines in animated mode when zero projects exist", () => {
+    vi.useFakeTimers();
+    const { container } = render(<TerminalSession projects={[]} />);
+
+    advance("cat me.ts".length * TYPE_MS);
+    advance(COMMIT_PAUSE_MS);
+    advance(HOLD_MS);
+    advance("ls projects".length * TYPE_MS);
+    advance(COMMIT_PAUSE_MS);
+
+    expect(committedCommand(container)).toBe("ls projects");
+    expect(outputLines(container)).toEqual([]);
+  });
+
   it("leaves no pending timer when unmounted mid-type", () => {
     vi.useFakeTimers();
-    const { container, unmount } = render(<TerminalSession projectTitles={TITLES} />);
+    const { container, unmount } = render(<TerminalSession projects={PROJECTS} />);
 
     advance(3 * TYPE_MS);
     expect(promptText(container)).toBe("cat");
@@ -135,7 +205,7 @@ describe("TerminalSession", () => {
 
   it("leaves no pending timer when unmounted mid-hold", () => {
     vi.useFakeTimers();
-    const { container, unmount } = render(<TerminalSession projectTitles={TITLES} />);
+    const { container, unmount } = render(<TerminalSession projects={PROJECTS} />);
 
     advance("cat me.ts".length * TYPE_MS + COMMIT_PAUSE_MS);
     expect(committedCommand(container)).toBe("cat me.ts");
@@ -146,7 +216,7 @@ describe("TerminalSession", () => {
   });
 
   it("hides the animated transcript from AT and keeps the sr-only profile outside it", () => {
-    const { container } = render(<TerminalSession projectTitles={TITLES} />);
+    const { container } = render(<TerminalSession projects={PROJECTS} />);
 
     const viewport = container.querySelector(".terminal-session__viewport");
     expect(viewport?.getAttribute("aria-hidden")).toBe("true");
@@ -165,7 +235,7 @@ describe("TerminalSession", () => {
 
     it("renders all three pairs statically, starts no timers, and never changes", () => {
       vi.useFakeTimers();
-      const { container } = render(<TerminalSession projectTitles={TITLES} />);
+      const { container } = render(<TerminalSession projects={PROJECTS} />);
 
       expect(container.querySelector(".terminal-session--reduced")).not.toBeNull();
       expect(vi.getTimerCount()).toBe(0);
@@ -182,7 +252,14 @@ describe("TerminalSession", () => {
     });
 
     it("prints every title when fewer than five exist and none when zero", () => {
-      const fewer = render(<TerminalSession projectTitles={["Only", "Two"]} />);
+      const fewer = render(
+        <TerminalSession
+          projects={[
+            { id: "only", title: "Only" },
+            { id: "two", title: "Two" },
+          ]}
+        />
+      );
       const lsPair = fewer.container.querySelectorAll(".terminal-session__pair")[1];
       expect(
         Array.from(lsPair.querySelectorAll(".terminal-session__output-line")).map(
@@ -191,7 +268,7 @@ describe("TerminalSession", () => {
       ).toEqual(["Only", "Two"]);
       fewer.unmount();
 
-      const zero = render(<TerminalSession projectTitles={[]} />);
+      const zero = render(<TerminalSession projects={[]} />);
       const emptyLsPair = zero.container.querySelectorAll(".terminal-session__pair")[1];
       expect(emptyLsPair.querySelectorAll(".terminal-session__output-line")).toHaveLength(0);
       expect(zero.container.querySelectorAll(".terminal-session__pair")).toHaveLength(3);
@@ -210,10 +287,15 @@ describe("TerminalSession", () => {
     expect(css).toMatch(/\.terminal-session__cursor\s*\{[^}]*animation: terminal-session-blink/);
     expect(css).toMatch(/@keyframes terminal-session-blink/);
     expect(css).toMatch(
+      /\.terminal-session__output-line\s*\{[^}]*white-space: nowrap;[^}]*overflow: hidden;[^}]*text-overflow: ellipsis;/
+    );
+    expect(css).toMatch(
       /\.terminal-session--reduced \.terminal-session__viewport\s*\{[^}]*height: auto;[^}]*overflow: visible;/
     );
     expect(css).toMatch(
       /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*\.terminal-session__cursor \{\s*animation: none;/
     );
+    const reducedMotionBlock = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
+    expect(reducedMotionBlock).not.toMatch(/\.terminal-session__viewport\s*\{[^}]*height: auto;/);
   });
 });

@@ -301,7 +301,7 @@ describe("TypingEffect", () => {
         /useSuspenseQuery\(convexQuery\(api\.projects\.listFeatured, \{\}\)\)/
       );
       expect(source).toMatch(
-        /<TerminalSession\s+projectTitles=\{featuredProjects\.map\(\(project\) => project\.title\)\}\s*\/>/
+        /<TerminalSession\s+projects=\{\s*featuredProjects\.map\(\(project\)\s*=>\s*\(\{\s*id:\s*project\._id,\s*title:\s*project\.title\s*\}\)\)\s*\}\s*\/>/
       );
       expect(source).toMatch(
         /<Suspense\s+fallback=\{<div aria-hidden="true" className="terminal-session__viewport" \/>\}\s*>\s*<TerminalSessionWithData\s*\/>\s*<\/Suspense>/

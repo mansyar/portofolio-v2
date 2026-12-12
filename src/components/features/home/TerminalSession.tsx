@@ -24,7 +24,7 @@ const MAX_LS_PROJECTS = 5;
 type SessionPhase = "typing" | "holding" | "final";
 
 interface TerminalSessionProps {
-  projectTitles: string[];
+  projects: { id: string; title: string }[];
 }
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
@@ -81,10 +81,10 @@ function PromptLine({ text }: { text: string }) {
 
 function SessionPair({
   commandIndex,
-  projectTitles,
+  projects,
 }: {
   commandIndex: number;
-  projectTitles: string[];
+  projects: { id: string; title: string }[];
 }) {
   return (
     <div className="terminal-session__pair">
@@ -92,9 +92,9 @@ function SessionPair({
       {commandIndex === 0 ? (
         <CodeBlock code={PROFILE_CODE} />
       ) : commandIndex === 1 ? (
-        projectTitles.slice(0, MAX_LS_PROJECTS).map((title) => (
-          <div key={title} className="terminal-session__output-line">
-            {title}
+        projects.slice(0, MAX_LS_PROJECTS).map((project) => (
+          <div key={project.id} className="terminal-session__output-line">
+            {project.title}
           </div>
         ))
       ) : (
@@ -111,7 +111,7 @@ function SessionPair({
 const STATIC_PROFILE_TEXT =
   "Muhammad Ansyar Rafi Putra, Full Stack Developer — React, Convex, DevOps";
 
-export function TerminalSession({ projectTitles }: TerminalSessionProps) {
+export function TerminalSession({ projects }: TerminalSessionProps) {
   const reducedMotion = usePrefersReducedMotion();
   const [committedIndex, setCommittedIndex] = useState<number | null>(null);
   const [typedText, setTypedText] = useState("");
@@ -193,7 +193,7 @@ export function TerminalSession({ projectTitles }: TerminalSessionProps) {
       <div className="terminal-session terminal-session--reduced">
         <div aria-hidden="true" className="terminal-session__viewport">
           {COMMANDS.map((command, index) => (
-            <SessionPair key={command} commandIndex={index} projectTitles={projectTitles} />
+            <SessionPair key={command} commandIndex={index} projects={projects} />
           ))}
         </div>
         <span className="sr-only">{STATIC_PROFILE_TEXT}</span>
@@ -208,7 +208,7 @@ export function TerminalSession({ projectTitles }: TerminalSessionProps) {
     <div className="terminal-session">
       <div aria-hidden="true" className="terminal-session__viewport">
         {committedIndex !== null && (
-          <SessionPair commandIndex={committedIndex} projectTitles={projectTitles} />
+          <SessionPair commandIndex={committedIndex} projects={projects} />
         )}
         {showPrompt && <PromptLine text={promptText} />}
       </div>
