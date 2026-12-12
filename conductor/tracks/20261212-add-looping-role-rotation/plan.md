@@ -59,7 +59,7 @@ Review fixes are appended by `conductor-review` as:
 - **Covers:** F1, F2, F3, F4, F5
 - **Touches:** `src/routes/index.tsx`, `src/components/ui/typing-effect.tsx`, `src/components/ui/__tests__/typing-effect.test.tsx`, `conductor/tracks/20261212-add-looping-role-rotation/verification/phase-R1.md`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm build` (F1 additionally verified by primary CDP layout re-measurement)
-- **Status:** pending
+- **Status:** in_progress
 
 - [ ] **R1.T1: Fit hero role ghost inside its column (F1)** - covers: F1 - give the hero orange role span a responsive font-size cascade so the longest-phrase ghost fits the column at 360/1024/1280/1440 without clipping or terminal overlap (starting point `text-2xl md:text-5xl lg:text-[2.625rem] xl:text-[3.5rem]`); phrases and name sizes unchanged
 - [ ] **R1.T2: Content-stable loop effect (F2)** - covers: F2 - stabilize the loop effect by phrases content (joined key + ref, or memoized normalization) so a new array with identical contents does not restart the cycle; add a rerender test proving mid-cycle continuation
