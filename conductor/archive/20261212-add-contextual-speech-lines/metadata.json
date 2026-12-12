@@ -1,0 +1,31 @@
+{
+  "id": "20261212-add-contextual-speech-lines",
+  "title": "Add contextual speech lines to pixel companion",
+  "type": "feature",
+  "status": "complete",
+  "priority": "low",
+  "depends_on": ["20261211-add-pixel-companion-hero"],
+  "created_at": "2026-12-12T04:14:24Z",
+  "updated_at": "2026-12-12T04:47:00Z",
+  "spec": "spec.md",
+  "plan": "plan.md",
+  "branch": "t3/contextual-speech-lines",
+  "base_branch": "main",
+  "base_sha": "c1fa97de2c9c7a73383bd69b4a279f3c077df1ba",
+  "progress": {
+    "phases_total": 1,
+    "phases_verified": 1,
+    "tasks_total": 2,
+    "tasks_done": 2
+  },
+  "last_checkpoint": "65df971",
+  "review_verdict": "PASS",
+  "review_rounds": 1,
+  "doc_sync": "none",
+  "pr_url": "https://github.com/mansyar/portofolio-v2/pull/33",
+  "reverted_at": null,
+  "revert_commit": null,
+  "revert_pr_url": null,
+  "archived_at": "2026-12-12T04:47:00Z",
+  "archive_path": "conductor/archive/20261212-add-contextual-speech-lines"
+}

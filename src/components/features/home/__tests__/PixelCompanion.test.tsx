@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { PixelCompanion } from "../PixelCompanion";
 
 const SPEECH_LINES = [
@@ -11,7 +11,37 @@ const SPEECH_LINES = [
   "no bugs found. today.",
 ] as const;
 
+const FOUR_HOURS_MS = 4 * 60 * 60 * 1000;
+
+// Local-time constructor so the mocked hour is the viewer's local hour in
+// every timezone the suite runs under.
+function localTimeAtHour(hour: number): Date {
+  return new Date(2026, 0, 15, hour, 0, 0);
+}
+
+function advanceTime(ms: number) {
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
+}
+
+function renderCompanion() {
+  const { container } = render(<PixelCompanion />);
+  const button = screen.getByRole("button", {
+    name: "Say hello to the terminal robot",
+  });
+  return {
+    button,
+    bubble: container.querySelector(".pixel-companion__bubble"),
+    wrapper: container.querySelector(".pixel-companion__wrapper"),
+  };
+}
+
 describe("PixelCompanion", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("renders a button with the Phase 1 accessible name containing the sprite span", () => {
     render(<PixelCompanion />);
 
@@ -58,20 +88,57 @@ describe("PixelCompanion", () => {
     expect(button).toHaveAttribute("data-state", "idle");
   });
 
-  it("cycles speech lines on activation and wraps after the last line", () => {
-    const { container } = render(<PixelCompanion />);
+  it.each([
+    [9, "morning, human."],
+    [13, "afternoon, human."],
+    [19, "evening, human."],
+  ] as const)("greets a first activation at local hour %i with %s", (hour, greeting) => {
+    vi.useFakeTimers();
+    vi.setSystemTime(localTimeAtHour(hour));
 
-    const button = screen.getByRole("button", {
-      name: "Say hello to the terminal robot",
-    });
-    const bubble = container.querySelector(".pixel-companion__bubble");
-    const wrapper = container.querySelector(".pixel-companion__wrapper");
+    const { button, bubble } = renderCompanion();
+
+    fireEvent.click(button);
+    expect(bubble?.textContent).toBe(greeting);
+    expect(button).toHaveAttribute("data-state", "speaking");
+  });
+
+  it("greets again after a 4h idle gap without consuming a generic line", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(localTimeAtHour(9));
+
+    const { button, bubble } = renderCompanion();
+
+    fireEvent.click(button);
+    expect(bubble?.textContent).toBe("morning, human.");
+
+    advanceTime(FOUR_HOURS_MS);
+    fireEvent.click(button);
+    // Exactly 4h later is 13:00 local: arrival again, now afternoon.
+    expect(bubble?.textContent).toBe("afternoon, human.");
+
+    advanceTime(10000);
+    fireEvent.click(button);
+    expect(bubble?.textContent).toBe("hello, world.");
+  });
+
+  it("cycles spaced generic lines after the arrival greeting and wraps", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(localTimeAtHour(9));
+
+    const { button, bubble, wrapper } = renderCompanion();
 
     expect(bubble).not.toBeNull();
     expect(wrapper).not.toBeNull();
     expect(bubble?.textContent).toBe("");
 
+    // The first activation ever is the arrival greeting; it must not shift
+    // the generic cycle below.
+    fireEvent.click(button);
+    expect(bubble?.textContent).toBe("morning, human.");
+
     for (const line of SPEECH_LINES) {
+      advanceTime(10000);
       fireEvent.click(button);
       expect(bubble?.textContent).toBe(line);
       expect(button).toHaveAttribute("data-state", "speaking");
@@ -84,27 +151,68 @@ describe("PixelCompanion", () => {
       expect(wrapper?.querySelector(".pixel-companion__bubble")).toBe(bubble);
     }
 
+    advanceTime(10000);
     fireEvent.click(button);
     expect(bubble?.textContent).toBe(SPEECH_LINES[0]);
     expect(button).toHaveAttribute("data-state", "speaking");
   });
 
+  it("escalates rapid activations, caps, and resets after a spaced gap", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(localTimeAtHour(9));
+
+    const { button, bubble } = renderCompanion();
+
+    fireEvent.click(button);
+    expect(bubble?.textContent).toBe("morning, human.");
+
+    advanceTime(1000);
+    fireEvent.click(button);
+    expect(bubble?.textContent).toBe("boop.");
+
+    advanceTime(1000);
+    fireEvent.click(button);
+    expect(bubble?.textContent).toBe("boop boop.");
+
+    advanceTime(1000);
+    fireEvent.click(button);
+    expect(bubble?.textContent).toBe("okay, that's enough boops.");
+
+    advanceTime(1000);
+    fireEvent.click(button);
+    expect(bubble?.textContent).toBe("okay, that's enough boops.");
+
+    // A ≥10s gap leaves the streak: the next generic line shows (the
+    // greeting and escalations never advanced the generic index)...
+    advanceTime(10000);
+    fireEvent.click(button);
+    expect(bubble?.textContent).toBe("hello, world.");
+
+    // ...and the following rapid activation restarts the escalation.
+    advanceTime(1000);
+    fireEvent.click(button);
+    expect(bubble?.textContent).toBe("boop.");
+  });
+
   it("auto-hides the speech bubble back to idle after the display interval", () => {
     vi.useFakeTimers();
     try {
-      render(<PixelCompanion />);
-
-      const button = screen.getByRole("button", {
-        name: "Say hello to the terminal robot",
-      });
+      const { button, bubble } = renderCompanion();
 
       fireEvent.click(button);
       expect(button).toHaveAttribute("data-state", "speaking");
 
-      act(() => {
-        vi.advanceTimersByTime(3200);
-      });
+      // A rapid re-activation swaps the line in place and restarts the
+      // 3.2s hide timer, so the bubble outlives the first deadline.
+      advanceTime(2000);
+      fireEvent.click(button);
+      expect(bubble?.textContent).toBe("boop.");
+      expect(button).toHaveAttribute("data-state", "speaking");
 
+      advanceTime(2000);
+      expect(button).toHaveAttribute("data-state", "speaking");
+
+      advanceTime(1200);
       expect(button).toHaveAttribute("data-state", "idle");
     } finally {
       vi.useRealTimers();
@@ -120,6 +228,9 @@ describe("PixelCompanion", () => {
   // and its reduced-motion override both select — and that speech still
   // works without any motion.
   it("keeps speech activation working through the reduced-motion DOM hooks", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(localTimeAtHour(9));
+
     const { container } = render(<PixelCompanion />);
 
     const button = screen.getByRole("button", {
@@ -137,14 +248,15 @@ describe("PixelCompanion", () => {
 
     fireEvent.click(button);
 
-    expect(bubble?.textContent).toBe("hello, world.");
+    expect(bubble?.textContent).toBe("morning, human.");
     expect(button).toHaveAttribute("data-state", "speaking");
 
-    // Activation keeps working (and cycling) with every motion hook the
-    // reduced-motion block disables; only the animation is removed.
+    // Activation keeps working with every motion hook the reduced-motion
+    // block disables; only the animation is removed. The clicks here are
+    // sub-second apart, so the second one takes the rapid-streak path.
     fireEvent.click(button);
 
-    expect(bubble?.textContent).toBe("$ whoami");
+    expect(bubble?.textContent).toBe("boop.");
     expect(button).toHaveAttribute("data-state", "speaking");
     expect(wrapper?.parentElement).toBe(button);
   });
