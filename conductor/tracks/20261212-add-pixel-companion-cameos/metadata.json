@@ -2,7 +2,7 @@
   "id": "20261212-add-pixel-companion-cameos",
   "title": "Add pixel companion cameos (404 and footer)",
   "type": "feature",
-  "status": "new",
+  "status": "in_progress",
   "priority": "low",
   "depends_on": ["20261211-add-pixel-companion-hero"],
   "created_at": "2026-12-12T04:42:25Z",
