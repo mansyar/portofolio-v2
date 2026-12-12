@@ -28,4 +28,4 @@
 - [x] **Track: Add looping role rotation to hero TypingEffect** — [20261212-add-looping-role-rotation](./archive/20261212-add-looping-role-rotation/index.md) — feature — low
 - [x] **Track: Add contextual speech lines to pixel companion** — [20261212-add-contextual-speech-lines](./archive/20261212-add-contextual-speech-lines/index.md) — feature — low
 - [x] **Track: Add blog full-text search** — [20261212-add-blog-full-text-search](./archive/20261212-add-blog-full-text-search/index.md) — feature — medium
-- [ ] **Track: Make hero terminal animate like a real terminal session** — [20261212-add-real-terminal-session-animation](./tracks/20261212-add-real-terminal-session-animation/index.md) — feature — medium
+- [~] **Track: Make hero terminal animate like a real terminal session** — [20261212-add-real-terminal-session-animation](./tracks/20261212-add-real-terminal-session-animation/index.md) — feature — medium
