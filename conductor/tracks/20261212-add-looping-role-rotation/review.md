@@ -5,7 +5,7 @@
 - **Branch:** `feat/20261212-add-looping-role-rotation`
 - **Range:** `221a8ce02c8da3d60f53a2130ad98cd41b9aeaeb..b114f42`
 - **Date:** `2026-12-12`
-- **Verdict:** `BLOCK`
+- **Verdict:** `PASS`
 
 ## Summary
 
@@ -19,6 +19,31 @@ ghost box is 752px at `lg` font sizes and overflows the hero column by
 the section at 360px — reclassified Medium to High. F2 (loop restarts on
 inline-array identity changes) is Medium; F3-F5 are Low. `review.strict` is
 true, so all five findings go to fix phase R1; no deferrals.
+
+## Round 2 (delta re-review)
+
+Fix phase R1 (squash checkpoint `d4b386c`, evidence
+`verification/phase-R1.md`) addressed all round-1 findings. The delta
+re-review (fresh reviewer delegate, round 2) confirmed every finding
+resolved at the root with no regressions and no new findings:
+
+- **F1 resolved** — hero role span cascade `text-2xl md:text-5xl
+  lg:text-[2.625rem] xl:text-[3.5rem]` (`src/routes/index.tsx:50`); primary
+  CDP re-measurement: ghost fits the column at 1024/1280/1440px and does not
+  clip at 360px.
+- **F2 resolved** — loop effect keys on a content-derived phrases key and
+  reads phrases via ref; equal-content rerender regression test passes;
+  changed phrases still restart correctly.
+- **F3 resolved** — wiring assertions are anchored regexes tying
+  `aria-hidden` wrappers to exact phrases/speeds and the sr-only span to
+  inside the `h1`.
+- **F4 resolved** — `useSyncExternalStore` over `matchMedia` (server snapshot
+  `false`, stable subscribe/snapshot); comment corrected.
+- **F5 resolved** — terminal `TypingEffect` wrapped in `aria-hidden="true"`.
+
+Verification re-run by the primary on the R1 tree (`phase-R1.md` Primary
+verification): type-check, lint, format:check, test (332/332), build — all
+pass. Verdict: **PASS**.
 
 ## Verification
 
@@ -129,10 +154,11 @@ final diff stays within the union of phase Touches.
 
 ## Doc sync
 
-`pending` — pre-review doc sync was `none`; post-review sync runs after R1.
+`none` — R1 changed hero role sizing and ARIA/internal mechanics only; the `product-guidelines.md` Typing effect line remains accurate, and no spec/product/tech-stack updates were needed. Pre-review doc sync (§6) was also `none`.
 
 ## History
 
 | Round | Verdict | Critical | High | Medium | Low | Fixed |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | BLOCK | 0 | 1 | 1 | 3 | 0 (R1 planned) |
+| 1 | BLOCK | 0 | 1 | 1 | 3 | 5 in R1 (`d4b386c`) |
+| 2 | PASS | 0 | 0 | 0 | 0 | — |
