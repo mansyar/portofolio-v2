@@ -114,8 +114,10 @@ dependencies added; no files outside Touches.
 
 ## Doc sync
 
-`pending` — pre-review check found no companion inventory in product/tech
-docs; final `updated`/`none` recorded after review fixes.
+`none` — post-review check confirms no companion inventory exists in
+`conductor/product.md`, `tech-stack.md`, or `product-guidelines.md` (only
+unrelated robots.txt/typing-effect mentions), so no project-doc updates were
+required. No code changed by this sync, so prior verification stands.
 
 ## History
 
