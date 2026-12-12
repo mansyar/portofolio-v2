@@ -52,3 +52,10 @@ Verification command run exactly as specified: `pnpm type-check && pnpm lint && 
 - `format:check` was re-run after this evidence file was written; result recorded in the phase report (the evidence commit follows that re-run).
 - Test count delta 677 → 678 is exactly the one new absent-matchMedia contract test. No test was deleted; the four sonner loading tests were reworked in place and strengthened (post-settle rendered text, onSuccess/onError end-state, non-Error rejection reaching the `String(err)` fallback on settle).
 - The 21 lint warnings / 1 info (biome.json schema version) are pre-existing at base and unchanged (same counts as Phase 1/2 evidence); none are in the touched files.
+
+## Primary verification (orchestrator)
+
+- Re-ran independently at `e0b8742`: type-check clean; lint/format clean (21 pre-existing warnings / 1 info); `pnpm test:coverage` exit 0 with Lines 62.14% (2185/3516), Functions 50.51% (486/962) — identical to delegate numbers, above both the 55/42 spec floor and the ratcheted 59/47 config floor.
+- Manual guard checks (phase_guard.py absent from repo): tree clean; diff vs `db749cd` is exactly the two hook test files + `use-media-query.ts` + this evidence file (all inside Phase 3 Touches); production change limited to the F5 guard.
+- F5 guard decision and rationale reviewed and accepted; F4 settle-lifecycle rework accepted (no manual callback invocation remains as lifecycle driver).
+- Accepted: deviations as documented above (one format fix-up commit).
