@@ -61,3 +61,13 @@ No binaries were produced; nothing was written under `.conductor/evidence/`.
 - Reduced-motion detection starts as `false` and syncs from `matchMedia` in an effect, so SSR markup matches the first client render (no hydration mismatch). The loop effect's cleanup cancels the one mount-time timer scheduled before the sync lands.
 - `.typing-effect--loop .typing-text` disables the CSS reveal animation in loop mode so it cannot fight the JS-sliced text; single mode keeps the original animation declarations byte-identical.
 - Lint warnings (21) are pre-existing project debt (non-accessibility `warn` rules); none are in the touched files.
+
+## Primary verification
+
+Independent primary run after the delegate report, on the final phase tree (head `13ab6c3`):
+
+| Layer | Command | Exit | Summary |
+| --- | --- | --- | --- |
+| static+unit | `pnpm type-check && pnpm lint && pnpm format:check && pnpm test` | 0 | tsc clean; Biome 21 pre-existing warnings, 0 errors; format check passed; Vitest 64 files / 328 tests passed |
+
+State guard (`phase_guard.py`) reported `ok: true`, clean working tree, no state/secret violations, `can_squash: true`. Changed files are exactly the Phase 1 `Touches` list (plus this evidence file). Deviations reviewed and accepted: the test file was created new within `Touches` (none existed at the phase base), and `text` became optional to support loop-only callers.

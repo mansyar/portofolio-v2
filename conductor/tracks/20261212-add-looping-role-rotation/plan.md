@@ -18,18 +18,15 @@
   `src/components/ui/__tests__/typing-effect.test.tsx`,
   `conductor/tracks/20261212-add-looping-role-rotation/verification/phase-1.md`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P1.T1: Loop state machine** — covers: FR-1, FR-6 — add optional `phrases`, `pauseMs` (default ~2000), and `eraseSpeed` (default ~35) props; when `phrases` has >1 entries, drive typing with timers (type at `speed`, hold `pauseMs`, erase at `eraseSpeed`, advance, wrap), clean up all timers on unmount, and leave the single-`text` CSS reveal path untouched for backward compatibility
-- [ ] **P1.T2: Ghost sizing and reduced motion** — covers: FR-4, FR-5 — size the ghost/reserved width from the longest phrase in loop mode (from `text` in single mode), keep the cursor blink in loop mode, and render the first phrase statically with no timers/cursor under `prefers-reduced-motion` (CSS media query and/or matchMedia, consistent with the existing component behavior)
-- [ ] **P1.T3: Engine tests** — covers: FR-7 — add/extend `typing-effect.test.tsx` with fake timers: character progression at type speed, pause hold, erase at erase speed, wrap to first phrase, single-mode backward compatibility, and reduced-motion static rendering (no advancing timers)
-
-<!--
-The primary appends after acceptance:
 **Result:** verified
-**Checkpoint:** <short-sha>
+**Checkpoint:** d9266b0
 **Evidence:** conductor/tracks/20261212-add-looping-role-rotation/verification/phase-1.md
--->
+
+- [x] **P1.T1: Loop state machine** — covers: FR-1, FR-6 — add optional `phrases`, `pauseMs` (default ~2000), and `eraseSpeed` (default ~35) props; when `phrases` has >1 entries, drive typing with timers (type at `speed`, hold `pauseMs`, erase at `eraseSpeed`, advance, wrap), clean up all timers on unmount, and leave the single-`text` CSS reveal path untouched for backward compatibility
+- [x] **P1.T2: Ghost sizing and reduced motion** — covers: FR-4, FR-5 — size the ghost/reserved width from the longest phrase in loop mode (from `text` in single mode), keep the cursor blink in loop mode, and render the first phrase statically with no timers/cursor under `prefers-reduced-motion` (CSS media query and/or matchMedia, consistent with the existing component behavior)
+- [x] **P1.T3: Engine tests** — covers: FR-7 — add/extend `typing-effect.test.tsx` with fake timers: character progression at type speed, pause hold, erase at erase speed, wrap to first phrase, single-mode backward compatibility, and reduced-motion static rendering (no advancing timers)
 
 ## Phase 2: Hero and terminal wiring
 
