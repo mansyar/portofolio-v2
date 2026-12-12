@@ -1,6 +1,6 @@
 # Add wrapper hop reaction to pixel companion — Implementation Plan
 
-> **Branch:** `feat/20261212-add-wrapper-hop-reaction`
+> **Branch:** `t3/add-wrapper-hop-reaction`
 > **Base:** `main` @ `dca9185c0ffe2bd93b45c877fe6804302cc4605a`
 >
 > Phase states are `pending`, `in_progress`, `verified`, `failed`, or `blocked`.
