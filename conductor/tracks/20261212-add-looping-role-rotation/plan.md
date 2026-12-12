@@ -37,7 +37,7 @@
 - **Touches:** `src/routes/index.tsx`, `src/components/ui/__tests__/typing-effect.test.tsx`,
   `conductor/tracks/20261212-add-looping-role-rotation/verification/phase-2.md`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm build`
-- **Status:** pending
+- **Status:** in_progress
 
 - [ ] **P2.T1: Hero and terminal wiring** — covers: FR-2, FR-3 — in `src/routes/index.tsx`, pass the h1 role rotation (`DevOps Engineer`, `Full-Stack Developer`, `Creative Technologist`) with `aria-hidden` on the animated span plus an `sr-only` span carrying the full role list, and pass the terminal command cycle (`cat me.ts`, `ls projects`, `whoami`) at its current speed; the static `CodeBlock` is unchanged
 - [ ] **P2.T2: Wiring tests and final verification** — covers: FR-7 — extend route/component tests for the sr-only role list and terminal phrase cycling hooks, then run the full Phase 2 Verification including build and record results in phase evidence
