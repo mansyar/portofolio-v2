@@ -59,11 +59,11 @@
 - **Covers:** AC-9, NFR-1, NFR-2, NFR-3, NFR-4
 - **Touches:** `docs/PROGRESS.md`, `conductor/tracks/20261212-add-cmdk-command-palette/verification/`
 - **Verification:** `pnpm test:coverage && pnpm build && pnpm lint`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P3.T1: Full gate run** — covers: NFR-2, NFR-3
-  - [ ] **P3.T1.1: `pnpm test:coverage` above the 40/30 floor, `pnpm build`, `pnpm typecheck`, lint with no new findings over baseline**
-- [ ] **P3.T2: Manual walks** — covers: NFR-1, NFR-4, AC-9
-  - [ ] **P3.T2.1: Keyboard-only open→navigate→close; dark/light contrast; mobile button; admin inert; reduced-motion spot-check — recorded in `verification/phase-3.md`**
-- [ ] **P3.T3: PROGRESS update** — covers: NFR-4
-  - [ ] **P3.T3.1: Mark Phase 11-lite shipped in `docs/PROGRESS.md` (remaining Phase 11 items stay listed)**
+- [x] **P3.T1: Full gate run** — covers: NFR-2, NFR-3 ← verified (phase-3.md)
+  - [x] **P3.T1.1: `pnpm test:coverage` above the 40/30 floor, `pnpm build`, `pnpm typecheck`, lint with no new findings over baseline**
+- [x] **P3.T2: Manual walks** — covers: NFR-1, NFR-4, AC-9 ← verified (phase-3.md)
+  - [x] **P3.T2.1: Keyboard-only open→navigate→close; dark/light contrast; mobile button; admin inert; reduced-motion spot-check — recorded in `verification/phase-3.md`**
+- [x] **P3.T3: PROGRESS update** — covers: NFR-4 ← verified (phase-3.md)
+  - [x] **P3.T3.1: Mark Phase 11-lite shipped in `docs/PROGRESS.md` (remaining Phase 11 items stay listed)**
