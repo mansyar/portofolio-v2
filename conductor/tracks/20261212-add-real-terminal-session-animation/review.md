@@ -5,7 +5,7 @@
 - **Branch:** `feat/20261212-add-real-terminal-session-animation`
 - **Range:** `7c270aa710aca1ac123bb640eaf43e14658a64e1..91c5eee7a7516503d97dbe61f2c9038396d6aa91`
 - **Date:** `2026-12-12`
-- **Verdict:** `PASS WITH FINDINGS`
+- **Verdict:** `PASS` (Round 2 delta re-review: all F1–F5 resolved, no new findings; see Round 2 section)
 
 ## Summary
 
@@ -113,12 +113,27 @@ Phase 1 only. All tasks P1.T1–P1.T3 marked `[x]` with Result/Checkpoint/Eviden
 
 - <none — strict mode: all findings F1–F5 are fixed in Phase R1>
 
+## Round 2 — delta re-review of Phase R1 fixes
+
+Fresh read-only reviewer (delta scope only: `91c5eee..000d5d1`). Verdict: **PASS**.
+
+| Finding | Status | Evidence |
+| --- | --- | --- |
+| F1 | resolved | `projects: {id,title}[]` prop (`TerminalSession.tsx:26-28`), lines keyed by `project.id` (95-99), `project._id` threaded at `index.tsx:38`; duplicate-titles test asserts both lines render with no "same key" `console.error` (`TerminalSession.test.tsx:128-156`); source-pin updated, strengthened not weakened. |
+| F2 | resolved | Global media block (`TerminalSession.css:58-62`) now holds only the cursor rule; `.terminal-session--reduced` auto-height rule retained (49-52); CSS pin slices the media block and asserts no viewport `height: auto` there (`TerminalSession.test.tsx:298-299`). |
+| F3 | resolved | `(FR-8)` → `(NFR-1)` at `index.tsx:33`, token only. |
+| F4 | resolved | All four constants value-pinned (`TerminalSession.test.tsx:63-68`): 50 / 350 / 1600 / 3500. |
+| F5 | resolved | Output-line truncation rule pinned (`TerminalSession.test.tsx:289-291`) matching `TerminalSession.css:22-27`. |
+
+New findings: none. The added animated fewer/zero `ls` tests close the AC-3 partial from Round 1. Checks: the primary independently ran the full chain at `000d5d1` (type-check/lint/format/test 379/build all exit 0 — see `verification/phase-R1.md` Primary verification); the reviewer re-ran the two touched test files green. Post-review doc sync is docs-only, so no verification layers were affected (addendum in `verification/integrated.md`).
+
 ## Doc sync
 
-`pending` — post-review sync updates `product-guidelines.md` component inventory (typing-effect row) to reflect `TerminalSession`, or records `none` if the reviewer of the fix delta disagrees; see implement §7.5.
+`updated` — `conductor/product-guidelines.md` interaction-pattern inventory corrected: the Typing effect row now reads "Hero heading only … (hero terminal animation lives in `TerminalSession.tsx`)". No other docs described the old terminal carousel. See implement §7.5.
 
 ## History
 
 | Round | Verdict | Critical | High | Medium | Low | Fixed |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | PASS WITH FINDINGS | 0 | 0 | 2 | 3 | 0 (Phase R1 appended) |
+| 2 | PASS | 0 | 0 | 0 | 0 | 5 (F1–F5 resolved in Phase R1, checkpoint `000d5d1`) |
