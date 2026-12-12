@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { CompanionChatPanel } from "./CompanionChatPanel";
 import "./PixelCompanion.css";
 
 /**
@@ -13,7 +14,10 @@ import "./PixelCompanion.css";
  * an escalation line when they come rapidly — in the speech bubble, which
  * then auto-hides after a few seconds; the CSS walk timeline is unaffected
  * by speech. Sprite and bubble share an inner wrapper so the speaking hop
- * moves them together and the bubble tail gap never changes.
+ * moves them together and the bubble tail gap never changes. The `hero`
+ * variant replaces that bubble: activation toggles the deterministic Q&A
+ * panel (`CompanionChatPanel`), seeded with the arrival greeting; the
+ * `lost` variant keeps the speech bubble exactly as before.
  *
  * Cameo variants reuse the same sprite (idle/blink frames only, stationary):
  * `lost` is the interactive 404 robot speaking from the lost-page generic
@@ -91,7 +95,8 @@ export function seasonForDate(date: Date): PixelCompanionPalette {
   return "base";
 }
 
-function arrivalGreeting(timestamp: number): string {
+/** Arrival greeting by local hour; also seeds the hero Q&A panel on open. */
+export function arrivalGreeting(timestamp: number): string {
   const hour = new Date(timestamp).getHours();
   if (hour < 12) {
     return "morning, human.";
@@ -117,10 +122,21 @@ function InteractivePixelCompanion({
   palette: PixelCompanionPalette;
 }) {
   const [speech, setSpeech] = useState<string | null>(null);
+  const [isPanelOpen, setIsPanelOpen] = useState(false);
+  const [panelSeed, setPanelSeed] = useState<string | null>(null);
   const lineIndexRef = useRef(-1);
   const lastActivationRef = useRef<number | null>(null);
   const streakPositionRef = useRef(0);
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const panelId = useId();
+
+  const isLost = variant === "lost";
+
+  const closePanel = useCallback(() => {
+    setIsPanelOpen(false);
+    triggerRef.current?.focus();
+  }, []);
 
   const clearHideTimer = () => {
     if (hideTimerRef.current !== null) {
@@ -139,6 +155,17 @@ function InteractivePixelCompanion({
   }, []);
 
   const handleActivate = () => {
+    if (!isLost) {
+      // Hero: toggle the Q&A panel (seeded fresh with the arrival greeting
+      // on every open); closing returns focus to this trigger button.
+      if (isPanelOpen) {
+        closePanel();
+      } else {
+        setPanelSeed(arrivalGreeting(Date.now()));
+        setIsPanelOpen(true);
+      }
+      return;
+    }
     clearHideTimer();
     const now = Date.now();
     const lastActivation = lastActivationRef.current;
@@ -178,30 +205,38 @@ function InteractivePixelCompanion({
     }, SPEECH_HIDE_MS);
   };
 
-  const isLost = variant === "lost";
-
   return (
-    <button
-      type="button"
-      className={
-        isLost
-          ? "pixel-companion pixel-companion--lost pixel-companion--stationary"
-          : "pixel-companion"
-      }
-      data-state={speech ? "speaking" : "idle"}
-      data-palette={palette}
-      aria-label={
-        isLost ? "Say hello to the lost terminal robot" : "Say hello to the terminal robot"
-      }
-      onClick={handleActivate}
-    >
-      <span className="pixel-companion__wrapper">
-        <span className="pixel-companion__bubble" aria-live="polite">
-          {speech ?? ""}
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        className={
+          isLost
+            ? "pixel-companion pixel-companion--lost pixel-companion--stationary"
+            : "pixel-companion"
+        }
+        data-state={speech ? "speaking" : "idle"}
+        data-palette={palette}
+        aria-label={
+          isLost ? "Say hello to the lost terminal robot" : "Say hello to the terminal robot"
+        }
+        aria-expanded={isLost ? undefined : isPanelOpen}
+        aria-controls={isLost ? undefined : panelId}
+        onClick={handleActivate}
+      >
+        <span className="pixel-companion__wrapper">
+          {isLost ? (
+            <span className="pixel-companion__bubble" aria-live="polite">
+              {speech ?? ""}
+            </span>
+          ) : null}
+          <span className="pixel-companion__sprite" aria-hidden="true" />
         </span>
-        <span className="pixel-companion__sprite" aria-hidden="true" />
-      </span>
-    </button>
+      </button>
+      {!isLost && isPanelOpen && panelSeed !== null ? (
+        <CompanionChatPanel id={panelId} seed={panelSeed} onClose={closePanel} />
+      ) : null}
+    </>
   );
 }
 
