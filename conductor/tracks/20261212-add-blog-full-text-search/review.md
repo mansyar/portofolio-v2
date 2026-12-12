@@ -5,7 +5,7 @@
 - **Branch:** `feat/20261212-add-blog-full-text-search`
 - **Range:** `c1fa97de2c9c7a73383bd69b4a279f3c077df1ba..HEAD` (code review excluding `conductor/`; large-diff strategy: Phase 1 `8e9aa7b..971d10f`, Phase 2 `28cb4e4..52bc617`, integration `8e9aa7b..879bff0`)
 - **Date:** 2026-12-12
-- **Verdict:** PASS WITH FINDINGS (round 1; strict mode — all findings fixed in Phase R1 before PR)
+- **Verdict:** PASS (round 1 PASS WITH FINDINGS; under `review.strict` on, all four Medium findings were fixed in Phase R1 and the delta re-review returned PASS with zero findings)
 
 ## Summary
 
@@ -98,6 +98,46 @@ None deferred. `review.strict` is on: F1–F4 are all fixed in Phase R1 before t
 |---|---|---|---|---|---|---|
 | 1 | PASS WITH FINDINGS | 0 | 0 | 4 | 0 | — (Phase R1 appended) |
 
+## Findings resolution (round 2 — delta re-review PASS)
+
+- **F1 resolved.** `BlogSearchInput.tsx:104` now `size-11` (44×44px border box) with
+  `-my-1.5 -mr-2`; negative margins shrink only the margin box in the flex row, not
+  the hit area, and nothing clips it (no `overflow:hidden`; `px-4`/`py-3` absorb the
+  offsets). Test `blog-content.test.tsx:347-355` asserts `size-11`, fails pre-fix.
+- **F2 resolved.** Visible `<label className="input-label" htmlFor={inputId}>` above
+  the wrapper (`BlogSearchInput.tsx:82`), `id` kept on the input (`:90`), placeholder
+  demoted to a hint (`:94`). `ui/input.css` side-effect import (`:6`) genuinely styles
+  the label on `/blog` (tokens from `variables.css`, loaded globally by
+  `__root__.tsx:7-8`); the post-fix build contains exactly one `.input-label` rule.
+  Test `blog-content.test.tsx:331-345` asserts tag/class/visibility/association;
+  fails pre-fix.
+- **F3 resolved.** Latest `commitSearch` held in `commitSearchRef` (`:62-63`, the
+  `typing-effect.tsx:66-67` precedent); the debounce timer (`:69`) invokes
+  `commitSearchRef.current(nextValue)` so category/tag/query are read at fire time
+  while typed text is preserved. Clear path (`:72-76`) and unmount cleanup
+  (`:41-46`) still clear the timer. Test `blog-content.test.tsx:357-376` types,
+  rerenders mid-debounce, asserts one page-1 navigation with the new filters;
+  fails pre-fix.
+- **F4 resolved.** `convex/__tests__/blog.listPublished.test.ts:564-581` pins NFR-2
+  (tag-named "convex" post does not match query "convex");
+  `:583-598` pins NFR-3 (`"x".repeat(10000)` returns the empty shape without
+  throwing). No `convex/blog.ts` change needed — the negatives already held.
+
+Delta reviewed: exactly 3 files / 94 insertions / 4 deletions (`581508f..HEAD`
+excluding `conductor/`). The CSS side-effect import matches the established
+pattern (`ui/input.tsx:4`, `typing-effect.tsx:2`) and has no other visual effect
+on `/blog`. No regressions; suite 358 → 363 tests, gate green at `90b2e55`
+(`verification/phase-R1.md`).
+
 ## Doc sync
 
-pending
+- `conductor/product.md`: the Open Questions bullet "Blog full-text search:
+  deferred" is stale — updated in the completion commit to the resolved note
+  (matching the content-freshness resolved-bullet pattern).
+- `conductor/code_styleguides/`: verified current against the diff — no sync needed.
+- README: no change (post-filter feature, no setup/build surface).
+
+## History
+
+- Round 1: PASS WITH FINDINGS (4 Medium, 0 Critical/High). Strict mode → Phase R1 fixes.
+- Round 2 (delta re-review): PASS, zero findings. F1–F4 resolved.

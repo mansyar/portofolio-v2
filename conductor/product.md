@@ -153,8 +153,11 @@ conflict, quality wins — but a constraint is never a reason to refuse a change
 
 - **Internationalization:** deferred. No decision on whether the site will ever be
   localized; if it is, content authoring and the CMS schema would both need changes.
-- **Blog full-text search:** deferred. Category and tag filtering is currently
-  sufficient; the trigger for revisiting is unclear.
+- **Blog full-text search:** resolved by track
+  `20261212-add-blog-full-text-search` — tokenized AND-text search over published
+  post title, excerpt, and content via `?q=` on `/blog`, composing with category
+  and tag filters and showing an exact match count. Tag names and drafts/future-
+  dated posts stay excluded.
 - **Roadmap prioritization:** Phases 6–12 in `docs/PROGRESS.md` have not been
   reconciled into a committed backlog; which of them are real is unresolved.
 - **Content freshness mechanism:** resolved by track
