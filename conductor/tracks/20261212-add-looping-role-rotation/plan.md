@@ -59,10 +59,14 @@ Review fixes are appended by `conductor-review` as:
 - **Covers:** F1, F2, F3, F4, F5
 - **Touches:** `src/routes/index.tsx`, `src/components/ui/typing-effect.tsx`, `src/components/ui/__tests__/typing-effect.test.tsx`, `conductor/tracks/20261212-add-looping-role-rotation/verification/phase-R1.md`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm build` (F1 additionally verified by primary CDP layout re-measurement)
-- **Status:** in_progress
+- **Status:** verified
 
-- [ ] **R1.T1: Fit hero role ghost inside its column (F1)** - covers: F1 - give the hero orange role span a responsive font-size cascade so the longest-phrase ghost fits the column at 360/1024/1280/1440 without clipping or terminal overlap (starting point `text-2xl md:text-5xl lg:text-[2.625rem] xl:text-[3.5rem]`); phrases and name sizes unchanged
-- [ ] **R1.T2: Content-stable loop effect (F2)** - covers: F2 - stabilize the loop effect by phrases content (joined key + ref, or memoized normalization) so a new array with identical contents does not restart the cycle; add a rerender test proving mid-cycle continuation
-- [ ] **R1.T3: Reduced-motion first-paint sync (F4)** - covers: F4 - back `usePrefersReducedMotion` with `useSyncExternalStore` + `matchMedia` (server snapshot `false`) and correct the inaccurate comment
-- [ ] **R1.T4: Terminal aria-hidden wrapper (F5)** - covers: F5 - wrap the terminal `TypingEffect` in `aria-hidden="true"` like the hero span; assert it in tests
-- [ ] **R1.T5: Scoped route wiring assertions (F3)** - covers: F3 - replace file-global substring assertions with structurally scoped ones (aria-hidden wrapper around hero TypingEffect, sr-only span inside h1, per-element speeds, terminal aria-hidden)
+**Result:** verified
+**Checkpoint:** d4b386c
+**Evidence:** conductor/tracks/20261212-add-looping-role-rotation/verification/phase-R1.md
+
+- [x] **R1.T1: Fit hero role ghost inside its column (F1)** - covers: F1 - give the hero orange role span a responsive font-size cascade so the longest-phrase ghost fits the column at 360/1024/1280/1440 without clipping or terminal overlap (starting point `text-2xl md:text-5xl lg:text-[2.625rem] xl:text-[3.5rem]`); phrases and name sizes unchanged
+- [x] **R1.T2: Content-stable loop effect (F2)** - covers: F2 - stabilize the loop effect by phrases content (joined key + ref, or memoized normalization) so a new array with identical contents does not restart the cycle; add a rerender test proving mid-cycle continuation
+- [x] **R1.T3: Reduced-motion first-paint sync (F4)** - covers: F4 - back `usePrefersReducedMotion` with `useSyncExternalStore` + `matchMedia` (server snapshot `false`) and correct the inaccurate comment
+- [x] **R1.T4: Terminal aria-hidden wrapper (F5)** - covers: F5 - wrap the terminal `TypingEffect` in `aria-hidden="true"` like the hero span; assert it in tests
+- [x] **R1.T5: Scoped route wiring assertions (F3)** - covers: F3 - replace file-global substring assertions with structurally scoped ones (aria-hidden wrapper around hero TypingEffect, sr-only span inside h1, per-element speeds, terminal aria-hidden)
