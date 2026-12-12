@@ -1,6 +1,6 @@
 # Conductor Roadmap
 
-<!-- next-rm-id: 20 -->
+<!-- next-rm-id: 21 -->
 
 > Planned and future work. The roadmap stores **intent** — ordering, priority,
 > and dependencies — not live state. `conductor-status` joins every entry whose
@@ -29,6 +29,7 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
+| RM-20 | Remove dead tests and harden determinism: delete helpers.test.ts, setSystemTime in freshness tests, shared fake-timer helper | chore | low | — | — | user |
 
 ## Dropped
 
