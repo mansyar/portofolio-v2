@@ -17,10 +17,14 @@
   `src/components/features/home/PixelCompanion.css`,
   `conductor/tracks/20261212-add-wrapper-hop-reaction/verification/phase-1.md`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P1.T1: DOM wrapper restructure** — covers: FR-1 — introduce an inner wrapper span inside the button containing both the bubble and sprite spans in `PixelCompanion.tsx`; retarget the bubble's absolute positioning ancestor to the wrapper in `PixelCompanion.css` with identical resting geometry (wrapper fills the button's content box: no padding, same 48×60 footprint)
-- [ ] **P1.T2: Hop keyframes and speaking selector** — covers: FR-2, FR-3 — add stepped double-bounce hop keyframes (~6px, ~320ms, iteration 1) applied to the wrapper under `.pixel-companion[data-state="speaking"]`; verify by diff that the button walk-position animation and sprite bob/frame-timeline rules are unchanged
+- [x] **P1.T1: DOM wrapper restructure** — covers: FR-1 — introduce an inner wrapper span inside the button containing both the bubble and sprite spans in `PixelCompanion.tsx`; retarget the bubble's absolute positioning ancestor to the wrapper in `PixelCompanion.css` with identical resting geometry (wrapper fills the button's content box: no padding, same 48×60 footprint)
+- [x] **P1.T2: Hop keyframes and speaking selector** — covers: FR-2, FR-3 — add stepped double-bounce hop keyframes (~6px, ~320ms, iteration 1) applied to the wrapper under `.pixel-companion[data-state="speaking"]`; verify by diff that the button walk-position animation and sprite bob/frame-timeline rules are unchanged
+
+**Result:** verified
+**Checkpoint:** 099447f
+**Evidence:** conductor/tracks/20261212-add-wrapper-hop-reaction/verification/phase-1.md
 
 <!--
 The primary appends after acceptance:
