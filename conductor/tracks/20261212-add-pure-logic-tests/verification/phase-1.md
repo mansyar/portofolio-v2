@@ -1,46 +1,84 @@
-# Phase 1 Verification — Sanitize + Validation Tests
+# Phase 1 Verification — Sanitize & Validation Pure-Logic Tests
 
-- **Track:** `20261212-add-pure-logic-tests`
-- **Phase:** 1 (P1.T1 sanitize, P1.T2 validation)
-- **Date:** 2026-12-12
-- **Branch:** `chore/20261212-add-pure-logic-tests`
-- **Base:** `c48fc9d012ac5ef0fd9a9af1fbd00f9e27847fa4`
-- **Head (code):** `59a47ddda244d65615a9132b42b35b49abd41239`
-- **Result:** PASS (verification command exit 0)
+Track: `20261212-add-pure-logic-tests` · Phase 1 of 3
+Branch: `chore/20261212-add-pure-logic-tests` (base `c48fc9d`)
+Worktree: `C:\Users\Ansyar\.t3\worktrees\portofolio-v2\t3-9a7eb9ac-74730eeeda44fbb6`
 
-## Commits
+## Deliverables
 
-| Task | Commit | Files |
-|------|--------|-------|
-| P1.T1 | `24e705c397c9fcac17d579359c91e8d30b746f97` | `src/lib/__tests__/sanitize.test.ts` |
-| P1.T2 | `59a47ddda244d65615a9132b42b35b49abd41239` | `convex/__tests__/validation.test.ts` |
+- `src/lib/__tests__/sanitize.test.ts` — pins the `sanitizeHtml` allow/block
+  contract: allowed tags/attrs/schemes survive; `script`, `style`, `iframe`,
+  `object`, `embed`, `form`, `input`, `select`, `textarea`, `button` removed
+  with the probed content handling; event handlers, `style`/`data-*`/`srcset`/
+  `ping` attrs stripped; `javascript:`/`vbscript:`/`data:` link targets and
+  `javascript:` image sources stripped (incl. cased, spaced, and
+  entity-encoded forms); entity decoding, whitespace preservation, and
+  malformed/empty/nullish input handled without throwing.
+- `convex/__tests__/validation.test.ts` — pins every export of
+  `convex/lib/validation.ts` with accept and reject cases: exact
+  `ALLOWED_MIME_TYPES` contents/order, `isAllowedMimeType` accept-all-listed /
+  reject-unlisted / reject-near-miss (case, whitespace, parameters, `image/jpg`
+  alias), the `MAX_FILE_SIZE` / `MAX_FILE_SIZE_MB` 10 MB cap consistency, and
+  `formatFileSize` boundaries (0 B, 1023 B / 1 KB edge, MB at the cap, GB).
 
-## Commands
+No production code was changed (spec FR-6 / AC-6: tests-only diff; no genuine
+bug in the pinned contract was exposed).
 
-| Command | Attempt | Result |
-|---------|---------|--------|
-| `pnpm test src/lib/__tests__/sanitize.test.ts convex/__tests__/validation.test.ts` | 1 | FAIL 1/44 — `data:text/html` in `<img src>` is retained by the current config; case removed rather than pinned (see Notes) |
-| `pnpm test src/lib/__tests__/sanitize.test.ts convex/__tests__/validation.test.ts` | 2 | PASS 44/44 |
-| `pnpm type-check && pnpm lint && pnpm format:check && pnpm test` | 1 | FAIL exit 1 at lint — 2 format errors: quote style in `sanitize.test.ts` and a scratch probe file (see Notes) |
-| `pnpm type-check && pnpm lint && pnpm format:check && pnpm test` | 2 | PASS exit 0 — `tsc` clean; Biome 0 errors (21 pre-existing warnings in unrelated files); format clean; Vitest 73 files / 617 tests passed |
+## Commands run (exact, in the worktree above)
 
-## Acceptance Criteria
+### Targeted suites
 
-| AC | Criterion | Evidence | Result |
-|----|-----------|----------|--------|
-| AC-1 (P1.T1) | `sanitizeHtml` allow/strip contract pinned: allowed markup + safe schemes retained; script/style/iframe/form/svg/math/event-handler/`javascript:`/other dangerous schemes stripped; malformed/empty/nullish input handled without throwing | `src/lib/__tests__/sanitize.test.ts` (35 tests) | PASS |
-| AC-2 (P1.T2) | Media validation pinned: exact MIME allowlist, exact-match accept/reject boundaries, size constants (`MAX_FILE_SIZE`, `MAX_FILE_SIZE_MB`) and agreement, `formatFileSize` B/KB/MB/GB boundaries and rounding | `convex/__tests__/validation.test.ts` | PASS |
+```
+pnpm exec vitest run src/lib/__tests__/sanitize.test.ts convex/__tests__/validation.test.ts
+→ Test Files  2 passed (2)
+→ Tests       48 passed (48)
+→ EXIT:0
+```
 
-Combined targeted run: 44/44 tests passed. Full suite: 617/617 passed.
+### Full verification (briefed chain)
 
-## Deviations
+```
+pnpm type-check && pnpm lint && pnpm format:check && pnpm test
+```
 
-None. Only the two in-scope test files and this evidence file were changed. No production code was modified and no FR-6 fix was required.
+Results (single chained run, `FINAL_EXIT:0`):
 
-## Notes
+- `pnpm type-check` → `$ tsc --noEmit`, no diagnostics, exit 0.
+- `pnpm lint` → `$ biome check .` → `Checked 227 files`, `Found 21 warnings.`,
+  `Found 1 info.`, exit 0. All 21 warnings are pre-existing in untouched files
+  (e.g. `convex/blog.ts`, `convex/projects.ts`, `noArrayIndexKey` in existing
+  components/routes); none are in the new test files. The 1 info is the
+  pre-existing biome.json schema-version notice (2.6.2 vs CLI 2.6.10).
+- `pnpm format:check` → same `biome check .` run as lint (identical script),
+  `Found 21 warnings. Found 1 info.`, exit 0.
+- `pnpm test` → `Test Files  73 passed (73)`, `Tests  617 passed (617)`,
+  Duration 94.91s, exit 0.
 
-- **`data:text/html` in `<img src>` finding:** the current DOMPurify configuration retains a `data:text/html` URI when used as an `<img src>` (inert in that context; the navigable `<a href>` case is stripped). This retention is deliberately **not** pinned as contract, and production behaviour was not changed in this tests-only phase. Recommend the primary file an issue or decide at the Dependabot #25 review (`isomorphic-dompurify` 2→4).
-- **Assertion style:** sanitize assertions are security-outcome based (`toContain` / `not.toContain`) rather than exact-serialisation snapshots, except for simple passthroughs — this de-risks the upcoming 2→4 upgrade. The rationale is recorded in the `sanitize.test.ts` file header.
-- **Untested out-of-domain inputs (deliberate):** `formatFileSize` negative / ≥1 TiB / `NaN` inputs are not pinned or fixed — the sole caller passes an `ArrayBuffer` `byteLength` and `MAX_FILE_SIZE`, so these are outside the function's contract. Truthy non-string runtime input to `sanitizeHtml` is likewise outside its `string` contract and untested; falsy nullish input is covered.
-- **Scratch probe file:** a probe test (`src/lib/__tests__/probe-sanitize.test.ts`, used during exploration) was present during the first full-verification attempt and failed the format check. It was not tracked by git and was absent by the re-run; it is not part of this change.
-- Lint's 21 warnings and the Biome schema-version info notice are pre-existing in unrelated files; there are 0 errors.
+Scoped biome on the two new files was also clean:
+`Checked 2 files in 40ms. No fixes applied.` (exit 0).
+
+Retry loop: no failures in the new suites or the full chain; zero fix retries
+were needed after the full run.
+
+## Notes / findings for the primary
+
+- The brief's validator list (slug/email/URL/tags/required strings) does not
+  exist in `convex/lib/validation.ts`; the module exports only the upload
+  contract above. Tests cover every actual export with at least one accept and
+  one reject/boundary case (AC-2 applied to the real surface).
+- Probe observation (deliberately not pinned, not fixed): DOMPurify permits a
+  `data:text/html;base64,...` URI in `<img src>`. It is inert in image context
+  (no script execution), while `data:` link targets are stripped and pinned,
+  and `data:image/*` in `img src` is pinned as allowed. If defense-in-depth
+  URI restriction on `img src` is wanted, that is a follow-up decision, not an
+  FR-6 fix.
+- `target="_blank"` links keep only the authored `rel` (DOMPurify adds none);
+  modern browsers imply `noopener` for `target=_blank`. Not pinned either way.
+- Out-of-domain `formatFileSize` inputs (negative, NaN, ≥1 TB) are unreachable
+  from `ArrayBuffer.byteLength` callers; not pinned and no speculative guard
+  was added.
+- Recovery note: both suites were present untracked in the primary worktree
+  from the prior discarded attempt. They were verified case-by-case against
+  fresh probes, augmented with four cases (object/embed removal,
+  select/textarea removal, entity decoding, `pre` whitespace), and landed as
+  commits `24e705c` and `59a47dd`.
