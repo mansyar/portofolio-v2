@@ -9,12 +9,24 @@ export function addHeadingIds(html: string): string {
   const doc = parser.parseFromString(html, "text/html");
   const headings = doc.querySelectorAll("h2, h3");
 
+  const seenIds = new Set<string>();
+
   headings.forEach((heading) => {
     const text = heading.textContent || "";
-    const id = text
+    const baseId = text
       .toLowerCase()
       .replace(/[^\w\s-]/g, "")
       .replace(/\s+/g, "-");
+
+    // Headings can repeat or collide after slugification; suffix duplicates
+    // so every generated id stays unique, as this module promises.
+    let id = baseId;
+    let suffix = 1;
+    while (seenIds.has(id)) {
+      id = `${baseId}-${suffix}`;
+      suffix += 1;
+    }
+    seenIds.add(id);
 
     heading.setAttribute("id", id);
   });

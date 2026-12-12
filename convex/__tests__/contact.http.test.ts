@@ -4,6 +4,7 @@ import { convexTest, type TestConvex } from "convex-test";
 import schema from "../schema";
 import * as contactModule from "../contact";
 import * as newsletterModule from "../newsletter";
+import { installFakeTimers, restoreRealTimers } from "../../vitest.fake-timers";
 
 // `convex-test` loads a function's module out of this map, so every Convex
 // module has to be listed. The `_generated` directory is what lets the library
@@ -47,15 +48,14 @@ describe("POST /contact", () => {
   beforeEach(() => {
     // All attempts have to land in one hour, and a scheduled notification must
     // not run outside the transaction that recorded the submission.
-    vi.useFakeTimers();
+    installFakeTimers();
     vi.stubEnv("SITE_URL", SITE_ORIGIN);
   });
 
   afterEach(() => {
     // A scheduled notification left queued by a test must not fire against a
     // torn-down database, which surfaces as a "write outside of transaction".
-    vi.clearAllTimers();
-    vi.useRealTimers();
+    restoreRealTimers();
     vi.unstubAllEnvs();
   });
 
@@ -164,13 +164,12 @@ describe("HTTP surface", () => {
   beforeEach(() => {
     // No writes happen here, but earlier tests leave scheduled work queued; fake
     // timers keep it from running during this block.
-    vi.useFakeTimers();
+    installFakeTimers();
     vi.stubEnv("SITE_URL", SITE_ORIGIN);
   });
 
   afterEach(() => {
-    vi.clearAllTimers();
-    vi.useRealTimers();
+    restoreRealTimers();
     vi.unstubAllEnvs();
   });
 

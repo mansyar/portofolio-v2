@@ -39,8 +39,8 @@ commands:
 coverage:
   gate: true
   thresholds:
-    lines: 55                         # ratcheting floor, not a target - raise as tests land
-    functions: 42
+    lines: 59                         # ratcheting floor, not a target - raise as tests land
+    functions: 47
   scope: "project"
 verification:
   layers: ["static", "unit", "build"]
@@ -90,7 +90,9 @@ As of the public mobile navigation track (2026-10-27) the measured baseline is
 **40.97% lines / 30.21% functions** over 250 tests, so the floor is 40 / 30
 (the content API track raised it from 32 / 24). As of track
 `20261212-speed-up-test-harness` (2026-12-12) the measured actuals are
-**59.7% lines / 47.2% functions** over 569 tests, so the floor is 55 / 42;
+**59.7% lines / 47.2% functions** over 569 tests, so the floor is 55 / 42.
+As of track `20261212-add-pure-logic-tests` (2026-12-12) the measured actuals are
+**61.79% lines / 49.73% functions** over 679 tests, so the floor is 59 / 47;
 `vite.config.ts` remains the enforced source of truth.
 
 **Raise the floor whenever a track adds tests.** Never lower it to make a phase pass.
