@@ -129,9 +129,9 @@ Single Convex deployment, 16 tables declared in `convex/schema.ts`:
 
 | Concern | Current | Target |
 | --- | --- | --- |
-| Unit/component tests | Vitest 5, jsdom, Testing Library, `@testing-library/jest-dom/vitest` | keep Vitest |
+| Unit/component tests | Vitest 5, split environments via inline `test.projects` in `vite.config.ts` (`convex/**/*.test.ts` under node, `src/**/*.test.{ts,tsx}` under jsdom), Testing Library, `@testing-library/jest-dom/vitest` | keep Vitest |
 | Test setup | `vitest.setup.tsx`; SSR plugins disabled under test to avoid hanging processes; `pool: 'forks'` with a short teardown timeout; `maxWorkers: 4` | keep |
-| Coverage | `@vitest/coverage-v8` 5 + `test:coverage`, ratcheting gate at 40% lines / 30% functions enforced by `vite.config.ts`, which is the source of truth | keep, raise the floor as tests land |
+| Coverage | `@vitest/coverage-v8` 5 + `test:coverage`, ratcheting gate at 55% lines / 42% functions enforced by `vite.config.ts`, which is the source of truth | keep, raise the floor as tests land |
 | Lint | **Biome 2.6** - `noExplicitAny` = **error**; the seven a11y rules (`noLabelWithoutControl`, `useButtonType`, `noStaticElementInteractions`, `useKeyWithClickEvents`, `noAutofocus`, `noSvgWithoutTitle`, `useHtmlLang`) promoted to **error** by track `20261026-accessibility-wcag-aa`; remaining debt (`noArrayIndexKey`, `useOptionalChain`, `noNonNullAssertion`) = warnings | **Biome** |
 | Format | **Biome 2.6** - `biome check --write .`, LF enforced (`.gitattributes`) | **Biome** |
 | Typecheck | `tsc --noEmit` - TypeScript 7.0.2 native compiler (`tsgo`) | **TypeScript 7** |
@@ -145,9 +145,13 @@ Test locations: `convex/__tests__/*.test.ts` for backend logic and
 excluding `convex/_generated/` and `src/routeTree.gen.ts`.
 
 The gate is a **ratcheting floor** enforced by `vite.config.ts`, which is the source of
-truth for the thresholds: **40% lines / 30% functions**. That floor sits just below the
-measured baseline of 40.97% lines / 30.21% functions recorded after the content API
-track, over 250 tests.
+truth for the thresholds: **55% lines / 42% functions**. That floor sits below the
+measured actuals of 59.7% lines / 47.2% functions recorded after the CmdK track
+(57.65% / 43.84% before it), over 569 tests.
+
+Updated 2026-12-12 by track `20261212-speed-up-test-harness`: convex tests moved to
+the node environment (inline `test.projects` in `vite.config.ts` — Vitest 5 removed
+`environmentMatchGlobs`) and the floor ratcheted 40/30 → 55/42.
 
 Raise the threshold as tracks add tests; never lower it to make a phase pass.
 
