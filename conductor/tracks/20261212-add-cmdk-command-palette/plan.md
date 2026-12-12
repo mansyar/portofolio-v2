@@ -14,18 +14,18 @@
 - **Covers:** FR-3, FR-4, FR-5, AC-3, AC-4, AC-5
 - **Touches:** `src/lib/nav-destinations.ts`, `src/components/Header.tsx`, `src/components/command-palette/matcher.ts`, `src/components/command-palette/entries.ts`, `src/components/command-palette/__tests__/matcher.test.ts`, `src/components/command-palette/__tests__/entries.test.ts`
 - **Verification:** `pnpm exec vitest run src/components/command-palette/__tests__/`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P1.T1: Extract shared nav destinations** — covers: FR-3
-  - [ ] **P1.T1.1: Move `NAV_DESTINATIONS` from `Header.tsx` to `src/lib/nav-destinations.ts` and import it in Header (behaviour unchanged)**
-- [ ] **P1.T2: AND-token matcher** — covers: FR-4, AC-4
-  - [ ] **P1.T2.1: `tokenize(query)` mirroring `convex/blog.ts:71` (trim, lowercase, split `/\s+/`, drop empties)**
-  - [ ] **P1.T2.2: `matchesEntry(tokens, haystack)` — every token substring-present, case-insensitive**
-- [ ] **P1.T3: Entry builders** — covers: FR-3, FR-5, AC-3, AC-5
-  - [ ] **P1.T3.1: `PAGE_ENTRIES` from nav destinations plus per-page keywords**
-  - [ ] **P1.T3.2: Project/post entry mapping from `listVisible` / `listPublished` result shapes (title, slug route, excerpt) with Pages/Projects/Posts grouping**
-- [ ] **P1.T4: Matcher and entry tests** — covers: AC-4, AC-5
-  - [ ] **P1.T4.1: Token cases — repeated tokens, extra whitespace, case, order-independence, whitespace-only = empty**
+- [x] **P1.T1: Extract shared nav destinations** — covers: FR-3
+  - [x] **P1.T1.1: Move `NAV_DESTINATIONS` from `Header.tsx` to `src/lib/nav-destinations.ts` and import it in Header (behaviour unchanged)**
+- [x] **P1.T2: AND-token matcher** — covers: FR-4, AC-4
+  - [x] **P1.T2.1: `tokenize(query)` mirroring `convex/blog.ts:71` (trim, lowercase, split `/\s+/`, drop empties)**
+  - [x] **P1.T2.2: `matchesEntry(tokens, haystack)` — every token substring-present, case-insensitive**
+- [x] **P1.T3: Entry builders** — covers: FR-3, FR-5, AC-3, AC-5
+  - [x] **P1.T3.1: `PAGE_ENTRIES` from nav destinations plus per-page keywords**
+  - [x] **P1.T3.2: Project/post entry mapping from `listVisible` / `listPublished` result shapes (title, slug route, excerpt) with Pages/Projects/Posts grouping**
+- [x] **P1.T4: Matcher and entry tests** — covers: AC-4, AC-5
+  - [x] **P1.T4.1: Token cases — repeated tokens, extra whitespace, case, order-independence, whitespace-only = empty**
 
 ## Phase 2: Palette UI, Shortcut, and Mounting
 
