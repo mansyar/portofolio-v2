@@ -29,3 +29,4 @@
 - [x] **Track: Add pixel companion cameos (404 and footer)** — [20261212-add-pixel-companion-cameos](./archive/20261212-add-pixel-companion-cameos/index.md) — feature — low
 - [x] **Track: Add contextual speech lines to pixel companion** — [20261212-add-contextual-speech-lines](./archive/20261212-add-contextual-speech-lines/index.md) — feature — low
 - [x] **Track: Add blog full-text search** — [20261212-add-blog-full-text-search](./archive/20261212-add-blog-full-text-search/index.md) — feature — medium
+- [x] **Track: Make hero terminal animate like a real terminal session** — [20261212-add-real-terminal-session-animation](./archive/20261212-add-real-terminal-session-animation/index.md) — feature — medium

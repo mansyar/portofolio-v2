@@ -1,0 +1,62 @@
+/* Fitted session viewport: 9 lines at the set 1.5 line-height so the height
+   tracks the terminal font size (em) and always equals the tallest transient
+   state — the cat pair (command + 7 CodeBlock lines) plus the next typing
+   prompt line — so the hero never shifts, scrolls, or accumulates. */
+.terminal-session__viewport {
+  height: calc(9 * 1.5em);
+  overflow: hidden;
+  line-height: 1.5;
+}
+
+.terminal-session__command,
+.terminal-session__prompt-line {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  color: var(--color-terminal-green);
+  white-space: nowrap;
+}
+
+/* Output lines truncate instead of wrapping so a long project title can
+   never grow the fixed viewport. */
+.terminal-session__output-line {
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.terminal-session__cursor {
+  display: inline-block;
+  width: 0.5em;
+  height: 1em;
+  background: var(--color-terminal-green);
+  animation: terminal-session-blink 1s step-end infinite;
+}
+
+@keyframes terminal-session-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Reduced-motion transcript grows in natural flow; only this mode may
+   exceed the fixed animated height. */
+.terminal-session--reduced .terminal-session__viewport {
+  height: auto;
+  overflow: visible;
+}
+
+.terminal-session--reduced .terminal-session__pair + .terminal-session__pair {
+  margin-top: 1.5em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .terminal-session__cursor {
+    animation: none;
+  }
+}
