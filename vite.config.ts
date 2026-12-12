@@ -63,13 +63,13 @@ const config = defineConfig({
       provider: "v8",
       include: ["src", "convex"],
       exclude: [...coverageConfigDefaults.exclude, "convex/_generated/**", "src/routeTree.gen.ts"],
-      // Ratcheting floor, not a target. Measured baseline after the content API
-      // track: 40.97% lines, 30.21% functions over 250 tests (32.66% and 24.34%
-      // over 193 tests before it). Raise these whenever a track adds tests;
-      // never lower them to make a phase pass.
+      // Ratcheting floor, not a target. Measured actuals: 57.65% lines /
+      // 43.84% functions before the CmdK track; 59.7% / 47.2% after it.
+      // Floor sits below actuals with headroom. Raise these whenever a track
+      // adds tests; never lower them to make a phase pass.
       thresholds: {
-        lines: 40,
-        functions: 30,
+        lines: 55,
+        functions: 42,
       },
     },
   },
