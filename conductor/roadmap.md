@@ -16,7 +16,7 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-19 | Add tests for untested pure logic: sanitize, validation, hooks, heading-ids | chore | medium | — | [20261212-add-pure-logic-tests](./tracks/20261212-add-pure-logic-tests/index.md) | user |
+
 ## Next
 
 | id | title | type | priority | depends_on | track | origin |
