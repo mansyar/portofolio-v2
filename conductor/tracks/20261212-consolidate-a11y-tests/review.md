@@ -75,4 +75,4 @@ None deferred. F1 fixed in Phase R1 (see History).
 
 ## Doc sync
 
-pending (post-review sync updates this field)
+none — no user-facing documentation impacted (internal test harness + minimal matchMedia guard); pre-review doc sync confirmed README/docs contain no test-harness or matchMedia references requiring updates
