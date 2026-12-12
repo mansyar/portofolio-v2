@@ -21,11 +21,14 @@
   `src/components/features/home/__tests__/PixelCompanion.test.tsx`,
   `conductor/tracks/20261212-add-seasonal-palette-variants/verification/phase-1.md`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm build`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** ee6c16e
+- **Evidence:** conductor/tracks/20261212-add-seasonal-palette-variants/verification/phase-1.md
 
-- [ ] **P1.T1: Seasonal sheets and CSS selectors** — covers: FR-3, FR-4 — author the winter, Ramadan, and Eid sheets with px at identical dimensions/6-frame layout to the base sheet (palette swaps + small in-grid accents; base sheet unchanged), commit under `public/`, and add `[data-palette="winter|ramadan|eid"]` sprite `background-image` selectors in `PixelCompanion.css` without touching any keyframes or motion rules; record each sheet's dimensions against base in phase evidence
-- [ ] **P1.T2: Resolver and palette prop** — covers: FR-1, FR-2, FR-5 — add the `PixelCompanionPalette` type, `seasonForDate` pure resolver with named window constants (winter Dec 1–Jan 15; ramadan Feb 18–Mar 19 2027; eid Mar 20–Mar 24 2027; else base), and the `palette` prop (explicit wins, omitted → resolver) threaded through hero/lost/footer roots as `data-palette`; speech, aria, timers, and variant dispatch unchanged
-- [ ] **P1.T3: Resolver and wiring tests, final verification** — covers: FR-6 — extend `PixelCompanion.test.tsx` with mocked-date resolver boundaries (both edges of every window + mid-year base), override-beats-date, and `data-palette` rendering for hero/lost/footer (existing RM-13/RM-14 cases unmodified); run the full Phase 1 Verification including build and record results in phase evidence
+- [x] **P1.T1: Seasonal sheets and CSS selectors** — covers: FR-3, FR-4 — author the winter, Ramadan, and Eid sheets with px at identical dimensions/6-frame layout to the base sheet (palette swaps + small in-grid accents; base sheet unchanged), commit under `public/`, and add `[data-palette="winter|ramadan|eid"]` sprite `background-image` selectors in `PixelCompanion.css` without touching any keyframes or motion rules; record each sheet's dimensions against base in phase evidence
+- [x] **P1.T2: Resolver and palette prop** — covers: FR-1, FR-2, FR-5 — add the `PixelCompanionPalette` type, `seasonForDate` pure resolver with named window constants (winter Dec 1–Jan 15; ramadan Feb 18–Mar 19 2027; eid Mar 20–Mar 24 2027; else base), and the `palette` prop (explicit wins, omitted → resolver) threaded through hero/lost/footer roots as `data-palette`; speech, aria, timers, and variant dispatch unchanged
+- [x] **P1.T3: Resolver and wiring tests, final verification** — covers: FR-6 — extend `PixelCompanion.test.tsx` with mocked-date resolver boundaries (both edges of every window + mid-year base), override-beats-date, and `data-palette` rendering for hero/lost/footer (existing RM-13/RM-14 cases unmodified); run the full Phase 1 Verification including build and record results in phase evidence
 
 <!--
 Review fixes are appended by `conductor-review` as:
