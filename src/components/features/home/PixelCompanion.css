@@ -300,8 +300,8 @@
     transform: none;
   }
 
-  /* Same selector as the hop rule above, so this wins on specificity
-     as well as order: the speaking hop is disabled, not just bob/walk. */
+  /* Same selector as the hop rule above, so equal specificity plus
+     later order disables the speaking hop, not just bob/walk. */
   .pixel-companion[data-state="speaking"] .pixel-companion__wrapper {
     animation: none;
   }

@@ -45,8 +45,8 @@ The primary appends after acceptance:
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm build`
 - **Status:** verified
 
-- [x] **P2.T1: Reduced-motion override** — covers: FR-4 — extend the existing `@media (prefers-reduced-motion: reduce)` block so the wrapper hop animation is disabled alongside bob/walk, leaving the static frame and speech activation intact; record CSS grep evidence
-- [x] **P2.T2: Tests and final verification** — covers: FR-5, FR-6 — extend `PixelCompanion.test.tsx` for wrapper structure (contains sprite + bubble), speaking-state hop hook (wrapper present with speaking state), and speech still working under reduced-motion class expectations; run the full Phase 2 Verification including build and record results in phase evidence
+- [x] **P2.T1: Reduced-motion override** — covers: FR-5 — extend the existing `@media (prefers-reduced-motion: reduce)` block so the wrapper hop animation is disabled alongside bob/walk, leaving the static frame and speech activation intact; record CSS grep evidence
+- [x] **P2.T2: Tests and final verification** — covers: FR-4, FR-5, FR-6 — extend `PixelCompanion.test.tsx` for wrapper structure (contains sprite + bubble), speaking-state hop hook (wrapper present with speaking state), and speech still working under reduced-motion class expectations; run the full Phase 2 Verification including build and record results in phase evidence
 
 **Result:** verified
 **Checkpoint:** c3b3773

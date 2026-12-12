@@ -79,8 +79,12 @@ must move sprite and bubble together, exactly once per bubble show.
 | AC-1 | Component test: the wrapper element exists and contains both sprite and bubble; resting geometry classes/structure are unchanged | FR-1 |
 | AC-2 | CSS evidence: hop keyframes exist with ~6px double-bounce, ~320ms, iteration 1, gated on `[data-state="speaking"]` applied to the wrapper | FR-2 |
 | AC-3 | Diff evidence: button walk-position and sprite bob/timeline rules are unchanged (only the wrapper addition + hop rules + bubble anchor retarget) | FR-3 |
-| AC-4 | Reduced-motion CSS disables the wrapper hop animation (grep evidence); component test confirms speech activation still sets the speaking state | FR-4 |
+| AC-4 | Reduced-motion CSS disables the wrapper hop animation (grep evidence); component test confirms speech activation still sets the speaking state | FR-5 |
 | AC-5 | Full verification passes (`pnpm test` including updated companion tests; `pnpm build` at the final phase) | FR-6 |
+
+FR-4 is verified by the speech-cycling component test in
+`PixelCompanion.test.tsx`, which asserts the wrapper node is not remounted
+across repeated activations while `data-state` stays `speaking` (no hop restart).
 
 ## Edge Cases
 
