@@ -14,14 +14,14 @@
 - **Covers:** FR-1, FR-2, AC-1, AC-2 (FR-6 applies to any bug these tests expose)
 - **Touches:** `src/lib/__tests__/sanitize.test.ts`, `convex/__tests__/validation.test.ts` (plus `src/lib/sanitize.ts` / `convex/lib/validation.ts` only if an FR-6 fix triggers)
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P1.T1: Sanitize test suite** — covers: FR-1
-  - [ ] **P1.T1.1: Inventory callers and pin the allow/block contract**
-  - [ ] **P1.T1.2: Write allow, block (XSS vectors), and malformed-input cases**
-- [ ] **P1.T2: Validation test suite** — covers: FR-2
-  - [ ] **P1.T2.1: Accept cases for every exported validator**
-  - [ ] **P1.T2.2: Reject boundaries (types, lengths, ranges, missing fields)**
+- [x] **P1.T1: Sanitize test suite** — covers: FR-1
+  - [x] **P1.T1.1: Inventory callers and pin the allow/block contract**
+  - [x] **P1.T1.2: Write allow, block (XSS vectors), and malformed-input cases**
+- [x] **P1.T2: Validation test suite** — covers: FR-2
+  - [x] **P1.T2.1: Accept cases for every exported validator**
+  - [x] **P1.T2.2: Reject boundaries (types, lengths, ranges, missing fields)**
 
 ## Phase 2: Heading-ids, nav-destinations, and hooks
 

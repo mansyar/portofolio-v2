@@ -82,3 +82,26 @@ were needed after the full run.
   fresh probes, augmented with four cases (object/embed removal,
   select/textarea removal, entity decoding, `pre` whitespace), and landed as
   commits `24e705c` and `59a47dd`.
+
+## Primary verification
+
+- Independent primary run: `pnpm type-check && pnpm lint && pnpm format:check
+  && pnpm test` → `FINAL_EXIT:0`; type-check clean; lint/format 21 pre-existing
+  warnings + 1 info (unchanged, none in the new test files); `pnpm test` →
+  Test Files 73 passed (73), Tests 617 passed (617), Duration 66.72s.
+- `phase_guard.py --phase 1` (reported commits 24e705c, 59a47dd, 762ec94,
+  cfd304d): `ok: true`, clean working tree, no state/secret violations,
+  evidence file present.
+- Diff vs phase base `c48fc9d`: exactly the three authorized files
+  (`src/lib/__tests__/sanitize.test.ts`, `convex/__tests__/validation.test.ts`,
+  this evidence file). No production code changed (FR-6 / AC-6).
+- Squash decision: guard reported `can_squash: true`, but history is retained
+  unsquashed — this file references `24e705c`/`59a47dd`, and the dual-attempt
+  sandbox recovery is audit-relevant.
+- Spec deviation recorded: the brief's validator list (slug/email/URL/tags)
+  does not exist in `convex/lib/validation.ts`; the suite covers every actual
+  export (MIME allowlist, size caps, `formatFileSize`) with accept/reject
+  cases. To be judged at review.
+- Finding carried forward (not pinned, no behavior change): DOMPurify retains
+  `data:text/html` in `<img src>` (inert in image context). Recommend an issue
+  or a decision at the Dependabot #25 (isomorphic-dompurify 2→4) review.
