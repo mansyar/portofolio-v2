@@ -9,6 +9,7 @@ import "../styles/globals.css";
 import "../styles/toast.css";
 import { ToastProvider } from "../components/ui/toast-provider";
 import { UmamiScript } from "../components/analytics/UmamiScript";
+import { CommandPaletteProvider } from "../components/command-palette/CommandPalette";
 
 // Define the router context interface
 export interface RouterContext {
@@ -63,11 +64,13 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       {/* suppressHydrationWarning prevents console errors from browser extensions (like Grammarly) 
           that inject attributes into the DOM before React hydrates */}
       <body suppressHydrationWarning>
-        <div className="flex min-h-screen flex-col">
-          <Header />
-          <main className="flex-1">{children}</main>
-          <Footer />
-        </div>
+        <CommandPaletteProvider>
+          <div className="flex min-h-screen flex-col">
+            <Header />
+            <main className="flex-1">{children}</main>
+            <Footer />
+          </div>
+        </CommandPaletteProvider>
         <ToastProvider />
         <Scripts />
       </body>
