@@ -33,4 +33,4 @@
 - [x] **Track: Add blog full-text search** — [20261212-add-blog-full-text-search](./archive/20261212-add-blog-full-text-search/index.md) — feature — medium
 - [x] **Track: Make hero terminal animate like a real terminal session** — [20261212-add-real-terminal-session-animation](./archive/20261212-add-real-terminal-session-animation/index.md) — feature — medium
 - [x] **Track: Add Cmd+K command palette** — [20261212-add-cmdk-command-palette](./archive/20261212-add-cmdk-command-palette/index.md) — feature — low
-- [ ] **Track: Speed up test harness: node environment for Convex tests, ratchet coverage floor to current actuals** — [20261212-speed-up-test-harness](./tracks/20261212-speed-up-test-harness/index.md) — chore — high
+- [~] **Track: Speed up test harness: node environment for Convex tests, ratchet coverage floor to current actuals** — [20261212-speed-up-test-harness](./tracks/20261212-speed-up-test-harness/index.md) — chore — high
