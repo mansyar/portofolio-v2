@@ -16,8 +16,6 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-18 | Speed up test harness: node environment for Convex tests, ratchet coverage floor to current actuals | chore | high | — | [20261212-speed-up-test-harness](./tracks/20261212-speed-up-test-harness/index.md) | user |
-
 ## Next
 
 | id | title | type | priority | depends_on | track | origin |
