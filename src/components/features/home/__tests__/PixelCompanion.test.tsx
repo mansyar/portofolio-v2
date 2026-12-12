@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PixelCompanion, seasonForDate } from "../PixelCompanion";
+import { installFakeTimers, restoreRealTimers } from "../../../../../vitest.fake-timers";
 
 // The hero panel loads live queries lazily on open; hero tests below only
 // pin the open/close lifecycle, so every query stays pending here (the
@@ -55,7 +56,7 @@ function renderCompanion() {
 
 describe("PixelCompanion", () => {
   afterEach(() => {
-    vi.useRealTimers();
+    restoreRealTimers();
   });
 
   it("renders a button with the Phase 1 accessible name containing the sprite span", () => {
@@ -112,8 +113,7 @@ describe("PixelCompanion", () => {
   ] as const)(
     "seeds the panel with the arrival greeting at local hour %i: %s",
     (hour, greeting) => {
-      vi.useFakeTimers();
-      vi.setSystemTime(localTimeAtHour(hour));
+      installFakeTimers(localTimeAtHour(hour));
 
       const { button } = renderCompanion();
 
@@ -129,8 +129,7 @@ describe("PixelCompanion", () => {
   );
 
   it("reseeds the greeting from the current hour on every open", () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(localTimeAtHour(9));
+    installFakeTimers(localTimeAtHour(9));
 
     const { button } = renderCompanion();
 
@@ -148,8 +147,7 @@ describe("PixelCompanion", () => {
   });
 
   it("toggles the panel closed on a second activation and returns focus", () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(localTimeAtHour(9));
+    installFakeTimers(localTimeAtHour(9));
 
     const { button, wrapper } = renderCompanion();
 
@@ -165,8 +163,7 @@ describe("PixelCompanion", () => {
   });
 
   it("closes on Escape, returns focus to the trigger, and unmounts the panel", () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(localTimeAtHour(9));
+    installFakeTimers(localTimeAtHour(9));
 
     const { button } = renderCompanion();
 
@@ -181,8 +178,7 @@ describe("PixelCompanion", () => {
   });
 
   it("resets the conversation on reopen: only the seed greeting, no stale history", () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(localTimeAtHour(9));
+    installFakeTimers(localTimeAtHour(9));
 
     const { button } = renderCompanion();
 
@@ -211,8 +207,7 @@ describe("PixelCompanion", () => {
   // DOM hooks the reduced-motion blocks target and that panel activation
   // still works without any motion.
   it("keeps panel activation working through the reduced-motion DOM hooks", () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(localTimeAtHour(9));
+    installFakeTimers(localTimeAtHour(9));
 
     const { container } = render(<PixelCompanion />);
 
@@ -275,8 +270,7 @@ describe("PixelCompanion", () => {
     [13, "afternoon, human."],
     [19, "evening, human."],
   ] as const)("greets a first lost activation at local hour %i with %s", (hour, greeting) => {
-    vi.useFakeTimers();
-    vi.setSystemTime(localTimeAtHour(hour));
+    installFakeTimers(localTimeAtHour(hour));
 
     const { button, bubble } = renderLostCompanion();
 
@@ -286,8 +280,7 @@ describe("PixelCompanion", () => {
   });
 
   it("cycles the verbatim lost pool after the arrival greeting and wraps", () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(localTimeAtHour(9));
+    installFakeTimers(localTimeAtHour(9));
 
     const { button, bubble } = renderLostCompanion();
 
@@ -309,8 +302,7 @@ describe("PixelCompanion", () => {
   });
 
   it("escalates rapid lost activations with the shared RM-13 precedence and caps", () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(localTimeAtHour(9));
+    installFakeTimers(localTimeAtHour(9));
 
     const { button, bubble } = renderLostCompanion();
 
@@ -339,8 +331,7 @@ describe("PixelCompanion", () => {
   });
 
   it("keeps lost speech state per instance", () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(localTimeAtHour(9));
+    installFakeTimers(localTimeAtHour(9));
 
     const first = render(<PixelCompanion variant="lost" />);
     const second = render(<PixelCompanion variant="lost" />);
@@ -359,7 +350,7 @@ describe("PixelCompanion", () => {
   });
 
   it("renders the footer cameo decoratively with no button, bubble, or timers", () => {
-    vi.useFakeTimers();
+    installFakeTimers();
     try {
       const { container } = render(<PixelCompanion variant="footer" />);
 
@@ -380,7 +371,7 @@ describe("PixelCompanion", () => {
       expect(screen.queryByRole("button")).toBeNull();
       expect(container.querySelector(".pixel-companion--footer")).toBe(mini);
     } finally {
-      vi.useRealTimers();
+      restoreRealTimers();
     }
   });
 });
@@ -410,12 +401,11 @@ describe("seasonForDate", () => {
 
 describe("PixelCompanion seasonal palette", () => {
   afterEach(() => {
-    vi.useRealTimers();
+    restoreRealTimers();
   });
 
   it("lets an explicit eid palette override the resolved base palette in June", () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date(2026, 5, 15, 9, 0, 0));
+    installFakeTimers(new Date(2026, 5, 15, 9, 0, 0));
 
     render(<PixelCompanion palette="eid" />);
 
@@ -426,8 +416,7 @@ describe("PixelCompanion seasonal palette", () => {
   });
 
   it("lets an explicit base palette override the winter window in December", () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date(2026, 11, 25, 9, 0, 0));
+    installFakeTimers(new Date(2026, 11, 25, 9, 0, 0));
 
     render(<PixelCompanion palette="base" />);
 
@@ -438,8 +427,7 @@ describe("PixelCompanion seasonal palette", () => {
   });
 
   it("resolves the winter palette from the mocked date when the prop is omitted", () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date(2026, 11, 25, 9, 0, 0));
+    installFakeTimers(new Date(2026, 11, 25, 9, 0, 0));
 
     render(<PixelCompanion />);
 
@@ -450,8 +438,7 @@ describe("PixelCompanion seasonal palette", () => {
   });
 
   it("threads an explicit ramadan palette onto the lost interactive root", () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date(2026, 5, 15, 9, 0, 0));
+    installFakeTimers(new Date(2026, 5, 15, 9, 0, 0));
 
     render(<PixelCompanion variant="lost" palette="ramadan" />);
 
@@ -472,8 +459,7 @@ describe("PixelCompanion seasonal palette", () => {
   });
 
   it("resolves the eid palette from the mocked date on the footer root", () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date(2027, 2, 21, 9, 0, 0));
+    installFakeTimers(new Date(2027, 2, 21, 9, 0, 0));
 
     const { container } = render(<PixelCompanion variant="footer" />);
 

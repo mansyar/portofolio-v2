@@ -12,6 +12,7 @@ import {
   effectiveTimestamp,
   isStale,
 } from "../lib/freshness";
+import { installFakeTimers, restoreRealTimers } from "../../vitest.fake-timers";
 
 const modules = import.meta.glob(["../**/*.ts", "!../__tests__/**"]);
 
@@ -89,15 +90,19 @@ describe("freshness thresholds and age clamping", () => {
 describe("dashboard.getFreshnessSummary", () => {
   beforeEach(() => {
     vi.stubEnv("ADMIN_EMAIL", ADMIN_EMAIL);
+    // Freeze "now" at NOW (setSystemTime via the shared helper) so handler
+    // Date.now() calls and every age assertion are independent of run date.
+    installFakeTimers(NOW);
   });
 
   afterEach(() => {
+    restoreRealTimers();
     vi.unstubAllEnvs();
   });
 
   it("counts only visible projects and published posts, oldest stale first", async () => {
     const t = convexTest(schema, modules);
-    const now = Date.now();
+    const now = NOW;
     const day = MS_PER_DAY;
 
     await t.run(async (ctx) => {
@@ -179,8 +184,8 @@ describe("dashboard.getFreshnessSummary", () => {
     expect(summary.staleItems.map((item) => item.type)).toEqual(["post", "project", "resume"]);
     expect(summary.staleItems.map((item) => item.slug)).toEqual(["old-post", "old-visible", null]);
     const ages = summary.staleItems.map((item) => item.ageDays);
-    expect(ages[0]).toBeGreaterThanOrEqual(249);
-    expect(ages[0]).toBeLessThanOrEqual(251);
+    // Frozen clock: the oldest stale post is exactly 250 days old.
+    expect(ages[0]).toBe(250);
 
     const limited = await t
       .withIdentity(adminIdentity)
@@ -215,7 +220,7 @@ describe("dashboard.getFreshnessSummary", () => {
 
   it("projects.create sets updatedAt, update bumps it, toggleVisibility does not", async () => {
     const t = convexTest(schema, modules);
-    const past = Date.now() - 1000 * MS_PER_DAY;
+    const past = NOW - 1000 * MS_PER_DAY;
 
     const id = await t.withIdentity(adminIdentity).mutation(api.projects.create, {
       title: "Wiring Project",
@@ -258,7 +263,7 @@ describe("dashboard.getFreshnessSummary", () => {
 
   it("blog createPost sets updatedAt and updatePost bumps it", async () => {
     const t = convexTest(schema, modules);
-    const past = Date.now() - 1000 * MS_PER_DAY;
+    const past = NOW - 1000 * MS_PER_DAY;
 
     const id = await t.withIdentity(adminIdentity).mutation(api.blog.createPost, {
       slug: "wiring-post",
@@ -266,7 +271,7 @@ describe("dashboard.getFreshnessSummary", () => {
       content: "hello world",
       tagIds: [],
       status: "published",
-      publishedAt: Date.now(),
+      publishedAt: NOW,
     });
     const created = await t.run(async (ctx) => ctx.db.get(id));
     expect(created?.updatedAt).toBeTypeOf("number");
@@ -290,7 +295,7 @@ describe("dashboard.getFreshnessSummary", () => {
 
   it("publishScheduled stamps updatedAt when publishing a due post", async () => {
     const t = convexTest(schema, modules);
-    const past = Date.now() - 1000 * MS_PER_DAY;
+    const past = NOW - 1000 * MS_PER_DAY;
 
     const id = await t.run(async (ctx) =>
       ctx.db.insert("blogPosts", {
@@ -313,7 +318,7 @@ describe("dashboard.getFreshnessSummary", () => {
 
   it("resume updateProfile sets updatedAt on insert and bumps it on update", async () => {
     const t = convexTest(schema, modules);
-    const past = Date.now() - 1000 * MS_PER_DAY;
+    const past = NOW - 1000 * MS_PER_DAY;
 
     await t
       .withIdentity(adminIdentity)

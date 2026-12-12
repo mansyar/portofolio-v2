@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { convexTest, type TestConvex } from "convex-test";
 import schema from "../schema";
+import { installFakeTimers, restoreRealTimers } from "../../vitest.fake-timers";
 
 // `convex-test` loads a function's module out of this map, so every Convex
 // module has to be listed. The `_generated` directory is what lets the library
@@ -39,13 +40,13 @@ describe("POST /newsletter/subscribe rate limiting", () => {
   beforeEach(() => {
     // Freeze the clock so all attempts land in the same hour, and keep the
     // scheduled welcome email from firing outside a transaction.
-    vi.useFakeTimers();
+    installFakeTimers();
     vi.stubEnv("RESEND_API_KEY", "");
     vi.stubEnv("SITE_URL", SITE_ORIGIN);
   });
 
   afterEach(() => {
-    vi.useRealTimers();
+    restoreRealTimers();
     vi.unstubAllEnvs();
   });
 
