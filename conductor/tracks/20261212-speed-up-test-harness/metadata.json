@@ -1,0 +1,31 @@
+{
+  "id": "20261212-speed-up-test-harness",
+  "title": "Speed up test harness: node environment for Convex tests, ratchet coverage floor to current actuals",
+  "type": "chore",
+  "status": "new",
+  "priority": "high",
+  "depends_on": [],
+  "created_at": "2026-12-12T09:11:04Z",
+  "updated_at": "2026-12-12T09:11:04Z",
+  "spec": "spec.md",
+  "plan": "plan.md",
+  "branch": "chore/20261212-speed-up-test-harness",
+  "base_branch": "main",
+  "base_sha": "64a50120b1f0bffcc68a1848fa3ea40e6e6d4139",
+  "progress": {
+    "phases_total": 1,
+    "phases_verified": 0,
+    "tasks_total": 2,
+    "tasks_done": 0
+  },
+  "last_checkpoint": null,
+  "review_verdict": null,
+  "review_rounds": 0,
+  "doc_sync": "pending",
+  "pr_url": null,
+  "reverted_at": null,
+  "revert_commit": null,
+  "revert_pr_url": null,
+  "archived_at": null,
+  "archive_path": null
+}
