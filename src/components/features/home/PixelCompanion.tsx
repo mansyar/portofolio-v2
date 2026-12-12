@@ -10,6 +10,8 @@ import "./PixelCompanion.css";
  * button's horizontal position, with rest pauses between walks. Activation
  * cycles short terminal-robot lines in the speech bubble and auto-hides
  * after a few seconds; the CSS walk timeline is unaffected by speech.
+ * Sprite and bubble share an inner wrapper so the speaking hop moves
+ * them together and the bubble tail gap never changes.
  */
 const SPEECH_LINES = [
   "hello, world.",
@@ -61,10 +63,12 @@ export function PixelCompanion() {
       aria-label="Say hello to the terminal robot"
       onClick={handleActivate}
     >
-      <span className="pixel-companion__bubble" aria-live="polite">
-        {speech ?? ""}
+      <span className="pixel-companion__wrapper">
+        <span className="pixel-companion__bubble" aria-live="polite">
+          {speech ?? ""}
+        </span>
+        <span className="pixel-companion__sprite" aria-hidden="true" />
       </span>
-      <span className="pixel-companion__sprite" aria-hidden="true" />
     </button>
   );
 }

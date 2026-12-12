@@ -24,3 +24,4 @@
 - [x] **Track: Plan Vite 8 / Convex upgrades and add dependency-update automation** - [20261210-vite8-convex-upgrades-dependabot](./archive/20261210-vite8-convex-upgrades-dependabot/index.md) - chore - medium
 - [x] **Track: Fix failed Vite 8 production deploy and add post-deploy smoke checks** - [20261211-fix-vite8-production-deploy](./archive/20261211-fix-vite8-production-deploy/index.md) - bug - high
 - [x] **Track: Add pixel companion character to the hero** — [20261211-add-pixel-companion-hero](./archive/20261211-add-pixel-companion-hero/index.md) — feature — medium
+- [x] **Track: Add wrapper hop reaction to pixel companion** - [20261212-add-wrapper-hop-reaction](./archive/20261212-add-wrapper-hop-reaction/index.md) - feature - medium
