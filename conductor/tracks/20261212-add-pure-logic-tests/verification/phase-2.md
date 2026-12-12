@@ -137,3 +137,22 @@ the FR-6 fix every run above passed with zero retries.
   suite), `2f2158f` (media-query suite), `f33f013` (selection + theme
   suites), `d7218f7` (auth suite), `de4cea9` (toast-mutation suite),
   `e966eaf` (biome style fix). This evidence file is committed separately.
+
+## Primary verification
+
+- Independent primary runs: full chain (`pnpm type-check && pnpm lint &&
+  pnpm format:check && pnpm test`) → exit 0 (type-check clean; lint/format
+  234 files, 21 pre-existing warnings + 1 info, none in new files;
+  80 files / 681 tests passed). Second consecutive `pnpm test` → exit 0,
+  identical 80/681 (AC-8 determinism evidenced by primary).
+- `phase_guard.py --phase 2` (8 reported commits): `ok: true`, clean tree,
+  no state/secret violations, evidence present. `outside_touches` =
+  `src/lib/heading-ids.ts` — the documented FR-6 fix (unique-id suffixing;
+  slug algorithm unchanged; regression tests red before, green after).
+- Diff vs phase base `8656e17`: exactly the 9 authorized files (7 new test
+  suites, `src/lib/heading-ids.ts`, this evidence file).
+- Squash decision: guard `can_squash: true`; history retained unsquashed —
+  task-level commits are meaningful and this file references their SHAs.
+- Findings carried forward: `TableOfContents.tsx` replicates slug logic
+  without dedup (outside Touches; follow-up recommended); slug edge quirks
+  deliberately unpinned (shared-algorithm desync risk).

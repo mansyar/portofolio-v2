@@ -30,15 +30,15 @@
 - **Covers:** FR-3, FR-4, AC-3, AC-4, AC-8 (FR-6 applies to any bug these tests expose)
 - **Touches:** `src/lib/__tests__/heading-ids.test.ts`, `src/lib/__tests__/nav-destinations.test.ts`, `src/hooks/__tests__/use-media-query.test.ts`, `src/hooks/__tests__/use-selection.test.ts`, `src/hooks/__tests__/useTheme.test.ts`, `src/hooks/__tests__/use-auth.test.ts`, `src/hooks/__tests__/use-toast-mutation.test.ts`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test` (run the suite a second time within the phase to evidence AC-8)
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P2.T1: Heading-ids and nav-destinations suites** — covers: FR-3
-- [ ] **P2.T2: Media-query, selection, and theme hook suites** — covers: FR-4
-  - [ ] **P2.T2.1: `use-media-query` across match/no-match and listener changes (fake timers / matchMedia stub only)**
-  - [ ] **P2.T2.2: `use-selection` and `useTheme` state transitions**
-- [ ] **P2.T3: Auth and toast-mutation hook suites** — covers: FR-4
-  - [ ] **P2.T3.1: `use-auth` against the module-boundary Convex mock**
-  - [ ] **P2.T3.2: `use-toast-mutation` mutation lifecycle (fake timers where the hook uses them)**
+- [x] **P2.T1: Heading-ids and nav-destinations suites** — covers: FR-3
+- [x] **P2.T2: Media-query, selection, and theme hook suites** — covers: FR-4
+  - [x] **P2.T2.1: `use-media-query` across match/no-match and listener changes (fake timers / matchMedia stub only)**
+  - [x] **P2.T2.2: `use-selection` and `useTheme` state transitions**
+- [x] **P2.T3: Auth and toast-mutation hook suites** — covers: FR-4
+  - [x] **P2.T3.1: `use-auth` against the module-boundary Convex mock**
+  - [x] **P2.T3.2: `use-toast-mutation` mutation lifecycle (fake timers where the hook uses them)**
 
 ## Phase 3: RM-20 hygiene + coverage ratchet
 
