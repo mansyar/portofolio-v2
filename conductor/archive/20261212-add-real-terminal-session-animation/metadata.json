@@ -2,7 +2,7 @@
   "id": "20261212-add-real-terminal-session-animation",
   "title": "Make hero terminal animate like a real terminal session",
   "type": "feature",
-  "status": "in_progress",
+  "status": "complete",
   "priority": "medium",
   "depends_on": ["20261212-add-looping-role-rotation"],
   "created_at": "2026-12-12T05:01:43Z",
@@ -22,10 +22,11 @@
   "review_verdict": "PASS",
   "review_rounds": 2,
   "doc_sync": "updated",
-  "pr_url": null,
+  "pr_url": "https://github.com/mansyar/portofolio-v2/pull/36",
+  "completed_at": "2026-12-12T05:37:00Z",
   "reverted_at": null,
   "revert_commit": null,
   "revert_pr_url": null,
-  "archived_at": null,
-  "archive_path": null
+  "archived_at": "2026-12-12T05:37:00Z",
+  "archive_path": "conductor/archive/20261212-add-real-terminal-session-animation"
 }
