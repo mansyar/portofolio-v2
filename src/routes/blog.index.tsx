@@ -13,13 +13,17 @@ const blogSearchSchema = z.object({
   page: z.number().default(1),
   category: z.string().optional(),
   tag: z.string().optional(),
+  q: z.string().optional(),
 });
 
 export const Route = createFileRoute("/blog/")({
   component: Blog,
   validateSearch: blogSearchSchema,
-  loaderDeps: ({ search: { page, category, tag } }) => ({ page, category, tag }),
-  loader: async ({ context, deps: { page, category, tag } }) => {
+  loaderDeps: ({ search: { page, category, tag, q } }) => ({ page, category, tag, q }),
+  loader: async ({ context, deps: { page, category, tag, q } }) => {
+    // `BlogContent` normalizes `?q=` the same way (trimmed, whitespace-only is
+    // no query), so the prefetch key matches the key the listing reads.
+    const query = q?.trim() || undefined;
     // Seed the same query the listing reads. `useSuspenseQuery` then resolves on the
     // first render instead of falling back to the skeleton after hydration.
     await context.queryClient.ensureQueryData(
@@ -28,13 +32,14 @@ export const Route = createFileRoute("/blog/")({
         pageSize: BLOG_PAGE_SIZE,
         categorySlug: category,
         tagSlug: tag,
+        query,
       })
     );
   },
 });
 
 function Blog() {
-  const { page, category, tag } = Route.useSearch();
+  const { page, category, tag, q } = Route.useSearch();
 
   return (
     <div className="container flex flex-col gap-8 px-4 pt-10 pb-20 md:px-6">
@@ -55,7 +60,7 @@ function Blog() {
 
       <div className="grid gap-8 lg:grid-cols-[1fr_280px]">
         <Suspense fallback={<SectionSkeleton items={6} />}>
-          <BlogContent page={page} category={category} tag={tag} />
+          <BlogContent page={page} category={category} tag={tag} query={q} />
         </Suspense>
 
         <aside className="space-y-8">
