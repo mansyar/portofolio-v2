@@ -30,17 +30,20 @@
 - [x] **P1.T2: Hero integration** — covers: FR-3, FR-6 — replace the terminal `TypingEffect` + static `CodeBlock` + bottom prompt block in `src/routes/index.tsx` with `TerminalSession` fed the top-5 `api.projects.listFeatured` titles under its own Suspense boundary (fixed-height fallback); remove now-unused imports; update the `index.tsx` source-pin in `typing-effect.test.tsx` for the terminal line only (roles pin intact)
 - [x] **P1.T3: Session tests and final verification** — covers: FR-7 — add `TerminalSession.test.tsx`: fake-timer full-loop walkthrough (typing progression, replace transitions with each pair wholly visible, clear-restart, unmount cleanup), `ls` mapping (top-5 slice, fewer, zero), reduced-motion static transcript; run the full Phase 1 Verification including build and record results in phase evidence
 
-<!--
-Review fixes are appended by `conductor-review` as:
-
 ## Phase R1: Review Fixes
 
-- **Goal:** Resolve review findings ...
+- **Goal:** Resolve review findings F1, F2, F3, F4, F5 from `review.md` Round 1.
 - **Depends on:** Phase 1
-- **Covers:** review findings
-- **Touches:** ...
-- **Verification:** ...
+- **Covers:** F1, F2, F3, F4, F5
+- **Touches:** `src/components/features/home/TerminalSession.tsx`,
+  `src/components/features/home/TerminalSession.css`,
+  `src/components/features/home/__tests__/TerminalSession.test.tsx`,
+  `src/routes/index.tsx`,
+  `src/components/ui/__tests__/typing-effect.test.tsx`,
+  `conductor/tracks/20261212-add-real-terminal-session-animation/verification/phase-R1.md`
+- **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm build`
 - **Status:** pending
 
-- [ ] **R1.T1: Resolve <finding ID>** — covers: <finding ID>
--->
+- [ ] **R1.T1: Resolve F1 (duplicate-title keys)** — covers: F1 — thread project `_id` through `TerminalSessionWithData` into `TerminalSession` and key `ls` lines by id; add duplicate-titles test
+- [ ] **R1.T2: Resolve F2 (reduced-motion fallback height)** — covers: F2 — remove viewport height/overflow from the global reduced-motion media block; extend CSS pin test
+- [ ] **R1.T3: Resolve F3, F4, F5 (comment + test pins)** — covers: F3, F4, F5 — fix `(FR-8)` comment to `(NFR-1)`, value-pin `COMMIT_PAUSE_MS`/`HOLD_MS`, pin the output-line truncation rule; add animated `ls` fewer/zero commit assertions closing the AC-3 partial
