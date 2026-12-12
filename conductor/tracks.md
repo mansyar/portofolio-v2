@@ -26,4 +26,5 @@
 - [x] **Track: Add pixel companion character to the hero** — [20261211-add-pixel-companion-hero](./archive/20261211-add-pixel-companion-hero/index.md) — feature — medium
 - [x] **Track: Add wrapper hop reaction to pixel companion** - [20261212-add-wrapper-hop-reaction](./archive/20261212-add-wrapper-hop-reaction/index.md) - feature - medium
 - [x] **Track: Add looping role rotation to hero TypingEffect** — [20261212-add-looping-role-rotation](./archive/20261212-add-looping-role-rotation/index.md) — feature — low
+- [ ] **Track: Add pixel companion cameos (404 and footer)** — [20261212-add-pixel-companion-cameos](./tracks/20261212-add-pixel-companion-cameos/index.md) — feature — low
 - [x] **Track: Add contextual speech lines to pixel companion** — [20261212-add-contextual-speech-lines](./archive/20261212-add-contextual-speech-lines/index.md) — feature — low
