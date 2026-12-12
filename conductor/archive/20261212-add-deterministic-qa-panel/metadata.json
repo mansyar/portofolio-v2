@@ -2,7 +2,7 @@
   "id": "20261212-add-deterministic-qa-panel",
   "title": "Add deterministic Q&A panel to pixel companion",
   "type": "feature",
-  "status": "reviewed",
+  "status": "complete",
   "priority": "medium",
   "depends_on": [
     "20261211-add-pixel-companion-hero"
@@ -24,10 +24,10 @@
   "review_verdict": "PASS",
   "review_rounds": 2,
   "doc_sync": "none",
-  "pr_url": null,
+  "pr_url": "https://github.com/mansyar/portofolio-v2/pull/38",
   "reverted_at": null,
   "revert_commit": null,
   "revert_pr_url": null,
-  "archived_at": null,
+  "archived_at": "2026-12-12T06:36:45Z",
   "archive_path": null
 }
