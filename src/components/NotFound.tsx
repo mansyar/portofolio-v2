@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { AlertTriangle } from "lucide-react";
+import { PixelCompanion } from "./features/home/PixelCompanion";
 import { Seo } from "./seo";
 
 export function NotFound() {
@@ -7,10 +7,8 @@ export function NotFound() {
     <div className="flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
       <Seo title="Page not found" description="The requested page does not exist." noindex />
       <div className="bg-(--color-surface) p-8 rounded-lg border border-(--color-border) max-w-md w-full shadow-lg">
-        <div className="flex justify-center mb-6">
-          <div className="bg-(--color-surface-dark) p-4 rounded-full border border-(--color-border)">
-            <AlertTriangle size={48} className="text-(--color-terminal-red)" />
-          </div>
+        <div className="mb-6 flex justify-center">
+          <PixelCompanion variant="lost" />
         </div>
 
         <h1 className="text-3xl font-bold mb-2">404: Page Not Found</h1>
