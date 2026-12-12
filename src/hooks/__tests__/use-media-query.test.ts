@@ -180,4 +180,20 @@ describe("useMediaQuery", () => {
 
     expect(renderToString(createElement(ServerProbe))).toBe("<span>false</span>");
   });
+
+  it("falls back to false without throwing when window.matchMedia is absent", () => {
+    // Absent-matchMedia contract (issue #45 F5): the guard is chosen over
+    // pinning a throw, matching the typing-effect reduced-motion precedent —
+    // the hook returns the SSR fallback (false) and subscribes to nothing.
+    // as-cast justified: assigning undefined simulates an environment with no
+    // matchMedia; the declared window.matchMedia type cannot express absence.
+    window.matchMedia = undefined as unknown as typeof window.matchMedia;
+
+    const { result, unmount } = renderHook(() => useMediaQuery(QUERY));
+
+    expect(result.current).toBe(false);
+    expect(() => {
+      unmount();
+    }).not.toThrow();
+  });
 });
