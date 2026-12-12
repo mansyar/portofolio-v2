@@ -59,3 +59,13 @@ None. The Phase 1 `TypingEffect` engine (`typing-effect.tsx`/`typing-effect.css`
 - The route-source wiring test lives in `typing-effect.test.tsx` (the only test file in the Phase 2 `Touches` list); it reads `src/routes/index.tsx` following the existing source-assertion convention in `src/routes/__tests__/`. The behavioral cycling tests use the exact props passed by the route, so the two halves pin each other.
 - Loop pacing uses the Phase 1 defaults (`pauseMs` 2000, `eraseSpeed` 35) at both call sites; neither the brief nor the spec asked for per-site pacing overrides.
 - Lint warnings (21) are pre-existing project debt; none are in the touched files.
+
+## Primary verification
+
+Independent primary run after the delegate report, on the final phase tree (head `871cd26`):
+
+| Layer | Command | Exit | Summary |
+| --- | --- | --- | --- |
+| static+unit+build | `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm build` | 0 | tsc clean; Biome 21 pre-existing warnings, 0 errors; format check passed; Vitest 64 files / 331 tests passed (15 in `typing-effect.test.tsx`); Vite client, SSR, and Nitro production builds completed |
+
+State guard (`phase_guard.py`) reported `ok: true`, clean working tree, no state/secret violations, no files outside `Touches`, `can_squash: true`. No deviations reported; the Phase 1 engine was not modified.
