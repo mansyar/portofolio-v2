@@ -278,7 +278,7 @@ describe("TypingEffect", () => {
       return seen;
     }
 
-    it("passes the hero role rotation, sr-only list, and terminal cycle in the home route", () => {
+    it("passes the hero role rotation, sr-only list, and terminal session wiring in the home route", () => {
       const source = readFileSync(path.join(process.cwd(), "src/routes/index.tsx"), "utf8");
 
       // Hero: animated roles are loop phrases at the previous 100ms speed
@@ -292,14 +292,22 @@ describe("TypingEffect", () => {
         /<h1[^>]*>[\s\S]*?<span className="sr-only">\s*DevOps Engineer, Full-Stack Developer, Creative Technologist\s*<\/span>[\s\S]*?<\/h1>/
       );
 
-      // Terminal: the three commands cycle at the previous 50ms speed,
-      // likewise aria-hidden, and the static code block below the typed
-      // line is unchanged.
+      // Terminal: the session component owns the command cycle and the
+      // profile block now. The route only feeds it the already-prefetched
+      // featured titles under its own Suspense boundary whose fallback
+      // reuses the session's 9-line viewport class, and no longer types
+      // the commands itself or renders the code block inline.
       expect(source).toMatch(
-        /<span aria-hidden="true">\s*<TypingEffect\s+phrases=\{\["cat me\.ts", "ls projects", "whoami"\]\}\s+speed=\{50\}\s*\/>\s*<\/span>/
+        /useSuspenseQuery\(convexQuery\(api\.projects\.listFeatured, \{\}\)\)/
       );
-      expect(source).toContain("interface Developer {");
-      expect(source).toContain('role: "Full Stack Developer";');
+      expect(source).toMatch(
+        /<TerminalSession\s+projectTitles=\{featuredProjects\.map\(\(project\) => project\.title\)\}\s*\/>/
+      );
+      expect(source).toMatch(
+        /<Suspense\s+fallback=\{<div aria-hidden="true" className="terminal-session__viewport" \/>\}\s*>\s*<TerminalSessionWithData\s*\/>\s*<\/Suspense>/
+      );
+      expect(source).not.toMatch(/phrases=\{\["cat me\.ts", "ls projects", "whoami"\]\}/);
+      expect(source).not.toContain("<CodeBlock");
     });
 
     it("cycles the hero roles in order and wraps, reserving the longest role", () => {

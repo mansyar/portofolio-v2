@@ -1,14 +1,16 @@
 import { Suspense } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { convexQuery } from "@convex-dev/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { api } from "../../convex/_generated/api";
 import { Button } from "../components/ui/button";
 import { TypingEffect } from "../components/ui/typing-effect";
 import { ArrowRight } from "lucide-react";
-import { TerminalWindow, CodeBlock } from "../components/ui/terminal-window";
+import { TerminalWindow } from "../components/ui/terminal-window";
 import { Seo } from "../components/seo";
 import { SkillsSection } from "../components/features/home/SkillsSection";
 import { PixelCompanion } from "../components/features/home/PixelCompanion";
+import { TerminalSession } from "../components/features/home/TerminalSession";
 import { ProjectsSection } from "../components/features/home/ProjectsSection";
 import { BlogSection } from "../components/features/home/BlogSection";
 import { SectionSkeleton } from "../components/ui/section-skeleton";
@@ -26,6 +28,13 @@ export const Route = createFileRoute("/")({
     ]);
   },
 });
+
+// Same prefetched featured query ProjectsSection reads; the terminal owns
+// its Suspense boundary so streaming titles never block the hero (FR-8).
+function TerminalSessionWithData() {
+  const { data: featuredProjects } = useSuspenseQuery(convexQuery(api.projects.listFeatured, {}));
+  return <TerminalSession projectTitles={featuredProjects.map((project) => project.title)} />;
+}
 
 function App() {
   return (
@@ -86,25 +95,13 @@ function App() {
               <div className="relative transform transition-transform duration-500 hover:rotate-1">
                 <PixelCompanion />
                 <TerminalWindow title="ansyar@portfolio:~/about" className="shadow-2xl">
-                  <div className="mb-4 flex items-center gap-2 text-(--color-terminal-green)">
-                    <span>$</span>
-                    <span aria-hidden="true">
-                      <TypingEffect phrases={["cat me.ts", "ls projects", "whoami"]} speed={50} />
-                    </span>
-                  </div>
-                  <CodeBlock
-                    code={`interface Developer {
-  name: "Muhammad Ansyar Rafi Putra";
-  role: "Full Stack Developer";
-  stack: ["React", "Convex", "DevOps"];
-  passion: "Building great software";
-  status: "Online";
-}`}
-                  />
-                  <div className="mt-4 flex items-center gap-2 text-(--color-terminal-green)">
-                    <span>$</span>
-                    <span className="h-5 w-2 animate-pulse bg-(--color-terminal-green)"></span>
-                  </div>
+                  {/* The fallback reuses the session's 9-line viewport class so
+                      streaming titles reserve the same height as the loop. */}
+                  <Suspense
+                    fallback={<div aria-hidden="true" className="terminal-session__viewport" />}
+                  >
+                    <TerminalSessionWithData />
+                  </Suspense>
                 </TerminalWindow>
               </div>
             </div>
