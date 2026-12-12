@@ -16,7 +16,6 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-17 | Add looping role rotation to hero TypingEffect | feature | low | — | — | user |
 
 ## Next
 

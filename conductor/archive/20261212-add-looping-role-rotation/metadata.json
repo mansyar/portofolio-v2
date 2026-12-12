@@ -1,0 +1,31 @@
+{
+  "id": "20261212-add-looping-role-rotation",
+  "title": "Add looping role rotation to hero TypingEffect",
+  "type": "feature",
+  "status": "complete",
+  "priority": "low",
+  "depends_on": [],
+  "created_at": "2026-12-12T03:17:31Z",
+  "updated_at": "2026-12-12T04:38:00Z",
+  "spec": "spec.md",
+  "plan": "plan.md",
+  "branch": "feat/20261212-add-looping-role-rotation",
+  "base_branch": "main",
+  "base_sha": "221a8ce02c8da3d60f53a2130ad98cd41b9aeaeb",
+  "progress": {
+    "phases_total": 2,
+    "phases_verified": 2,
+    "tasks_total": 10,
+    "tasks_done": 10
+  },
+  "last_checkpoint": "d4b386c",
+  "review_verdict": "PASS",
+  "review_rounds": 2,
+  "doc_sync": "none",
+  "pr_url": "https://github.com/mansyar/portofolio-v2/pull/32",
+  "reverted_at": null,
+  "revert_commit": null,
+  "revert_pr_url": null,
+  "archived_at": "2026-12-12T04:38:00Z",
+  "archive_path": "conductor/archive/20261212-add-looping-role-rotation"
+}

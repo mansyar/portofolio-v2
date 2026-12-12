@@ -27,6 +27,12 @@
   animation: typing-reveal var(--typing-duration, 1500ms) steps(var(--typing-chars, 15)) var(--typing-delay, 0ms) forwards;
 }
 
+/* Loop mode slices text with JS timers, so the CSS reveal must not apply */
+.typing-effect--loop .typing-text {
+  animation: none;
+  max-width: none;
+}
+
 .typing-cursor {
   grid-area: 1/2;
   animation: blink 500ms step-end infinite;
