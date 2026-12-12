@@ -6,7 +6,7 @@
 
 **Type:** `feature`
 **Priority:** `low`
-**Branch:** `feat/20261212-add-contextual-speech-lines`
+**Branch:** `t3/contextual-speech-lines`
 **Depends on:** `20261211-add-pixel-companion-hero`
 
 ## Artifacts

@@ -1,6 +1,6 @@
 # Add contextual speech lines to pixel companion — Implementation Plan
 
-> **Branch:** `feat/20261212-add-contextual-speech-lines`
+> **Branch:** `t3/contextual-speech-lines`
 > **Base:** `main` @ `c1fa97de2c9c7a73383bd69b4a279f3c077df1ba`
 >
 > Phase states are `pending`, `in_progress`, `verified`, `failed`, or `blocked`.
