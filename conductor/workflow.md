@@ -31,6 +31,7 @@ commands:
   dev: "pnpm dev"
   test: "pnpm test"
   coverage: "pnpm test:coverage"
+  e2e: "pnpm test:e2e"
   lint: "pnpm lint"
   format: "pnpm format:check"
   typecheck: "pnpm type-check"
@@ -188,13 +189,19 @@ accepts the phase.
 
 ### Layers
 
-Three layers. Integration, contract, E2E, smoke, and visual layers are deliberately
-absent — the project has no integration harness, no E2E runner, and no visual regression
-tooling, and adding one just to fill this table would be debt disguised as rigor.
+Four layers. Integration, contract, and visual layers are deliberately absent — the
+project has no integration harness or visual regression tooling, and adding one just to
+fill this table would be debt disguised as rigor. The browser layer is a minimal
+structural smoke suite (public pages render, header navigation, Cmd+K palette), not a
+full E2E suite.
 
 - **Static:** typecheck and lint. Runs every phase.
 - **Unit:** Vitest over `src/**` — component tests via Testing Library, unit tests for
   `src/lib/`. Runs every phase.
+- **Browser smoke:** Playwright over `e2e/*.spec.ts` against the production build +
+  Nitro preview on port 43173. Runs at the final phase and in CI; deliberately not part
+  of `verify_phase` because it needs a browser download and a reachable Convex backend
+  (public-URL default, env-overridable — see `playwright.config.ts`).
 - **Build:** `vite build`. Runs once per track, at the final phase. Also runs in CI on
   every push, so a broken build cannot reach `main`.
 
@@ -205,6 +212,7 @@ tooling, and adding one just to fill this table would be debt disguised as rigor
 | static | `pnpm type-check` | yes |
 | static | `pnpm lint` | yes |
 | unit | `pnpm test` | yes |
+| browser smoke | `pnpm test:e2e` | yes (final phase of each track; CI on PRs) |
 | build | `pnpm build` | yes (final phase of each track) |
 
 ### Services and Fixtures
@@ -397,8 +405,9 @@ A track is complete when:
 
 ## Deployment
 
-Deployment is **automatic on merge to `main`**. `.github/workflows/deploy.yml` runs three
-stages, with the first gated differently from the other two:
+Deployment is **automatic on merge to `main`**. `.github/workflows/deploy.yml` runs the
+`test` stage plus a parallel `e2e` smoke stage on every PR/push, then two follow-on
+stages gated to pushes to `main`:
 
 1. **`test`** — `pnpm install --frozen-lockfile`, `pnpm type-check`, `pnpm lint`,
    `pnpm format:check`, `pnpm test`, `pnpm build`. Runs on **every pull request** and
@@ -409,13 +418,19 @@ stages, with the first gated differently from the other two:
 3. **`deploy`** — `pnpm dlx convex@1.31.2 deploy` against the self-hosted instance, then a
    `POST` to the Coolify webhook to pull and restart. **Push to `main` only.**
 
+- **Browser smoke (`e2e` job):** runs in parallel with `test` on every pull request,
+  push, and manual dispatch (intentionally unrestricted — it also runs on pushes to
+  `main`). Setup mirrors `test`, then `playwright install --with-deps chromium` (browser
+  binaries are not cached) and `pnpm test:e2e`. It does **not** gate `build-and-push` or
+  `deploy` (their `needs` is `test` only). Failure artifacts (`test-results/`, traces +
+  screenshots) upload only on failure, retained 7 days. 15-minute timeout.
 - **Trigger scoping and run hygiene:** build/deploy run only on push to `main`, so PR
-  runs (including dependabot branches) are test-only. Concurrency is grouped per
+  runs (including dependabot branches) are test + e2e only. Concurrency is grouped per
   workflow + ref (`${{ github.workflow }}-${{ github.ref }}`) with
   `cancel-in-progress` only off `main`, so superseded PR runs cancel while an
   in-progress `main` run — including an in-flight Convex deploy — is never
   cancelled; a queued (not yet started) `main` run may be superseded by a newer
-  main push. Every job has a 30-minute timeout.
+  main push. Every job has a 30-minute timeout except `e2e` (15 minutes).
 - **Deploy CLI pin:** the deploy stage runs `pnpm dlx convex@1.31.2 deploy` (the last
   proven backend pairing) while `package.json` carries `convex` 1.51.2. Remove the pin
   after the owner bumps the self-hosted backend per the RM-7 runbook.

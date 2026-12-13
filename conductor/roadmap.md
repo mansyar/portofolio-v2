@@ -22,8 +22,6 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-22 | Add minimal Playwright browser smoke tests or formally accept smoke-workflow-only coverage | feature | medium | — | — | user |
-
 ## Later
 
 | id | title | type | priority | depends_on | track | origin |

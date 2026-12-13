@@ -76,6 +76,7 @@ Tailwind.
 | Preview built output | `pnpm preview` | — |
 | Unit tests | `pnpm test` | `vitest run` |
 | Coverage | `pnpm test:coverage` | `vitest run --coverage` (v8) |
+| Browser smoke tests | `pnpm test:e2e` | `playwright test` (Chromium only; `webServer` builds + previews on `127.0.0.1:43173`) |
 | Lint | `pnpm lint` | `biome check .` |
 | Format | `pnpm format` | `biome check --write .` (check-only: `pnpm format:check`) |
 | Typecheck | `pnpm type-check` | `tsc --noEmit` |
@@ -121,7 +122,9 @@ Single Convex deployment, 16 tables declared in `convex/schema.ts`:
 - `docker/docker-compose.yml` runs the app on port 3000 with `NODE_ENV=production`.
 - CI (`.github/workflows/deploy.yml`) runs the **test** stage
   (typecheck → lint → format:check → test → build) on every pull request and every
-  push to `main`. Only a push to `main` continues to **build-and-push** (Dockerfile,
+  push to `main`. A separate **e2e** job (no dependency on the test/deploy jobs) runs the
+  Playwright browser smoke suite on the same triggers in parallel and uploads
+  trace/screenshot artifacts only on failure. Only a push to `main` continues to **build-and-push** (Dockerfile,
   GitHub Actions layer cache) and then **deploy** (`convex deploy` for the schema,
   then a Coolify webhook).
 
@@ -132,12 +135,14 @@ Single Convex deployment, 16 tables declared in `convex/schema.ts`:
 | Unit/component tests | Vitest 5, split environments via inline `test.projects` in `vite.config.ts` (`convex/**/*.test.ts` under node, `src/**/*.test.{ts,tsx}` under jsdom), Testing Library, `@testing-library/jest-dom/vitest` | keep Vitest |
 | Test setup | `vitest.setup.tsx`; SSR plugins disabled under test to avoid hanging processes; `pool: 'forks'` with a short teardown timeout; `maxWorkers: 4` | keep |
 | Coverage | `@vitest/coverage-v8` 5 + `test:coverage`, ratcheting gate at 59% lines / 47% functions enforced by `vite.config.ts`, which is the source of truth | keep, raise the floor as tests land |
+| Browser smoke tests | `@playwright/test` 1.66, Chromium only; specs in `e2e/` (`public-pages`, `navigation`, `command-palette`) assert structural markers only (landmarks, headings, URLs), retries 0, no `waitForTimeout`; `webServer` runs the production build + Nitro preview on port 43173 with `VITE_CONVEX_URL` defaulting to the public deployment URL (env-overridable) | keep |
 | Lint | **Biome 2.6** - `noExplicitAny` = **error**; the seven a11y rules (`noLabelWithoutControl`, `useButtonType`, `noStaticElementInteractions`, `useKeyWithClickEvents`, `noAutofocus`, `noSvgWithoutTitle`, `useHtmlLang`) promoted to **error** by track `20261026-accessibility-wcag-aa`; remaining debt (`noArrayIndexKey`, `useOptionalChain`, `noNonNullAssertion`) = warnings | **Biome** |
 | Format | **Biome 2.6** - `biome check --write .`, LF enforced (`.gitattributes`) | **Biome** |
 | Typecheck | `tsc --noEmit` - TypeScript 7.0.2 native compiler (`tsgo`) | **TypeScript 7** |
 
-Test locations: `convex/__tests__/*.test.ts` for backend logic and
-`src/**/__tests__/*.test.tsx` for components and utilities.
+Test locations: `convex/__tests__/*.test.ts` for backend logic,
+`src/**/__tests__/*.test.tsx` for components and utilities, and `e2e/*.spec.ts`
+for Playwright browser smoke tests.
 
 ### Coverage policy
 

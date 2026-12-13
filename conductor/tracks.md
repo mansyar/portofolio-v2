@@ -36,3 +36,4 @@
 - [x] **Track: Speed up test harness: node environment for Convex tests, ratchet coverage floor to current actuals** — [20261212-speed-up-test-harness](./archive/20261212-speed-up-test-harness/index.md) — chore — high
 - [x] **Track: Add tests for untested pure logic** - [20261212-add-pure-logic-tests](./archive/20261212-add-pure-logic-tests/index.md) - chore - medium
 - [x] **Track: Consolidate a11y test harness and trim implementation-detail assertions** - [20261212-consolidate-a11y-tests](./archive/20261212-consolidate-a11y-tests/index.md) - refactor - low
+- [x] **Track: Add minimal Playwright browser smoke tests** - [20261213-add-playwright-browser-smoke-tests](./archive/20261213-add-playwright-browser-smoke-tests/index.md) - feature - medium

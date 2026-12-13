@@ -117,6 +117,7 @@ convex/
 | `pnpm format` | Format the codebase with Biome |
 | `pnpm test` | Run Vitest tests |
 | `pnpm test:coverage` | Run tests with a coverage report |
+| `pnpm test:e2e` | Run Playwright browser smoke tests (builds + previews the app; Chromium only; uses `VITE_CONVEX_URL` from the environment, defaulting to the public deployment URL when unset — needs a reachable Convex backend) |
 
 ### Quality Check (before commit)
 
