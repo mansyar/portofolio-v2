@@ -58,7 +58,7 @@
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
     "@edge-runtime/vm": "^5.0.0",
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "1.66.0",
     "@tanstack/devtools-vite": "^0.8.7",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^6.10.0",
