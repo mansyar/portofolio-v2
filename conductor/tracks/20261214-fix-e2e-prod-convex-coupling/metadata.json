@@ -1,0 +1,31 @@
+{
+  "id": "20261214-fix-e2e-prod-convex-coupling",
+  "title": "Decouple e2e tests from production Convex",
+  "type": "bug",
+  "status": "new",
+  "priority": "medium",
+  "depends_on": [],
+  "created_at": "2026-12-13T23:55:14Z",
+  "updated_at": "2026-12-13T23:55:14Z",
+  "spec": "spec.md",
+  "plan": "plan.md",
+  "branch": "fix/20261214-fix-e2e-prod-convex-coupling",
+  "base_branch": "main",
+  "base_sha": "a4af49d6423aab5617feba89243a3fdfa4fc5a2f",
+  "progress": {
+    "phases_total": 3,
+    "phases_verified": 0,
+    "tasks_total": 8,
+    "tasks_done": 0
+  },
+  "last_checkpoint": null,
+  "review_verdict": null,
+  "review_rounds": 0,
+  "doc_sync": "pending",
+  "pr_url": null,
+  "reverted_at": null,
+  "revert_commit": null,
+  "revert_pr_url": null,
+  "archived_at": null,
+  "archive_path": null
+}
