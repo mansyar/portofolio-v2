@@ -17,7 +17,6 @@
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
 | RM-21 | Consolidate a11y test harness and trim implementation-detail assertions (typing-effect, PixelCompanion, TerminalSession) | refactor | low | — | [20261212-consolidate-a11y-tests](./tracks/20261212-consolidate-a11y-tests/index.md) | user |
-| RM-22 | Add minimal Playwright browser smoke tests or formally accept smoke-workflow-only coverage | feature | medium | — | [20261213-add-playwright-browser-smoke-tests](./tracks/20261213-add-playwright-browser-smoke-tests/index.md) | user |
 
 ## Next
 
