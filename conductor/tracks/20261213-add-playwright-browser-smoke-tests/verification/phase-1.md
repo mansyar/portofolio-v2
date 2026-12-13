@@ -9,10 +9,10 @@
   - `02d9c57` chore(deps): add @playwright/test and test:e2e script
   - `d330701` test(e2e): add chromium playwright harness with build+preview webServer
   - `7fd4cb0` test(e2e): add home smoke spec with structural markers
-- Result: **blocked** — implementation is complete and the allowed static gates pass,
-  but the phase verification command (`pnpm exec playwright install chromium &&
-  pnpm test:e2e`) is outside the phase agent's shell allowlist and was NOT RUN by
-  this agent. It is pending primary-agent execution. Phase is not claimed verified.
+- Result: **verified** — implementation complete; the phase verification command
+  (`pnpm exec playwright install chromium && pnpm test:e2e`), outside the phase
+  agent's shell allowlist, was run by the primary agent on 2026-12-13 and passed
+  (see Primary verification below).
 
 ## What was implemented
 
@@ -44,14 +44,34 @@
 | static | `pnpm lint` | 0 | Biome: 21 pre-existing warnings + 1 info (biome.json schema-version notice) across the repo; no findings in touched files; 237 files checked |
 | format | `pnpm format:check` | 0 | Same Biome check; no format findings in touched files |
 | audit | grep for `waitForTimeout` in `e2e/` | 0 | No matches |
-| e2e (phase verification) | `pnpm exec playwright install chromium && pnpm test:e2e` | NOT RUN | Outside phase-agent allowlist by design; pending primary-agent execution. Includes P1.T1.2 (Chromium install reliability evidence for the CI caching assumption) |
+| e2e (phase verification) | `pnpm exec playwright install chromium && pnpm test:e2e` | 0 | Run by the primary agent (outside this agent's allowlist): Chromium downloaded successfully and the home smoke passed — see Primary verification below. Includes P1.T1.2 download-reliability evidence |
+
+## Primary verification
+
+Run by the primary agent, 2026-12-13 (the commands are outside the phase agent's
+shell allowlist; results recorded verbatim):
+
+| Command | Exit | Summary |
+| --- | --- | --- |
+| `pnpm exec playwright install chromium` | 0 | Chromium Headless Shell 160.0.8195.19 (playwright chromium-headless-shell v1259, 126.1 MiB) downloaded successfully. This is the P1.T1.2 download-reliability evidence: CI install-in-job is viable without browser caching. |
+| `pnpm test:e2e` | 0 | `ok 1 [chromium] › e2e\smoke.spec.ts:3:1 › home page loads with structural markers (1.4s)` and `1 passed (34.8s)` (34.8s includes the webServer production build). |
+| `pnpm type-check` | 0 | `tsc --noEmit`, no diagnostics. |
+| `pnpm lint` | 0 | 237 files; 21 pre-existing warnings + 1 info, none from e2e/config files. |
+| `pnpm format:check` | 0 | 237 files; same pre-existing warnings/info. |
+| `pnpm test` | 0 | Test Files 79 passed, Tests 679 passed. |
+
+Working tree clean after all runs; `test-results/`/`playwright-report/`
+gitignored as intended.
+
+Tasks evidenced: P1.T1 (including P1.T1.2 Chromium download reliability), P1.T2,
+P1.T3 — all done.
 
 ## Acceptance criteria
 
 | ID | Criterion | Evidence | Status |
 | --- | --- | --- | --- |
-| AC-1 | `pnpm test:e2e` passes locally against the built+previewed app | Harness (`playwright.config.ts`) and home spec implemented and committed; the run itself is NOT RUN by this agent (allowlist) and is pending the primary agent | blocked (pending primary run) |
-| FR-2 (home) | Home smoke spec asserts structural markers only | `e2e/smoke.spec.ts`: main landmark, level-1 heading, header "Projects" link; no data-content assertions | done (execution pending primary) |
+| AC-1 | `pnpm test:e2e` passes locally against the built+previewed app | Primary run 2026-12-13: `pnpm exec playwright install chromium` exit 0 and `pnpm test:e2e` exit 0 — `1 passed (34.8s)` including the webServer production build (see Primary verification) | verified |
+| FR-2 (home) | Home smoke spec asserts structural markers only | `e2e/smoke.spec.ts`: main landmark, level-1 heading, header "Projects" link; no data-content assertions; primary e2e run passed | done |
 | NFR-1 | Deterministic: auto-waiting assertions only, retries off | `retries: 0` explicit in config; spec uses only auto-waiting `expect(...).toBeVisible()`; grep confirms no `waitForTimeout` in `e2e/` | done |
 | NFR-2 | Fast: Chromium only | Single `chromium` project with Desktop Chrome device; no other browsers configured | done |
 
@@ -59,8 +79,9 @@
 
 - This report: `conductor/tracks/20261213-add-playwright-browser-smoke-tests/verification/phase-1.md`
 - Config/spec under test: `playwright.config.ts`, `e2e/smoke.spec.ts`
-- Primary-agent e2e run output (Chromium install + `pnpm test:e2e`): to be appended
-  by the primary agent when it runs the verification command.
+- Primary-agent verification (2026-12-13): recorded in the Primary verification
+  section above — Chromium install exit 0, `pnpm test:e2e` exit 0 (`1 passed
+  (34.8s)`), type-check/lint/format:check exit 0, `pnpm test` 679 passed.
 
 ## Deviations
 
@@ -78,11 +99,11 @@
 
 ## Notes
 
-- P1.T1 is partial: the devDependency + `test:e2e` script are done, but P1.T1.2
-  (install Chromium locally and record download-reliability evidence for the CI
-  caching assumption) requires `pnpm exec playwright install chromium`, which is
-  outside this agent's allowlist — the primary agent runs it with the phase
-  verification command.
+- P1.T1 is done, including P1.T1.2: the primary agent ran
+  `pnpm exec playwright install chromium` (exit 0; Chromium Headless Shell
+  160.0.8195.19, v1259, 126.1 MiB downloaded successfully), evidencing that the CI
+  install-in-job approach is viable without browser caching. The phase agent did
+  not run that command (outside its allowlist).
 - Preview mechanism is the proven Nitro server (`node .output/server/index.mjs`
   on env `PORT`), not `vite preview`; the build runs inside the webServer
   command with a 300s timeout.
