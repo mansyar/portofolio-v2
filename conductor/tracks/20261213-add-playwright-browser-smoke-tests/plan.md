@@ -29,11 +29,11 @@
 - **Covers:** FR-2, FR-3, FR-4, AC-2, AC-3, AC-4, NFR-1
 - **Touches:** `e2e/public-pages.spec.ts`, `e2e/navigation.spec.ts`, `e2e/command-palette.spec.ts`, `e2e/smoke.spec.ts` (removed)
 - **Verification:** `pnpm test:e2e`
-- **Status:** in_progress
+- **Status:** verified
 
-- [ ] **P2.T1: Public page specs (about/projects/blog structural markers)** — covers: FR-2
-- [ ] **P2.T2: Header nav spec (clicks reach Projects and Blog)** — covers: FR-3
-- [ ] **P2.T3: Cmd+K spec (Control+K opens, filter to static entry, Enter navigates, Escape closes)** — covers: FR-4
+- [x] **P2.T1: Public page specs (about/projects/blog structural markers)** — covers: FR-2
+- [x] **P2.T2: Header nav spec (clicks reach Projects and Blog)** — covers: FR-3
+- [x] **P2.T3: Cmd+K spec (Control+K opens, filter to static entry, Enter navigates, Escape closes)** — covers: FR-4
 
 ## Phase 3: CI e2e job + full gates
 
