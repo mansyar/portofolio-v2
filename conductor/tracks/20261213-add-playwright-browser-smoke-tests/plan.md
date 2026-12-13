@@ -14,7 +14,7 @@
 - **Covers:** FR-1, FR-2 (home), AC-1, NFR-1, NFR-2
 - **Touches:** `package.json`, `pnpm-lock.yaml`, `playwright.config.ts`, `e2e/smoke.spec.ts`
 - **Verification:** `pnpm exec playwright install chromium && pnpm test:e2e`
-- **Status:** pending
+- **Status:** in_progress
 
 - [ ] **P1.T1: Pin @playwright/test and add test:e2e script** — covers: FR-1
   - [ ] **P1.T1.1:** add devDependency + script
