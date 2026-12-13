@@ -21,7 +21,7 @@
   "last_checkpoint": "5cfdf78aa89d18c0ebfe3f275f2c667595310421",
   "review_verdict": null,
   "review_rounds": 0,
-  "doc_sync": "pending",
+  "doc_sync": "done",
   "pr_url": null,
   "reverted_at": null,
   "revert_commit": null,

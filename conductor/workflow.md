@@ -31,6 +31,7 @@ commands:
   dev: "pnpm dev"
   test: "pnpm test"
   coverage: "pnpm test:coverage"
+  e2e: "pnpm test:e2e"
   lint: "pnpm lint"
   format: "pnpm format:check"
   typecheck: "pnpm type-check"
