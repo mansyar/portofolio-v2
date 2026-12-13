@@ -9,11 +9,12 @@
   - `88af912` test(e2e): add public page structural smoke specs
   - `eeb7f31` test(e2e): add header navigation smoke spec
   - `ef529ae` test(e2e): add command palette keyboard smoke spec
-- Result: **blocked** — implementation complete, but the phase verification
-  command (`pnpm test:e2e`) is outside this agent's shell allowlist and was
-  NOT RUN by this agent. It is pending the primary agent's run; this report
-  will be finalized (result/status updated) after that run. Do not treat this
-  phase as verified until then.
+  - `b8767c8` test(e2e): tolerate blog page query string in URL assertions
+    (fix round 1, below)
+- Result: **verified** — implementation complete; the phase verification
+  command (`pnpm test:e2e`), outside the phase agent's shell allowlist, was
+  run by the primary agent on 2026-12-14 and passed after the fix-round-1
+  blog URL fix (see Primary verification below).
 
 ## What was implemented
 
@@ -56,19 +57,33 @@
 | static | `pnpm lint` | 0 | Biome: 21 pre-existing warnings + 1 info (biome.json schema-version notice) across the repo; no findings in `e2e/` files; 239 files checked |
 | format | `pnpm format:check` | 0 | Same Biome check; no findings in `e2e/` files |
 | audit | grep for `waitForTimeout` in `e2e/` | 0 | No matches — specs rely solely on auto-waiting assertions and the bounded `expect.poll` open helper |
-| e2e (phase verification) | `pnpm test:e2e` | NOT RUN | Outside this agent's shell allowlist (denied by design); pending primary-agent run. This step is the blocker for `verified`. |
+| e2e (phase verification) | `pnpm test:e2e` | 0 | Run by the primary agent (outside this agent's allowlist) after fix `b8767c8`: `6 passed (41.5s)` including the webServer production build — see Primary verification below |
+
+## Primary verification
+
+Run by the primary agent, 2026-12-14 (the e2e command is outside the phase
+agent's shell allowlist; results recorded verbatim):
+
+| Command | Exit | Summary |
+| --- | --- | --- |
+| `pnpm test:e2e` (first run, before fix) | 1 | 4 passed, 2 failed — both failures the blog `?page=1` URL-pattern issue fixed in `b8767c8` (see Fix round 1). Failure artifacts at `test-results/public-pages-blog-page-loads-with-structural-markers-chromium/` and `test-results/navigation-header-navigation-reaches-projects-and-blog-chromium/`. |
+| `pnpm test:e2e` (second run, after fix `b8767c8`) | 0 | `6 passed (41.5s)` including the webServer production build: home (1.8s), command palette keyboard flow (2.1s), header navigation (3.8s), about (2.2s), projects (1.6s), blog (1.9s). |
+| `pnpm type-check` / `pnpm lint` / `pnpm format:check` (after fix, run by phase agent) | 0 | All exit 0; lint/format show only the 21 pre-existing warnings + 1 info, none in `e2e/` files. |
+
+Tasks evidenced: P2.T1 (`88af912` + fix `b8767c8`), P2.T2 (`eeb7f31` + fix
+`b8767c8`), P2.T3 (`ef529ae`) — all done.
 
 ## Acceptance criteria
 
 | ID | Criterion | Evidence | Status |
 | --- | --- | --- | --- |
-| AC-2 | Public-page specs assert structural markers only | `e2e/public-pages.spec.ts`: URL + `main` + h1 per page; no data-content assertions; type-check/lint/format exit 0. Browser pass pending primary `pnpm test:e2e` run | blocked (pending primary run) |
-| AC-3 | Header navigation reaches Projects and Blog | `e2e/navigation.spec.ts`: header-scoped exact-name clicks to `/projects` and `/blog` with URL/main/h1 assertions. Browser pass pending primary run | blocked (pending primary run) |
-| AC-4 | Cmd+K palette flow works by keyboard | `e2e/command-palette.spec.ts`: Control+k open (poll-retry, no sleeps), `about` filter to the static About entry, Enter navigates to `/about`, Escape closes. Browser pass pending primary run | blocked (pending primary run) |
-| FR-2 | Public page specs | P2.T1 commit `88af912`; grep confirms no `waitForTimeout` in `e2e/` | done (pending browser pass) |
-| FR-3 | Header nav spec | P2.T2 commit `eeb7f31` | done (pending browser pass) |
-| FR-4 | Cmd+K spec | P2.T3 commit `ef529ae` | done (pending browser pass) |
-| NFR-1 | Deterministic, no sleeps | Auto-waiting Playwright assertions only; `retries: 0` from Phase 1 harness; no `waitForTimeout` anywhere in `e2e/`; palette open uses `expect.poll` re-press guarded by a visibility check | done (pending browser pass) |
+| AC-2 | Public-page specs assert structural markers only | `e2e/public-pages.spec.ts`: URL + `main` + h1 per page; no data-content assertions; primary `pnpm test:e2e` second run exit 0 — home/about/projects/blog all passed | verified |
+| AC-3 | Header navigation reaches Projects and Blog | `e2e/navigation.spec.ts`: header-scoped exact-name clicks to `/projects` and `/blog` with URL/main/h1 assertions; passed in the primary second run (3.8s) | verified |
+| AC-4 | Cmd+K palette flow works by keyboard | `e2e/command-palette.spec.ts`: Control+k open (poll-retry, no sleeps), `about` filter to the static About entry, Enter navigates to `/about`, Escape closes; passed in the primary second run (2.1s) | verified |
+| FR-2 | Public page specs | P2.T1 commits `88af912` + fix `b8767c8`; grep confirms no `waitForTimeout` in `e2e/`; primary second run passed all four page specs | done |
+| FR-3 | Header nav spec | P2.T2 commits `eeb7f31` + fix `b8767c8`; passed in the primary second run | done |
+| FR-4 | Cmd+K spec | P2.T3 commit `ef529ae`; passed in both primary runs | done |
+| NFR-1 | Deterministic, no sleeps | Auto-waiting Playwright assertions only; `retries: 0` from Phase 1 harness; no `waitForTimeout` anywhere in `e2e/`; palette open uses `expect.poll` re-press guarded by a visibility check; both primary runs behaved deterministically (first-run failures were a URL-pattern mismatch, not flakiness) | done |
 
 ## Evidence paths
 
@@ -76,8 +91,10 @@
 - Specs under test: `e2e/public-pages.spec.ts`, `e2e/navigation.spec.ts`,
   `e2e/command-palette.spec.ts` (and the staged deletion of
   `e2e/smoke.spec.ts`, commit `88af912`)
-- Pending: primary-agent `pnpm test:e2e` run — to be recorded here (exit code
-  and per-spec pass/fail lines) when this evidence is finalized.
+- Primary-agent verification (2026-12-14): recorded in the Primary
+  verification section above — first `pnpm test:e2e` exit 1 (4 passed /
+  2 failed, blog `?page=1` pattern), second run after fix `b8767c8` exit 0
+  (`6 passed (41.5s)`), type-check/lint/format:check exit 0.
 
 ## Deviations
 
@@ -90,9 +107,10 @@
 
 - The phase verification command `pnpm test:e2e` was NOT RUN by this agent:
   it is outside the phase-executor shell allowlist by design. The primary
-  agent runs it and re-invokes this agent to finalize this evidence file
-  (update result to verified/failed, record the run's exit code and summary,
-  flip AC statuses) — mirroring the Phase 1 flow.
+  agent ran it twice (first run exit 1 exposing the blog `?page=1` pattern
+  bug, second run after fix `b8767c8` exit 0 with `6 passed (41.5s)`), and
+  this evidence was finalized from those recorded results — mirroring the
+  Phase 1 flow.
 - Palette query choice: `about` was verified against `entries.ts` —
   `PAGE_ENTRIES` are the seven nav pages first (nav order), projects and
   posts follow, and groups render Pages → Projects → Blog posts. Among
@@ -135,6 +153,6 @@ projects, command palette) were unaffected and needed no change.
 Allowed gates re-run after the fix by this agent: `pnpm type-check` exit 0,
 `pnpm lint` exit 0 (21 pre-existing warnings + 1 info, none in `e2e/`),
 `pnpm format:check` exit 0. `pnpm test:e2e` was NOT re-run by this agent
-(allowlist-denied); the primary re-runs it. Result therefore stays
-**blocked** pending the primary re-run (expected: 6 passed, exit 0), after
-which this evidence is finalized.
+(allowlist-denied); the primary re-ran it after the fix — exit 0,
+`6 passed (41.5s)` (see Primary verification) — and this evidence was
+finalized with result **verified**.
