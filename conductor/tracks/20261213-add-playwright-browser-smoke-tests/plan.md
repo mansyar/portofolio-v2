@@ -42,7 +42,7 @@
 - **Covers:** FR-5, FR-6, AC-5, AC-6, NFR-1, NFR-4
 - **Touches:** `.github/workflows/deploy.yml`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm test:e2e`
-- **Status:** in_progress
+- **Status:** verified
 
-- [ ] **P3.T1: Add e2e CI job (Chromium install, run suite, upload trace/screenshot on failure)** — covers: FR-5
-- [ ] **P3.T2: Full gates + no-waitForTimeout audit over e2e/** — covers: FR-6, AC-6
+- [x] **P3.T1: Add e2e CI job (Chromium install, run suite, upload trace/screenshot on failure)** — covers: FR-5
+- [x] **P3.T2: Full gates + no-waitForTimeout audit over e2e/** — covers: FR-6, AC-6
