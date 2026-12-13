@@ -36,7 +36,8 @@ test("projects page loads with structural markers", async ({ page }) => {
 test("blog page loads with structural markers", async ({ page }) => {
   await page.goto("/blog");
 
-  await expect(page).toHaveURL(/\/blog\/?$/);
+  // Blog index defaults the ?page=1 search param, so tolerate a query string.
+  await expect(page).toHaveURL(/\/blog\/?(?:\?.*)?$/);
   await expect(page.getByRole("main")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1, name: /Blog/ })).toBeVisible();
 });
