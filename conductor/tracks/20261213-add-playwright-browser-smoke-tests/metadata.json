@@ -1,0 +1,31 @@
+{
+  "id": "20261213-add-playwright-browser-smoke-tests",
+  "title": "Add minimal Playwright browser smoke tests",
+  "type": "feature",
+  "status": "new",
+  "priority": "medium",
+  "depends_on": [],
+  "created_at": "2026-12-13T12:46:29Z",
+  "updated_at": "2026-12-13T12:46:29Z",
+  "spec": "spec.md",
+  "plan": "plan.md",
+  "branch": "feat/20261213-add-playwright-browser-smoke-tests",
+  "base_branch": "main",
+  "base_sha": "3b36a91b7f668a5c9ed81b7ce1ec3f44575925b0",
+  "progress": {
+    "phases_total": 3,
+    "phases_verified": 0,
+    "tasks_total": 8,
+    "tasks_done": 0
+  },
+  "last_checkpoint": null,
+  "review_verdict": null,
+  "review_rounds": 0,
+  "doc_sync": "pending",
+  "pr_url": null,
+  "reverted_at": null,
+  "revert_commit": null,
+  "revert_pr_url": null,
+  "archived_at": null,
+  "archive_path": null
+}
