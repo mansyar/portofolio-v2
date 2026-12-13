@@ -110,3 +110,31 @@
   `noArrayIndexKey`, `useOptionalChain`, `noNonNullAssertion` in untouched
   files) and a Biome schema-version info notice; no new warnings from this
   phase's files.
+
+## Fix round 1 (2026-12-14)
+
+The primary agent ran the phase verification command `pnpm test:e2e`:
+**4 passed, 2 failed**. Both failures were the same spec bug, not app bugs:
+
+- `e2e/public-pages.spec.ts:39` (blog test): expected URL pattern
+  `/\/blog\/?$/` but received `http://127.0.0.1:43173/blog?page=1` — the blog
+  index appends the `?page=1` search-param default, so the anchored pattern
+  never matched. The page itself rendered correctly (h1 "Blog" visible in the
+  error snapshot). Error context:
+  `test-results/public-pages-blog-page-loads-with-structural-markers-chromium/`
+- `e2e/navigation.spec.ts:20`: identical failure at the Blog URL assertion.
+  Error context:
+  `test-results/navigation-header-navigation-reaches-projects-and-blog-chromium/`
+
+Fix (commit `b8767c8`): in both files the blog URL pattern is now
+`/\/blog\/?(?:\?.*)?$/`, tolerating the query string while still excluding
+`/blog/<slug>` routes, with a one-line comment noting the `?page=1` default.
+No other assertion or file changed. The four passing tests (home, about,
+projects, command palette) were unaffected and needed no change.
+
+Allowed gates re-run after the fix by this agent: `pnpm type-check` exit 0,
+`pnpm lint` exit 0 (21 pre-existing warnings + 1 info, none in `e2e/`),
+`pnpm format:check` exit 0. `pnpm test:e2e` was NOT re-run by this agent
+(allowlist-denied); the primary re-runs it. Result therefore stays
+**blocked** pending the primary re-run (expected: 6 passed, exit 0), after
+which this evidence is finalized.
