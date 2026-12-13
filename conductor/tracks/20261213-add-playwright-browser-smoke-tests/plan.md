@@ -29,7 +29,7 @@
 - **Covers:** FR-2, FR-3, FR-4, AC-2, AC-3, AC-4, NFR-1
 - **Touches:** `e2e/public-pages.spec.ts`, `e2e/navigation.spec.ts`, `e2e/command-palette.spec.ts`, `e2e/smoke.spec.ts` (removed)
 - **Verification:** `pnpm test:e2e`
-- **Status:** pending
+- **Status:** in_progress
 
 - [ ] **P2.T1: Public page specs (about/projects/blog structural markers)** — covers: FR-2
 - [ ] **P2.T2: Header nav spec (clicks reach Projects and Blog)** — covers: FR-3
