@@ -14,13 +14,13 @@
 - **Covers:** FR-1, FR-2 (home), AC-1, NFR-1, NFR-2
 - **Touches:** `package.json`, `pnpm-lock.yaml`, `playwright.config.ts`, `e2e/smoke.spec.ts`
 - **Verification:** `pnpm exec playwright install chromium && pnpm test:e2e`
-- **Status:** in_progress
+- **Status:** verified
 
-- [ ] **P1.T1: Pin @playwright/test and add test:e2e script** — covers: FR-1
-  - [ ] **P1.T1.1:** add devDependency + script
-  - [ ] **P1.T1.2:** install Chromium locally and record evidence (download reliability decides the CI caching assumption)
-- [ ] **P1.T2: playwright.config.ts (Chromium only, build+preview webServer, strictPort, retries 0, trace retain-on-failure)** — covers: FR-1, NFR-1, NFR-2
-- [ ] **P1.T3: Home smoke spec (structural marker only)** — covers: FR-2
+- [x] **P1.T1: Pin @playwright/test and add test:e2e script** — covers: FR-1
+  - [x] **P1.T1.1:** add devDependency + script
+  - [x] **P1.T1.2:** install Chromium locally and record evidence (download reliability decides the CI caching assumption)
+- [x] **P1.T2: playwright.config.ts (Chromium only, build+preview webServer, strictPort, retries 0, trace retain-on-failure)** — covers: FR-1, NFR-1, NFR-2
+- [x] **P1.T3: Home smoke spec (structural marker only)** — covers: FR-2
 
 ## Phase 2: Public surface + palette smoke coverage
 
