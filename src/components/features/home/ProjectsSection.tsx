@@ -4,11 +4,24 @@ import { Link } from "@tanstack/react-router";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "../../../../convex/_generated/api";
 import { ProjectCard } from "../../ui/project-card";
-import { HomeSectionErrorBoundary } from "./HomeSectionErrorBoundary";
+import { HomeSectionErrorBoundary, useHomeSectionRecoveryKey } from "./HomeSectionErrorBoundary";
 
 type FeaturedProjects = FunctionReturnType<typeof api.projects.listFeatured>;
 
-function ProjectsSectionView({ projects }: { projects: FeaturedProjects }) {
+interface ProjectsSectionViewProps {
+  projects: FeaturedProjects;
+}
+
+interface ProjectsSectionProps {
+  /** Loader result carried across SSR hydration; spread only when defined. */
+  initialProjects?: FeaturedProjects;
+}
+
+interface ProjectsSectionWithDataProps {
+  initialProjects?: FeaturedProjects;
+}
+
+function ProjectsSectionView({ projects }: ProjectsSectionViewProps) {
   return (
     <section className="container px-4 md:px-6">
       <div className="mb-8 flex items-end justify-between">
@@ -53,15 +66,28 @@ function ProjectsSectionView({ projects }: { projects: FeaturedProjects }) {
   );
 }
 
-function ProjectsSectionWithData() {
-  const { data: featuredProjects } = useSuspenseQuery(convexQuery(api.projects.listFeatured, {}));
+function ProjectsSectionWithData({ initialProjects }: ProjectsSectionWithDataProps) {
+  // Same hydration carry as SkillsSection: the loader result rides across
+  // SSR as initialData so a never-settling disconnected query renders the
+  // (possibly degraded) loader data instead of suspending forever. The
+  // live query result wins once connected.
+  const { data: featuredProjects } = useSuspenseQuery({
+    ...convexQuery(api.projects.listFeatured, {}),
+    ...(initialProjects !== undefined ? { initialData: initialProjects } : {}),
+  });
   return <ProjectsSectionView projects={featuredProjects} />;
 }
 
-export function ProjectsSection() {
+export function ProjectsSection({ initialProjects }: ProjectsSectionProps) {
+  const recoveryKey = useHomeSectionRecoveryKey(
+    convexQuery(api.projects.listFeatured, {}).queryKey
+  );
   return (
-    <HomeSectionErrorBoundary fallback={<ProjectsSectionView projects={[]} />}>
-      <ProjectsSectionWithData />
+    <HomeSectionErrorBoundary
+      fallback={<ProjectsSectionView projects={[]} />}
+      resetKeys={[recoveryKey]}
+    >
+      <ProjectsSectionWithData initialProjects={initialProjects} />
     </HomeSectionErrorBoundary>
   );
 }

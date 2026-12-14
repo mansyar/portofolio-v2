@@ -1,10 +1,23 @@
 import { convexQuery } from "@convex-dev/react-query";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import type { FunctionReturnType } from "convex/server";
 import { api } from "../../../../convex/_generated/api";
 import { UsesItem } from "../../ui/uses-item";
 
-export function UsesContent() {
-  const { data: items } = useSuspenseQuery(convexQuery(api.uses.listVisible, {}));
+interface UsesContentProps {
+  /** Loader result carried across SSR hydration; spread only when defined. */
+  initialItems?: FunctionReturnType<typeof api.uses.listVisible>;
+}
+
+export function UsesContent({ initialItems }: UsesContentProps) {
+  // Same hydration carry as ProjectsGrid: the loader result rides across
+  // SSR as initialData so a never-settling disconnected query renders the
+  // (possibly degraded) loader data instead of suspending forever. The
+  // live query result wins once connected.
+  const { data: items } = useSuspenseQuery({
+    ...convexQuery(api.uses.listVisible, {}),
+    ...(initialItems !== undefined ? { initialData: initialItems } : {}),
+  });
 
   // Group items by category (case-insensitive)
   const groups: Record<string, typeof items> = {};

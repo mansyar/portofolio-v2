@@ -6,11 +6,12 @@ import { Card } from "../../ui/card";
 import { Mail, MapPin, Github, Linkedin, Terminal } from "lucide-react";
 import { DownloadResumeButton } from "../DownloadResumeButton";
 
-export function ProfileSection({
-  initialProfile,
-}: {
+interface ProfileSectionProps {
+  /** Loader result carried across SSR hydration; spread only when defined. */
   initialProfile?: Doc<"resumeProfile"> | null;
-} = {}) {
+}
+
+export function ProfileSection({ initialProfile }: ProfileSectionProps = {}) {
   // initialData carries the loader result across SSR hydration: the server
   // query-cache seed does not reach the client cache (no query dehydration
   // is wired up), and a disconnected client's query promise never settles.

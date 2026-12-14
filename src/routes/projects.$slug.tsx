@@ -31,15 +31,30 @@ import { degradeQuery } from "../lib/convex/degrade-query";
 export const Route = createFileRoute("/projects/$slug")({
   component: ProjectDetail,
   loader: async ({ context, params: { slug } }) => {
+    const queryOptions = convexQuery(api.projects.bySlug, { slug });
+    // A degraded `null` seeded into the cache must never be mistaken for a
+    // genuine null on the next loader call (that would throw a spurious
+    // notFound). `ensureQueryData` only fetches when the cached data is
+    // `undefined`, so a seeded `null` would short-circuit as a successful
+    // load forever (staleness settings do not matter). Remove a cached
+    // `null` entry to force a real fetch: degraded loads stay degraded,
+    // and a recovered backend returns the real record. A genuine null
+    // never reaches a second call (it throws below), and removing it
+    // would still refetch into notFound.
+    if (context.queryClient.getQueryData(queryOptions.queryKey) === null) {
+      context.queryClient.removeQueries({ queryKey: queryOptions.queryKey, exact: true });
+    }
     const { data: project, degraded } = await degradeQuery(
       context.queryClient,
-      convexQuery(api.projects.bySlug, { slug }),
+      { ...queryOptions, staleTime: 0 },
       null
     );
     // A null from a successful query is a genuine 404; null from a degraded
     // load means the backend was unreachable, so the component renders its
     // empty state from the seeded fallback instead.
     if (!project && !degraded) throw notFound();
+    // Carry the result across SSR hydration as initialData (see ProjectsGrid).
+    return { project, degraded };
   },
   errorComponent: ({ error, reset }) => (
     <ErrorFallback error={error} reset={reset} title="PROJECT_FETCH_FAILED" />
@@ -48,7 +63,14 @@ export const Route = createFileRoute("/projects/$slug")({
 
 function ProjectDetail() {
   const { slug } = Route.useParams();
-  const { data: project } = useSuspenseQuery(convexQuery(api.projects.bySlug, { slug }));
+  const { project: initialProject } = Route.useLoaderData();
+  // initialData carries the loader result across SSR hydration: the server
+  // cache seed does not reach the client cache, and a disconnected client's
+  // query promise never settles. Once connected, the live result wins.
+  const { data: project } = useSuspenseQuery({
+    ...convexQuery(api.projects.bySlug, { slug }),
+    ...(initialProject !== undefined ? { initialData: initialProject } : {}),
+  });
 
   if (!project) {
     return (

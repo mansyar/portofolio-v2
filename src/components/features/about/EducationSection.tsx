@@ -4,11 +4,12 @@ import { api } from "../../../../convex/_generated/api";
 import type { Doc } from "../../../../convex/_generated/dataModel";
 import { Timeline } from "../../ui/timeline";
 
-export function EducationSection({
-  initialEducation,
-}: {
+interface EducationSectionProps {
+  /** Loader result carried across SSR hydration; spread only when defined. */
   initialEducation?: Doc<"education">[];
-} = {}) {
+}
+
+export function EducationSection({ initialEducation }: EducationSectionProps = {}) {
   const { data: education } = useSuspenseQuery({
     ...convexQuery(api.resume.getEducation, {}),
     ...(initialEducation !== undefined ? { initialData: initialEducation } : {}),

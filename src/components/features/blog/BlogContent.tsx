@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { convexQuery } from "@convex-dev/react-query";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import type { FunctionReturnType } from "convex/server";
 import { api } from "../../../../convex/_generated/api";
 import { BlogCard } from "../../ui/blog-card";
 import { Pagination } from "../../ui/pagination";
@@ -15,9 +16,11 @@ interface BlogContentProps {
   tag?: string;
   /** Raw `?q=` value; normalized here so whitespace-only behaves as no query. */
   query?: string;
+  /** Loader result carried across SSR hydration; spread only when defined. */
+  initialListing?: FunctionReturnType<typeof api.blog.listPublished>;
 }
 
-export function BlogContent({ page, category, tag, query }: BlogContentProps) {
+export function BlogContent({ page, category, tag, query, initialListing }: BlogContentProps) {
   const trimmedQuery = query?.trim() ?? "";
   const hasQuery = trimmedQuery.length > 0;
   // The loader normalizes `?q=` the same way, so the prefetch key matches.
@@ -26,15 +29,20 @@ export function BlogContent({ page, category, tag, query }: BlogContentProps) {
   // The listing is filtered and paged by the backend: category and tag resolve to ids
   // there, so a slug that only appears inside a post's own slug never matches, and every
   // published post stays reachable no matter how many there are.
-  const { data } = useSuspenseQuery(
-    convexQuery(api.blog.listPublished, {
+  // initialData carries the loader result across SSR hydration: the server
+  // query-cache seed does not reach the client cache (no query dehydration
+  // is wired up), and a disconnected client's query promise never settles.
+  // Once connected, the live query result wins over the seeded value.
+  const { data } = useSuspenseQuery({
+    ...convexQuery(api.blog.listPublished, {
       page,
       pageSize: BLOG_PAGE_SIZE,
       categorySlug: category,
       tagSlug: tag,
       query: queryArg,
-    })
-  );
+    }),
+    ...(initialListing !== undefined ? { initialData: initialListing } : {}),
+  });
 
   // Zero matches overall (not merely a beyond-end page, whose count is still
   // positive) get the query-named empty state with a way back to unfiltered.

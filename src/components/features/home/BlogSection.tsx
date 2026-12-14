@@ -4,11 +4,24 @@ import { Link } from "@tanstack/react-router";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "../../../../convex/_generated/api";
 import { BlogCard } from "../../ui/blog-card";
-import { HomeSectionErrorBoundary } from "./HomeSectionErrorBoundary";
+import { HomeSectionErrorBoundary, useHomeSectionRecoveryKey } from "./HomeSectionErrorBoundary";
 
 type LatestPosts = FunctionReturnType<typeof api.blog.listRecent>;
 
-function BlogSectionView({ posts }: { posts: LatestPosts }) {
+interface BlogSectionViewProps {
+  posts: LatestPosts;
+}
+
+interface BlogSectionProps {
+  /** Loader result carried across SSR hydration; spread only when defined. */
+  initialPosts?: LatestPosts;
+}
+
+interface BlogSectionWithDataProps {
+  initialPosts?: LatestPosts;
+}
+
+function BlogSectionView({ posts }: BlogSectionViewProps) {
   return (
     <section className="container px-4 md:px-6">
       <div className="mb-8 flex items-end justify-between">
@@ -46,15 +59,25 @@ function BlogSectionView({ posts }: { posts: LatestPosts }) {
   );
 }
 
-function BlogSectionWithData() {
-  const { data: latestPosts } = useSuspenseQuery(convexQuery(api.blog.listRecent, { limit: 3 }));
+function BlogSectionWithData({ initialPosts }: BlogSectionWithDataProps) {
+  // Same hydration carry as SkillsSection: the loader result rides across
+  // SSR as initialData so a never-settling disconnected query renders the
+  // (possibly degraded) loader data instead of suspending forever. The
+  // live query result wins once connected.
+  const { data: latestPosts } = useSuspenseQuery({
+    ...convexQuery(api.blog.listRecent, { limit: 3 }),
+    ...(initialPosts !== undefined ? { initialData: initialPosts } : {}),
+  });
   return <BlogSectionView posts={latestPosts} />;
 }
 
-export function BlogSection() {
+export function BlogSection({ initialPosts }: BlogSectionProps) {
+  const recoveryKey = useHomeSectionRecoveryKey(
+    convexQuery(api.blog.listRecent, { limit: 3 }).queryKey
+  );
   return (
-    <HomeSectionErrorBoundary fallback={<BlogSectionView posts={[]} />}>
-      <BlogSectionWithData />
+    <HomeSectionErrorBoundary fallback={<BlogSectionView posts={[]} />} resetKeys={[recoveryKey]}>
+      <BlogSectionWithData initialPosts={initialPosts} />
     </HomeSectionErrorBoundary>
   );
 }

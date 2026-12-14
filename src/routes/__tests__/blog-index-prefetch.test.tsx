@@ -91,11 +91,14 @@ describe("/blog loader prefetch", () => {
 
     await runDefaultLoader(queryClient);
 
-    expect(ensureQueryData).toHaveBeenCalledTimes(1);
+    // Two bounded loads: the listing, plus the tag cloud (F5 seeding).
+    expect(ensureQueryData).toHaveBeenCalledTimes(2);
     const options = ensureQueryData.mock.calls[0]?.[0] as unknown as { queryKey: unknown };
     expect(options.queryKey).toEqual(
       convexQuery(api.blog.listPublished, { page: 1, pageSize: 9 }).queryKey
     );
+    const tagOptions = ensureQueryData.mock.calls[1]?.[0] as unknown as { queryKey: unknown };
+    expect(tagOptions.queryKey).toEqual(convexQuery(api.blog.getTagsWithCounts, {}).queryKey);
   });
 
   it("renders the prefetched posts without falling back to the skeleton", async () => {
@@ -166,11 +169,14 @@ describe("/blog loader search states", () => {
 
     await runLoaderFor(queryClient, search);
 
-    expect(ensureQueryData).toHaveBeenCalledTimes(1);
+    // Two bounded loads: the listing, plus the tag cloud (F5 seeding).
+    expect(ensureQueryData).toHaveBeenCalledTimes(2);
     const options = ensureQueryData.mock.calls[0]?.[0] as unknown as { queryKey: unknown };
     expect(options.queryKey).toEqual(
       convexQuery(api.blog.listPublished, { ...queryArgs, pageSize: 9 }).queryKey
     );
+    const tagOptions = ensureQueryData.mock.calls[1]?.[0] as unknown as { queryKey: unknown };
+    expect(tagOptions.queryKey).toEqual(convexQuery(api.blog.getTagsWithCounts, {}).queryKey);
   });
 
   it("keeps the empty state for a page past the last one", async () => {

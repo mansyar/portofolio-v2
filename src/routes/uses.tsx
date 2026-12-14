@@ -11,11 +11,20 @@ import { degradeQuery } from "../lib/convex/degrade-query";
 export const Route = createFileRoute("/uses")({
   component: Uses,
   loader: async ({ context }) => {
-    await degradeQuery(context.queryClient, convexQuery(api.uses.listVisible, {}), []);
+    // Return the result as loader data so it rides across SSR hydration as
+    // initialData (the server cache seed alone never reaches the client
+    // cache — a disconnected client's query promise never settles).
+    const { data } = await degradeQuery(
+      context.queryClient,
+      convexQuery(api.uses.listVisible, {}),
+      []
+    );
+    return { items: data };
   },
 });
 
 function Uses() {
+  const { items } = Route.useLoaderData();
   return (
     <div className="container flex flex-col gap-8 px-4 pt-10 pb-20 md:px-6">
       <Seo
@@ -34,7 +43,7 @@ function Uses() {
       </div>
 
       <Suspense fallback={<SectionSkeleton variant="list" items={4} />}>
-        <UsesContent />
+        <UsesContent initialItems={items} />
       </Suspense>
     </div>
   );

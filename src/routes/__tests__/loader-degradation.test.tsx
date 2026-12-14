@@ -1,8 +1,8 @@
-import type { ComponentType, ReactNode } from "react";
+import { Component, type ComponentType, type ReactNode } from "react";
 import { Suspense } from "react";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { convexQuery } from "@convex-dev/react-query";
 import { api } from "../../../convex/_generated/api";
 import { degradeQuery } from "../../lib/convex/degrade-query";
@@ -16,6 +16,20 @@ import { Route as UsesRoute } from "../uses";
 import { ProfileSection } from "../../components/features/about/ProfileSection";
 import { ExperienceSection } from "../../components/features/about/ExperienceSection";
 import { EducationSection } from "../../components/features/about/EducationSection";
+import { BlogContent } from "../../components/features/blog/BlogContent";
+import { TagCloud } from "../../components/features/TagCloud";
+import { ProjectsGrid } from "../../components/features/projects/ProjectsGrid";
+import { SkillsGrid } from "../../components/features/skills/SkillsGrid";
+import { UsesContent } from "../../components/features/uses/UsesContent";
+
+// Mutable loader-data seam for the createFileRoute mock below: hydration tests
+// set what `Route.useLoaderData()` returns, mimicking serialized SSR loader
+// data arriving on an empty client cache.
+const loaderData = vi.hoisted(() => ({ current: {} as Record<string, unknown> }));
+
+afterEach(() => {
+  loaderData.current = {};
+});
 
 // The route-test convention in this repository: return the options object so the
 // loader is reachable without booting a router. `useParams`/`useSearch` are
@@ -25,6 +39,7 @@ vi.mock("@tanstack/react-router", () => ({
     ...(options as Record<string, unknown>),
     useParams: () => ({ slug: "missing-slug" }),
     useSearch: () => ({ page: 1 }),
+    useLoaderData: () => loaderData.current,
   }),
   Link: ({ children, to }: { children: ReactNode; to: string }) => <a href={to}>{children}</a>,
   notFound: () => new Error("NOT_FOUND"),
@@ -36,6 +51,12 @@ vi.mock("@tanstack/react-router", () => ({
 // unrelated to loader degradation, so stub it out.
 vi.mock("../../components/features/DownloadResumeButton", () => ({
   DownloadResumeButton: () => null,
+}));
+
+// Seo likewise reads Convex/router state this harness does not provide; the
+// blog index route component renders it, and it is unrelated to degradation.
+vi.mock("../../components/seo", () => ({
+  Seo: () => null,
 }));
 
 interface LoaderArgs {
@@ -96,6 +117,61 @@ function nullClient() {
       },
     },
   });
+}
+
+/**
+ * A client whose fetch never settles — the disconnected ConvexReactClient
+ * case (query promise queued until the websocket connects). Combined with an
+ * empty cache it simulates client hydration after SSR.
+ */
+function neverSettlingClient() {
+  return new QueryClient({
+    defaultOptions: {
+      queries: {
+        queryFn: () => new Promise<never>(() => undefined),
+        retry: false,
+      },
+    },
+  });
+}
+
+/**
+ * A client that rejects until `recover()` is called, then succeeds with the
+ * given record — models a backend that comes back mid-session (F4).
+ */
+function flipClient(record: unknown) {
+  let recovered = false;
+  const client = new QueryClient({
+    defaultOptions: {
+      queries: {
+        queryFn: async () => {
+          if (!recovered) throw new Error("backend unreachable");
+          return record;
+        },
+        staleTime: Infinity,
+        retry: false,
+      },
+    },
+  });
+  return {
+    client,
+    recover: () => {
+      recovered = true;
+    },
+  };
+}
+
+/** Stands in for the route-level error component in the F5 render test. */
+class RouteErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError(): { hasError: boolean } {
+    return { hasError: true };
+  }
+
+  render() {
+    return this.state.hasError ? <p>route-error-fallback</p> : this.props.children;
+  }
 }
 
 describe("degradeQuery helper", () => {
@@ -191,18 +267,25 @@ describe("public loaders degrade when Convex rejects", () => {
     expect(queryClient.getQueryData(convexQuery(api.resume.getEducation, {}).queryKey)).toEqual([]);
   });
 
-  it("blog index resolves and seeds the empty listing fallback", async () => {
+  it("blog index resolves and seeds the empty listing and tag fallbacks", async () => {
     const queryClient = rejectingClient();
 
-    await expect(
-      blogIndexLoader({ context: { queryClient }, deps: { page: 1 } })
-    ).resolves.toBeUndefined();
+    // Loader data carries both results across SSR hydration as initialData.
+    await expect(blogIndexLoader({ context: { queryClient }, deps: { page: 1 } })).resolves.toEqual(
+      {
+        listing: { posts: [], hasNext: false, totalMatches: 0 },
+        tags: [],
+      }
+    );
 
     expect(
       queryClient.getQueryData(
         convexQuery(api.blog.listPublished, { page: 1, pageSize: 9 }).queryKey
       )
     ).toEqual({ posts: [], hasNext: false, totalMatches: 0 });
+    expect(queryClient.getQueryData(convexQuery(api.blog.getTagsWithCounts, {}).queryKey)).toEqual(
+      []
+    );
   });
 
   it("blog slug resolves (no notFound) and seeds null when the query rejects", async () => {
@@ -210,7 +293,7 @@ describe("public loaders degrade when Convex rejects", () => {
 
     await expect(
       blogSlugLoader({ context: { queryClient }, params: { slug: "missing-slug" } })
-    ).resolves.toBeUndefined();
+    ).resolves.toEqual({ post: null, degraded: true });
 
     expect(
       queryClient.getQueryData(convexQuery(api.blog.bySlug, { slug: "missing-slug" }).queryKey)
@@ -228,7 +311,9 @@ describe("public loaders degrade when Convex rejects", () => {
   it("projects index resolves and seeds the empty fallback", async () => {
     const queryClient = rejectingClient();
 
-    await expect(projectsIndexLoader({ context: { queryClient } })).resolves.toBeUndefined();
+    await expect(projectsIndexLoader({ context: { queryClient } })).resolves.toEqual({
+      projects: [],
+    });
 
     expect(queryClient.getQueryData(convexQuery(api.projects.listVisible, {}).queryKey)).toEqual(
       []
@@ -240,7 +325,7 @@ describe("public loaders degrade when Convex rejects", () => {
 
     await expect(
       projectsSlugLoader({ context: { queryClient }, params: { slug: "missing-slug" } })
-    ).resolves.toBeUndefined();
+    ).resolves.toEqual({ project: null, degraded: true });
 
     expect(
       queryClient.getQueryData(convexQuery(api.projects.bySlug, { slug: "missing-slug" }).queryKey)
@@ -258,7 +343,7 @@ describe("public loaders degrade when Convex rejects", () => {
   it("skills resolves and seeds the empty fallback", async () => {
     const queryClient = rejectingClient();
 
-    await expect(skillsLoader({ context: { queryClient } })).resolves.toBeUndefined();
+    await expect(skillsLoader({ context: { queryClient } })).resolves.toEqual({ skills: [] });
 
     expect(queryClient.getQueryData(convexQuery(api.skills.listVisible, {}).queryKey)).toEqual([]);
   });
@@ -266,7 +351,7 @@ describe("public loaders degrade when Convex rejects", () => {
   it("uses resolves and seeds the empty fallback", async () => {
     const queryClient = rejectingClient();
 
-    await expect(usesLoader({ context: { queryClient } })).resolves.toBeUndefined();
+    await expect(usesLoader({ context: { queryClient } })).resolves.toEqual({ items: [] });
 
     expect(queryClient.getQueryData(convexQuery(api.uses.listVisible, {}).queryKey)).toEqual([]);
   });
@@ -275,7 +360,11 @@ describe("public loaders degrade when Convex rejects", () => {
 describe("slug empty states from degraded loads", () => {
   it("renders the blog post empty state from the seeded fallback", async () => {
     const queryClient = rejectingClient();
-    await blogSlugLoader({ context: { queryClient }, params: { slug: "missing-slug" } });
+    const result = await blogSlugLoader({
+      context: { queryClient },
+      params: { slug: "missing-slug" },
+    });
+    loaderData.current = result as Record<string, unknown>;
 
     const BlogPostDetail = componentOf(BlogSlugRoute);
     render(
@@ -292,7 +381,11 @@ describe("slug empty states from degraded loads", () => {
 
   it("renders the project empty state from the seeded fallback", async () => {
     const queryClient = rejectingClient();
-    await projectsSlugLoader({ context: { queryClient }, params: { slug: "missing-slug" } });
+    const result = await projectsSlugLoader({
+      context: { queryClient },
+      params: { slug: "missing-slug" },
+    });
+    loaderData.current = result as Record<string, unknown>;
 
     const ProjectDetail = componentOf(ProjectsSlugRoute);
     render(
@@ -344,5 +437,189 @@ describe("about sections render from loader data on an empty client cache", () =
     expect(screen.queryByText("profile-skeleton")).not.toBeInTheDocument();
     expect(screen.queryByText("experience-skeleton")).not.toBeInTheDocument();
     expect(screen.queryByText("education-skeleton")).not.toBeInTheDocument();
+  });
+});
+
+describe("slug loaders do not poison the cache with a degraded null (F4)", () => {
+  it("blog slug resolves degraded twice on one rejecting client, then real data after recovery", async () => {
+    const record = { _id: "post-1", title: "Recovered Post", slug: "recovered" };
+    const { client, recover } = flipClient(record);
+    const args = { context: { queryClient: client }, params: { slug: "recovered" } };
+
+    await expect(blogSlugLoader(args)).resolves.toEqual({ post: null, degraded: true });
+    // Second call on the same client: the seeded degraded null is still in
+    // the cache, but must not be mistaken for a genuine null (no notFound).
+    await expect(blogSlugLoader(args)).resolves.toEqual({ post: null, degraded: true });
+
+    recover();
+    await expect(blogSlugLoader(args)).resolves.toEqual({ post: record, degraded: false });
+  });
+
+  it("projects slug resolves degraded twice on one rejecting client, then real data after recovery", async () => {
+    const record = { _id: "project-1", title: "Recovered Project", slug: "recovered" };
+    const { client, recover } = flipClient(record);
+    const args = { context: { queryClient: client }, params: { slug: "recovered" } };
+
+    await expect(projectsSlugLoader(args)).resolves.toEqual({ project: null, degraded: true });
+    await expect(projectsSlugLoader(args)).resolves.toEqual({ project: null, degraded: true });
+
+    recover();
+    await expect(projectsSlugLoader(args)).resolves.toEqual({
+      project: record,
+      degraded: false,
+    });
+  });
+});
+
+describe("reading components render from loader data on an empty client cache (F1)", () => {
+  it("blog index listing and tag cloud render empty states without suspending", () => {
+    render(
+      <QueryClientProvider client={neverSettlingClient()}>
+        <Suspense fallback={<p>blog-skeleton</p>}>
+          <BlogContent page={1} initialListing={{ posts: [], hasNext: false, totalMatches: 0 }} />
+        </Suspense>
+        <Suspense fallback={<p>tags-skeleton</p>}>
+          <TagCloud initialTags={[]} />
+        </Suspense>
+      </QueryClientProvider>
+    );
+
+    expect(screen.getByText("No posts found.")).toBeInTheDocument();
+    expect(screen.queryByText("blog-skeleton")).not.toBeInTheDocument();
+    expect(screen.queryByText("tags-skeleton")).not.toBeInTheDocument();
+  });
+
+  it("projects grid renders its empty state without suspending", () => {
+    render(
+      <QueryClientProvider client={neverSettlingClient()}>
+        <Suspense fallback={<p>projects-skeleton</p>}>
+          <ProjectsGrid initialProjects={[]} />
+        </Suspense>
+      </QueryClientProvider>
+    );
+
+    expect(screen.getByText("No projects found.")).toBeInTheDocument();
+    expect(screen.queryByText("projects-skeleton")).not.toBeInTheDocument();
+  });
+
+  it("skills grid renders its empty state without suspending", () => {
+    render(
+      <QueryClientProvider client={neverSettlingClient()}>
+        <Suspense fallback={<p>skills-skeleton</p>}>
+          <SkillsGrid category="all" initialSkills={[]} />
+        </Suspense>
+      </QueryClientProvider>
+    );
+
+    expect(screen.getByText("No skills found in this category.")).toBeInTheDocument();
+    expect(screen.queryByText("skills-skeleton")).not.toBeInTheDocument();
+  });
+
+  it("uses content renders its empty state without suspending", () => {
+    render(
+      <QueryClientProvider client={neverSettlingClient()}>
+        <Suspense fallback={<p>uses-skeleton</p>}>
+          <UsesContent initialItems={[]} />
+        </Suspense>
+      </QueryClientProvider>
+    );
+
+    expect(screen.getByText("No items found.")).toBeInTheDocument();
+    expect(screen.queryByText("uses-skeleton")).not.toBeInTheDocument();
+  });
+
+  it("blog slug detail renders its empty state from loader data without suspending", () => {
+    loaderData.current = { post: null, degraded: true };
+    const BlogPostDetail = componentOf(BlogSlugRoute);
+
+    render(
+      <QueryClientProvider client={neverSettlingClient()}>
+        <Suspense fallback={<p>post-skeleton</p>}>
+          <BlogPostDetail />
+        </Suspense>
+      </QueryClientProvider>
+    );
+
+    expect(screen.getByText("Post unavailable")).toBeInTheDocument();
+    expect(screen.queryByText("post-skeleton")).not.toBeInTheDocument();
+  });
+
+  it("project slug detail renders its empty state from loader data without suspending", () => {
+    loaderData.current = { project: null, degraded: true };
+    const ProjectDetail = componentOf(ProjectsSlugRoute);
+
+    render(
+      <QueryClientProvider client={neverSettlingClient()}>
+        <Suspense fallback={<p>project-skeleton</p>}>
+          <ProjectDetail />
+        </Suspense>
+      </QueryClientProvider>
+    );
+
+    expect(screen.getByText("Project unavailable")).toBeInTheDocument();
+    expect(screen.queryByText("project-skeleton")).not.toBeInTheDocument();
+  });
+
+  it("real data wins over initialData once the client query resolves", async () => {
+    const recovered = {
+      _id: "project-1",
+      title: "Recovered Project",
+      slug: "recovered",
+      shortDescription: "Back online",
+      techStack: ["React"],
+      thumbnailUrl: "",
+      images: [],
+      liveDemoUrl: "",
+      githubUrl: "",
+      fullDescription: "",
+      challenge: "",
+      approach: "",
+      outcome: "",
+      metrics: "",
+    };
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <Suspense fallback={<p>projects-skeleton</p>}>
+          <ProjectsGrid initialProjects={[]} />
+        </Suspense>
+      </QueryClientProvider>
+    );
+
+    expect(screen.getByText("No projects found.")).toBeInTheDocument();
+
+    // Once connected, real data pushed into the cache replaces the
+    // initialData empty state.
+    act(() => {
+      queryClient.setQueryData(convexQuery(api.projects.listVisible, {}).queryKey, [recovered]);
+    });
+
+    expect(await screen.findByText("Recovered Project")).toBeInTheDocument();
+    expect(screen.queryByText("No projects found.")).not.toBeInTheDocument();
+  });
+});
+
+describe("blog index with a rejecting backend (F5)", () => {
+  it("renders the listing empty state and no route error fallback", () => {
+    loaderData.current = {
+      listing: { posts: [], hasNext: false, totalMatches: 0 },
+      tags: [],
+    };
+    const Blog = componentOf(BlogIndexRoute);
+
+    render(
+      <QueryClientProvider client={rejectingClient()}>
+        <RouteErrorBoundary>
+          <Blog />
+        </RouteErrorBoundary>
+      </QueryClientProvider>
+    );
+
+    expect(screen.queryByText("route-error-fallback")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Blog" })).toBeInTheDocument();
+    expect(screen.getByText("No posts found.")).toBeInTheDocument();
   });
 });

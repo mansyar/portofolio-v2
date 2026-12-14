@@ -19,12 +19,21 @@ export const Route = createFileRoute("/skills")({
     };
   },
   loader: async ({ context }) => {
-    await degradeQuery(context.queryClient, convexQuery(api.skills.listVisible, {}), []);
+    // Return the result as loader data so it rides across SSR hydration as
+    // initialData (the server cache seed alone never reaches the client
+    // cache — a disconnected client's query promise never settles).
+    const { data } = await degradeQuery(
+      context.queryClient,
+      convexQuery(api.skills.listVisible, {}),
+      []
+    );
+    return { skills: data };
   },
 });
 
 function Skills() {
   const { category } = Route.useSearch();
+  const { skills } = Route.useLoaderData();
   const navigate = useNavigate({ from: Route.fullPath });
 
   const setCategory = (newCategory: Category) => {
@@ -75,7 +84,7 @@ function Skills() {
       </div>
 
       <Suspense fallback={<SectionSkeleton items={4} />}>
-        <SkillsGrid category={category || "all"} />
+        <SkillsGrid category={category || "all"} initialSkills={skills} />
       </Suspense>
     </div>
   );

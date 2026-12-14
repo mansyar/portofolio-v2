@@ -11,6 +11,11 @@ test("home page loads with structural markers", async ({ page }) => {
   await expect(
     page.locator("header").getByRole("link", { name: "Projects", exact: true })
   ).toBeVisible();
+  // Degraded empty states: with the backend unreachable the home sections
+  // render their empty copy from loader data instead of suspending forever.
+  await expect(page.getByText("No skills found.")).toBeVisible();
+  await expect(page.getByText("No featured projects found.").first()).toBeVisible();
+  await expect(page.getByText("No blog posts found.")).toBeVisible();
 });
 
 test("about page loads with structural markers", async ({ page }) => {
@@ -23,6 +28,9 @@ test("about page loads with structural markers", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 1, name: /Muhammad Ansyar Rafi Putra|Full Name/ })
   ).toBeVisible();
+  // Degraded empty states from loader data (backend unreachable in e2e).
+  await expect(page.getByText("No experience data found.")).toBeVisible();
+  await expect(page.getByText("No education data found.")).toBeVisible();
 });
 
 test("projects page loads with structural markers", async ({ page }) => {
@@ -31,6 +39,8 @@ test("projects page loads with structural markers", async ({ page }) => {
   await expect(page).toHaveURL(/\/projects\/?$/);
   await expect(page.getByRole("main")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1, name: /Projects/ })).toBeVisible();
+  // Degraded empty state from loader data (backend unreachable in e2e).
+  await expect(page.getByText("No projects found.")).toBeVisible();
 });
 
 test("blog page loads with structural markers", async ({ page }) => {
@@ -40,4 +50,6 @@ test("blog page loads with structural markers", async ({ page }) => {
   await expect(page).toHaveURL(/\/blog\/?(?:\?.*)?$/);
   await expect(page.getByRole("main")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1, name: /Blog/ })).toBeVisible();
+  // Degraded empty state from loader data (backend unreachable in e2e).
+  await expect(page.getByText("No posts found.")).toBeVisible();
 });

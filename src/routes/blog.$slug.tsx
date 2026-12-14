@@ -23,15 +23,30 @@ import { degradeQuery } from "../lib/convex/degrade-query";
 export const Route = createFileRoute("/blog/$slug")({
   component: BlogPostDetail,
   loader: async ({ context, params: { slug } }) => {
+    const queryOptions = convexQuery(api.blog.bySlug, { slug });
+    // A degraded `null` seeded into the cache must never be mistaken for a
+    // genuine null on the next loader call (that would throw a spurious
+    // notFound). `ensureQueryData` only fetches when the cached data is
+    // `undefined`, so a seeded `null` would short-circuit as a successful
+    // load forever (staleness settings do not matter). Remove a cached
+    // `null` entry to force a real fetch: degraded loads stay degraded,
+    // and a recovered backend returns the real record. A genuine null
+    // never reaches a second call (it throws below), and removing it
+    // would still refetch into notFound.
+    if (context.queryClient.getQueryData(queryOptions.queryKey) === null) {
+      context.queryClient.removeQueries({ queryKey: queryOptions.queryKey, exact: true });
+    }
     const { data: post, degraded } = await degradeQuery(
       context.queryClient,
-      convexQuery(api.blog.bySlug, { slug }),
+      { ...queryOptions, staleTime: 0 },
       null
     );
     // A null from a successful query is a genuine 404; null from a degraded
     // load means the backend was unreachable, so the component renders its
     // empty state from the seeded fallback instead.
     if (!post && !degraded) throw notFound();
+    // Carry the result across SSR hydration as initialData (see BlogContent).
+    return { post, degraded };
   },
   errorComponent: ({ error, reset }) => (
     <ErrorFallback error={error} reset={reset} title="BLOG_POST_FETCH_FAILED" />
@@ -40,7 +55,14 @@ export const Route = createFileRoute("/blog/$slug")({
 
 function BlogPostDetail() {
   const { slug } = Route.useParams();
-  const { data: post } = useSuspenseQuery(convexQuery(api.blog.bySlug, { slug }));
+  const { post: initialPost } = Route.useLoaderData();
+  // initialData carries the loader result across SSR hydration: the server
+  // cache seed does not reach the client cache, and a disconnected client's
+  // query promise never settles. Once connected, the live result wins.
+  const { data: post } = useSuspenseQuery({
+    ...convexQuery(api.blog.bySlug, { slug }),
+    ...(initialPost !== undefined ? { initialData: initialPost } : {}),
+  });
   const theme = useTheme();
 
   const sanitizedContent = useMemo(() => {

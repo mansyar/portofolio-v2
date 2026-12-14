@@ -5,11 +5,24 @@ import type { FunctionReturnType } from "convex/server";
 import { api } from "../../../../convex/_generated/api";
 import { Card } from "../../ui/card";
 import { SkillBar } from "../../ui/skill-bar";
-import { HomeSectionErrorBoundary } from "./HomeSectionErrorBoundary";
+import { HomeSectionErrorBoundary, useHomeSectionRecoveryKey } from "./HomeSectionErrorBoundary";
 
 type Skills = FunctionReturnType<typeof api.skills.listVisible>;
 
-function SkillsSectionView({ skills }: { skills: Skills }) {
+interface SkillsSectionViewProps {
+  skills: Skills;
+}
+
+interface SkillsSectionProps {
+  /** Loader result carried across SSR hydration; spread only when defined. */
+  initialSkills?: Skills;
+}
+
+interface SkillsSectionWithDataProps {
+  initialSkills?: Skills;
+}
+
+function SkillsSectionView({ skills }: SkillsSectionViewProps) {
   return (
     <section className="container px-4 md:px-6">
       <div className="mb-8 flex items-end justify-between">
@@ -86,15 +99,26 @@ function SkillsSectionView({ skills }: { skills: Skills }) {
   );
 }
 
-function SkillsSectionWithData() {
-  const { data: skills } = useSuspenseQuery(convexQuery(api.skills.listVisible, {}));
+function SkillsSectionWithData({ initialSkills }: SkillsSectionWithDataProps) {
+  // initialData carries the loader result across SSR hydration: the server
+  // query-cache seed does not reach the client cache (no query dehydration
+  // is wired up), and a disconnected client's query promise never settles.
+  // Once connected, the live query result wins over the seeded value.
+  const { data: skills } = useSuspenseQuery({
+    ...convexQuery(api.skills.listVisible, {}),
+    ...(initialSkills !== undefined ? { initialData: initialSkills } : {}),
+  });
   return <SkillsSectionView skills={skills} />;
 }
 
-export function SkillsSection() {
+export function SkillsSection({ initialSkills }: SkillsSectionProps) {
+  const recoveryKey = useHomeSectionRecoveryKey(convexQuery(api.skills.listVisible, {}).queryKey);
   return (
-    <HomeSectionErrorBoundary fallback={<SkillsSectionView skills={[]} />}>
-      <SkillsSectionWithData />
+    <HomeSectionErrorBoundary
+      fallback={<SkillsSectionView skills={[]} />}
+      resetKeys={[recoveryKey]}
+    >
+      <SkillsSectionWithData initialSkills={initialSkills} />
     </HomeSectionErrorBoundary>
   );
 }
