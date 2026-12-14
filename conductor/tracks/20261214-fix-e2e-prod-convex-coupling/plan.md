@@ -45,8 +45,8 @@
 - **Covers:** FR-4, FR-5, AC-1, AC-4, AC-5, NFR-1, NFR-2
 - **Touches:** `playwright.config.ts`, `conductor/tech-stack.md`, `README.md`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm test:e2e`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P3.T1: Dummy unreachable backend default** — covers: FR-4 (closed-port URL, comment updated, env override honored)
-- [ ] **P3.T2: Missing-env evidence** — covers: FR-5, AC-4 (import still throws without `VITE_CONVEX_URL`)
-- [ ] **P3.T3: Doc sync + full gates incl. e2e** — covers: AC-1, AC-5
+- [x] **P3.T1: Dummy unreachable backend default** — covers: FR-4 (closed-port URL, comment updated, env override honored)
+- [x] **P3.T2: Missing-env evidence** — covers: FR-5, AC-4 (import still throws without `VITE_CONVEX_URL`)
+- [x] **P3.T3: Doc sync + full gates incl. e2e** — covers: AC-1, AC-5
