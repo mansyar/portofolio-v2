@@ -12,15 +12,23 @@ import { degradeQuery } from "../lib/convex/degrade-query";
 export const Route = createFileRoute("/about")({
   component: About,
   loader: async ({ context }) => {
-    await Promise.all([
+    const [profile, experiences, education] = await Promise.all([
       degradeQuery(context.queryClient, convexQuery(api.resume.getProfile, {}), null),
       degradeQuery(context.queryClient, convexQuery(api.resume.getExperiences, {}), []),
       degradeQuery(context.queryClient, convexQuery(api.resume.getEducation, {}), []),
     ]);
+    // Return the degraded results as loader data: TanStack Start serializes
+    // loader data into the SSR stream, so the sections can seed their queries
+    // with it at hydration. The server query-cache seed alone never reaches
+    // the client (no query dehydration is wired up), and a disconnected
+    // client's suspense query would then pend forever.
+    return { profile: profile.data, experiences: experiences.data, education: education.data };
   },
 });
 
 function About() {
+  const { profile, experiences, education } = Route.useLoaderData();
+
   return (
     <div className="flex flex-col gap-12 pb-20">
       <Seo
@@ -35,15 +43,15 @@ function About() {
           </div>
         }
       >
-        <ProfileSection />
+        <ProfileSection initialProfile={profile} />
       </Suspense>
 
       <Suspense fallback={<SectionSkeleton title="Experience" variant="timeline" />}>
-        <ExperienceSection />
+        <ExperienceSection initialExperiences={experiences} />
       </Suspense>
 
       <Suspense fallback={<SectionSkeleton title="Education" variant="timeline" />}>
-        <EducationSection />
+        <EducationSection initialEducation={education} />
       </Suspense>
     </div>
   );

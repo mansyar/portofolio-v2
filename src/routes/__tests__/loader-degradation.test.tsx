@@ -13,6 +13,9 @@ import { Route as ProjectsIndexRoute } from "../projects.index";
 import { Route as ProjectsSlugRoute } from "../projects.$slug";
 import { Route as SkillsRoute } from "../skills";
 import { Route as UsesRoute } from "../uses";
+import { ProfileSection } from "../../components/features/about/ProfileSection";
+import { ExperienceSection } from "../../components/features/about/ExperienceSection";
+import { EducationSection } from "../../components/features/about/EducationSection";
 
 // The route-test convention in this repository: return the options object so the
 // loader is reachable without booting a router. `useParams`/`useSearch` are
@@ -28,13 +31,20 @@ vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
 }));
 
+// DownloadResumeButton reads Convex via convex/react, which needs a
+// ConvexReactClient context this harness does not provide; the button is
+// unrelated to loader degradation, so stub it out.
+vi.mock("../../components/features/DownloadResumeButton", () => ({
+  DownloadResumeButton: () => null,
+}));
+
 interface LoaderArgs {
   context: { queryClient: QueryClient };
   deps?: { page: number; category?: string; tag?: string; q?: string };
   params?: { slug: string };
 }
 
-type LoaderFn = (args: LoaderArgs) => Promise<void>;
+type LoaderFn = (args: LoaderArgs) => Promise<unknown>;
 
 // as-cast justified: the createFileRoute mock above returns the route's options
 // object at runtime, while the imports keep the real route types.
@@ -139,13 +149,40 @@ describe("degradeQuery helper", () => {
     expect(result).toEqual({ data: [], degraded: true });
     expect(queryClient.getQueryData(["helper-no-retry"])).toEqual([]);
   });
+
+  it("degrades a never-settling query at the timeout bound", async () => {
+    // A disconnected ConvexReactClient leaves its query promise pending
+    // forever (queued until the websocket connects, never rejecting), so
+    // only the timeout race can settle the load. A short bound override
+    // keeps this deterministic and fast — no real multi-second wait.
+    const queryClient = new QueryClient();
+    const queryFn = vi.fn((): Promise<string[]> => new Promise<string[]>(() => undefined));
+
+    const result = await degradeQuery(
+      queryClient,
+      { queryKey: ["helper-never-settles"], queryFn },
+      [],
+      50
+    );
+
+    expect(queryFn).toHaveBeenCalledTimes(1);
+    expect(result).toEqual({ data: [], degraded: true });
+    expect(queryClient.getQueryData(["helper-never-settles"])).toEqual([]);
+  });
 });
 
 describe("public loaders degrade when Convex rejects", () => {
   it("about resolves and seeds empty fallbacks for all three queries", async () => {
     const queryClient = rejectingClient();
 
-    await expect(aboutLoader({ context: { queryClient } })).resolves.toBeUndefined();
+    // The loader also returns the degraded data: loader data is serialized
+    // through SSR, so the sections receive it at hydration even though the
+    // server query-cache seed never reaches the client cache.
+    await expect(aboutLoader({ context: { queryClient } })).resolves.toEqual({
+      profile: null,
+      experiences: [],
+      education: [],
+    });
 
     expect(queryClient.getQueryData(convexQuery(api.resume.getProfile, {}).queryKey)).toBeNull();
     expect(queryClient.getQueryData(convexQuery(api.resume.getExperiences, {}).queryKey)).toEqual(
@@ -268,5 +305,44 @@ describe("slug empty states from degraded loads", () => {
 
     expect(screen.getByText("Project unavailable")).toBeInTheDocument();
     expect(screen.queryByText("project-skeleton")).not.toBeInTheDocument();
+  });
+});
+
+describe("about sections render from loader data on an empty client cache", () => {
+  it("renders empty states from initialData without suspending when the query never settles", () => {
+    // Client-hydration simulation: the client QueryClient starts empty (the
+    // server cache seed is not dehydrated across SSR) and the disconnected
+    // client's query promise never settles. The loader-provided initialData
+    // must carry the degraded fallbacks so the sections render immediately
+    // instead of suspending behind their fallbacks forever.
+    const queryClient = new QueryClient({
+      defaultOptions: {
+        queries: {
+          queryFn: () => new Promise<never>(() => undefined),
+          retry: false,
+        },
+      },
+    });
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <Suspense fallback={<p>profile-skeleton</p>}>
+          <ProfileSection initialProfile={null} />
+        </Suspense>
+        <Suspense fallback={<p>experience-skeleton</p>}>
+          <ExperienceSection initialExperiences={[]} />
+        </Suspense>
+        <Suspense fallback={<p>education-skeleton</p>}>
+          <EducationSection initialEducation={[]} />
+        </Suspense>
+      </QueryClientProvider>
+    );
+
+    expect(screen.getByRole("heading", { level: 1, name: "Full Name" })).toBeInTheDocument();
+    expect(screen.getByText("No experience data found.")).toBeInTheDocument();
+    expect(screen.getByText("No education data found.")).toBeInTheDocument();
+    expect(screen.queryByText("profile-skeleton")).not.toBeInTheDocument();
+    expect(screen.queryByText("experience-skeleton")).not.toBeInTheDocument();
+    expect(screen.queryByText("education-skeleton")).not.toBeInTheDocument();
   });
 });

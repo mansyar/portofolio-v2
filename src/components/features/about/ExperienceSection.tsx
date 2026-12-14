@@ -1,11 +1,19 @@
 import { convexQuery } from "@convex-dev/react-query";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { api } from "../../../../convex/_generated/api";
+import type { Doc } from "../../../../convex/_generated/dataModel";
 import { Timeline } from "../../ui/timeline";
 import { Terminal } from "lucide-react";
 
-export function ExperienceSection() {
-  const { data: work } = useSuspenseQuery(convexQuery(api.resume.getExperiences, {}));
+export function ExperienceSection({
+  initialExperiences,
+}: {
+  initialExperiences?: Doc<"workExperiences">[];
+} = {}) {
+  const { data: work } = useSuspenseQuery({
+    ...convexQuery(api.resume.getExperiences, {}),
+    ...(initialExperiences !== undefined ? { initialData: initialExperiences } : {}),
+  });
 
   const workItems = work.map((w) => ({
     _id: w._id,

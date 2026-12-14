@@ -1,12 +1,23 @@
 import { convexQuery } from "@convex-dev/react-query";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { api } from "../../../../convex/_generated/api";
+import type { Doc } from "../../../../convex/_generated/dataModel";
 import { Card } from "../../ui/card";
 import { Mail, MapPin, Github, Linkedin, Terminal } from "lucide-react";
 import { DownloadResumeButton } from "../DownloadResumeButton";
 
-export function ProfileSection() {
-  const { data: profile } = useSuspenseQuery(convexQuery(api.resume.getProfile, {}));
+export function ProfileSection({
+  initialProfile,
+}: {
+  initialProfile?: Doc<"resumeProfile"> | null;
+} = {}) {
+  // initialData carries the loader result across SSR hydration: the server
+  // query-cache seed does not reach the client cache (no query dehydration
+  // is wired up), and a disconnected client's query promise never settles.
+  const { data: profile } = useSuspenseQuery({
+    ...convexQuery(api.resume.getProfile, {}),
+    ...(initialProfile !== undefined ? { initialData: initialProfile } : {}),
+  });
 
   return (
     <section className="container px-4 pt-10 md:px-6">
