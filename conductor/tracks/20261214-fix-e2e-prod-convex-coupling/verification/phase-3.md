@@ -114,3 +114,51 @@ Committed in `2d52bb5bee45b792ffd00ddf78c6027fcb23e4c1`:
 - `src/routes/__tests__/loader-degradation.test.tsx` — single-attempt regression test
 
 This section is committed separately afterwards (evidence-only commit), per the two-commit structure. Phase 3 status remains **failed** unless/until the full exact chain exits 0.
+
+## Rework attempt 2
+
+Final rework attempt under implement skill §4.9, per primary ruling. Diagnosis confirmed the two legs separately; both authorized remedies applied; full exact chain now exits 0. Phase 3 is **verified**.
+
+### Diagnosis evidence (pinned down empirically)
+
+- **Client navigation leg**: `@convex-dev/react-query`'s client `queryFn` calls `convexClient.query()` (`ConvexReactClient.query`), whose promise stays **pending and never rejects** while the websocket is disconnected (queries queue until connection). No retry policy can fix a never-settling promise — this was the router stuck on the `BOOTING_SYSTEM...` pending component. The spec's timeout-degrades-identically edge case sanctions a bounded wait.
+- **About leg**: started the built server (`PORT=43173`, `node .output/server/index.mjs`) and curled `/about`. The SSR HTML **contains** `<h1>Full Name</h1>`, `No experience data found.`, and `No education data found.` — server-side loader seeding works and renders the degraded fallbacks into streamed SSR. The loss was at hydration: `@tanstack/react-router-ssr-query` is in `package.json` but **unused anywhere in `src/`**, so no query-cache dehydration is wired; the client QueryClient starts empty, and the disconnected client's suspense queries never settle, leaving the sections suspended behind their fallbacks in the browser. Verdict: **hydration loss of server-seeded data**, not a server-seed failure.
+
+### Fix
+
+1. **`src/lib/convex/degrade-query.ts`** (deviation, authorized): bounded wait. `degradeQuery(queryClient, options, fallback, timeoutMs = 2000)` races the `retry: false` `ensureQueryData` promise against a timeout (default 2000 ms; overridable via the optional 4th parameter — all 7 existing 3-arg loader call sites unchanged). On timeout OR rejection: seed the fallback via `setQueryData`, resolve `{ data: fallback, degraded: true }`. Timer cleared in `finally`; handlers are attached immediately so a late rejection of the losing promise never surfaces as unhandled. Doc comment updated (never-settling disconnected-client promises + spec timeout edge case). Happy path unchanged when the query settles promptly.
+2. **About hydration remedy** (deviation, authorized — smallest remedy inside authorized files): `src/routes/about.tsx` loader now returns the degraded results as loader data (`{ profile, experiences, education }` from each `degradeQuery` result's `.data`), which TanStack Start serializes through SSR alongside the streamed HTML. `ProfileSection` / `ExperienceSection` / `EducationSection` accept optional `initialProfile` / `initialExperiences` / `initialEducation` props and spread `initialData` (only when `!== undefined`, so a genuine `null` profile still seeds) into their `useSuspenseQuery` calls, so the components read the loader-provided entry on the empty client cache instead of suspending forever on the disconnected client. First render uses the initial data; live queries still take over once connected.
+3. Guardrails respected: no e2e spec edits, no Playwright timeout changes, no router `QueryClient` global default changes, no admin-route changes, dummy remains `http://127.0.0.1:9`, no production-URL default anywhere, `src/lib/convex/client.ts` untouched.
+
+### Unit coverage
+
+- Loader-degradation suite (`src/routes/__tests__/loader-degradation.test.tsx`, 16 tests):
+  - never-settling `queryFn` (promise pending forever) resolves `degraded: true` with fallback seeded within the bound (50 ms bound override — fast and deterministic, no real multi-second sleep);
+  - about loader test updated to assert the returned `{ profile: null, experiences: [], education: [] }` loader data;
+  - hydration regression test: sections render empty states from `initialData` under an empty client cache with a never-settling query, skeleton fallbacks absent.
+- Targeted run `pnpm exec vitest run src/routes/__tests__/loader-degradation.test.tsx` — passed (16/16).
+
+### Diagnostic runs (not chain attempts)
+
+- `pnpm exec playwright test e2e/public-pages.spec.ts e2e/navigation.spec.ts` after step 1 only — exit 1, 4 passed / 1 failed: navigation fixed by the timeout race (6.6 s); about still failed (ProfileSection h1 not found within 5000 ms), confirming the separate hydration mechanism above. A leftover built server on port 43173 from the SSR curl check was killed (PID via `Get-NetTCPConnection`) before re-running.
+- Same targeted command after the hydration remedy — **5 passed (32.1 s)**: home 1.4 s, about 1.2 s, projects 1.2 s, blog 1.3 s, navigation 6.3 s.
+
+### Full verification chain attempts
+
+Environment verified before each chain run: `VITE_CONVEX_URL` **UNSET** (shell check). Dummy default `http://127.0.0.1:9` exercised via `playwright.config.ts`.
+
+- **Run 1** — `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm test:e2e` — **exit 1 at the lint stage**: 5 biome format errors in the files edited this attempt (`degrade-query.ts`, the three about sections, `loader-degradation.test.tsx`); all other stages unreached. Fixed with `pnpm exec biome format --write` on exactly those 5 files (formatting only, no semantic change), recorded here.
+- **Run 2** — same exact command — **exit 0**: type-check clean; lint clean apart from the 21 pre-existing warnings and the biome schema-version info; format check clean; unit tests **82 files / 698 tests passed**; e2e **6 passed (30.6 s)** (home, about, projects, blog, navigation, command palette) against the dummy unreachable backend.
+
+### Rework files changed
+
+Committed in the code commit for this attempt:
+
+- `src/lib/convex/degrade-query.ts` — bounded wait (deviation)
+- `src/routes/about.tsx` — loader returns degraded data as loader data (deviation)
+- `src/components/features/about/ProfileSection.tsx` — optional `initialProfile` → `initialData` (deviation)
+- `src/components/features/about/ExperienceSection.tsx` — optional `initialExperiences` → `initialData` (deviation)
+- `src/components/features/about/EducationSection.tsx` — optional `initialEducation` → `initialData` (deviation)
+- `src/routes/__tests__/loader-degradation.test.tsx` — never-settling + hydration regression tests; about loader assertion updated
+
+This section is committed separately afterwards (evidence-only commit), per the two-commit structure. Verification command: `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm test:e2e` (exit 0, run 2 above). Phase 3 status: **verified**.
