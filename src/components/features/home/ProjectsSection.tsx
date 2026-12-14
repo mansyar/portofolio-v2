@@ -1,12 +1,27 @@
 import { convexQuery } from "@convex-dev/react-query";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import type { FunctionReturnType } from "convex/server";
 import { api } from "../../../../convex/_generated/api";
 import { ProjectCard } from "../../ui/project-card";
+import { HomeSectionErrorBoundary, useHomeSectionRecoveryKey } from "./HomeSectionErrorBoundary";
 
-export function ProjectsSection() {
-  const { data: featuredProjects } = useSuspenseQuery(convexQuery(api.projects.listFeatured, {}));
+type FeaturedProjects = FunctionReturnType<typeof api.projects.listFeatured>;
 
+interface ProjectsSectionViewProps {
+  projects: FeaturedProjects;
+}
+
+interface ProjectsSectionProps {
+  /** Loader result carried across SSR hydration; spread only when defined. */
+  initialProjects?: FeaturedProjects;
+}
+
+interface ProjectsSectionWithDataProps {
+  initialProjects?: FeaturedProjects;
+}
+
+function ProjectsSectionView({ projects }: ProjectsSectionViewProps) {
   return (
     <section className="container px-4 md:px-6">
       <div className="mb-8 flex items-end justify-between">
@@ -23,8 +38,8 @@ export function ProjectsSection() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {featuredProjects.length > 0 ? (
-          featuredProjects.map((project) => (
+        {projects.length > 0 ? (
+          projects.map((project) => (
             <ProjectCard
               key={project._id}
               title={project.title}
@@ -48,5 +63,31 @@ export function ProjectsSection() {
         )}
       </div>
     </section>
+  );
+}
+
+function ProjectsSectionWithData({ initialProjects }: ProjectsSectionWithDataProps) {
+  // Same hydration carry as SkillsSection: the loader result rides across
+  // SSR as initialData so a never-settling disconnected query renders the
+  // (possibly degraded) loader data instead of suspending forever. The
+  // live query result wins once connected.
+  const { data: featuredProjects } = useSuspenseQuery({
+    ...convexQuery(api.projects.listFeatured, {}),
+    ...(initialProjects !== undefined ? { initialData: initialProjects } : {}),
+  });
+  return <ProjectsSectionView projects={featuredProjects} />;
+}
+
+export function ProjectsSection({ initialProjects }: ProjectsSectionProps) {
+  const recoveryKey = useHomeSectionRecoveryKey(
+    convexQuery(api.projects.listFeatured, {}).queryKey
+  );
+  return (
+    <HomeSectionErrorBoundary
+      fallback={<ProjectsSectionView projects={[]} />}
+      resetKeys={[recoveryKey]}
+    >
+      <ProjectsSectionWithData initialProjects={initialProjects} />
+    </HomeSectionErrorBoundary>
   );
 }

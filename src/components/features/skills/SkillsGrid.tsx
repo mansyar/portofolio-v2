@@ -1,16 +1,26 @@
 import { convexQuery } from "@convex-dev/react-query";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
+import type { FunctionReturnType } from "convex/server";
 import { api } from "../../../../convex/_generated/api";
 import { Card } from "../../ui/card";
 import { SkillBar } from "../../ui/skill-bar";
 
 interface SkillsGridProps {
   category: string;
+  /** Loader result carried across SSR hydration; spread only when defined. */
+  initialSkills?: FunctionReturnType<typeof api.skills.listVisible>;
 }
 
-export function SkillsGrid({ category }: SkillsGridProps) {
-  const { data: skills } = useSuspenseQuery(convexQuery(api.skills.listVisible, {}));
+export function SkillsGrid({ category, initialSkills }: SkillsGridProps) {
+  // Same hydration carry as ProjectsGrid: the loader result rides across
+  // SSR as initialData so a never-settling disconnected query renders the
+  // (possibly degraded) loader data instead of suspending forever. The
+  // live query result wins once connected.
+  const { data: skills } = useSuspenseQuery({
+    ...convexQuery(api.skills.listVisible, {}),
+    ...(initialSkills !== undefined ? { initialData: initialSkills } : {}),
+  });
 
   const categories = [
     { id: "all", label: "All Systems" },

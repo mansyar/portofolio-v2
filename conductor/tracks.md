@@ -37,3 +37,4 @@
 - [x] **Track: Add tests for untested pure logic** - [20261212-add-pure-logic-tests](./archive/20261212-add-pure-logic-tests/index.md) - chore - medium
 - [x] **Track: Consolidate a11y test harness and trim implementation-detail assertions** - [20261212-consolidate-a11y-tests](./archive/20261212-consolidate-a11y-tests/index.md) - refactor - low
 - [x] **Track: Add minimal Playwright browser smoke tests** - [20261213-add-playwright-browser-smoke-tests](./archive/20261213-add-playwright-browser-smoke-tests/index.md) - feature - medium
+- [x] **Track: Decouple e2e tests from production Convex** - [20261214-fix-e2e-prod-convex-coupling](./archive/20261214-fix-e2e-prod-convex-coupling/index.md) - bug - medium

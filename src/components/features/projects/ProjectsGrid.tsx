@@ -1,10 +1,23 @@
 import { convexQuery } from "@convex-dev/react-query";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import type { FunctionReturnType } from "convex/server";
 import { api } from "../../../../convex/_generated/api";
 import { ProjectCard } from "../../ui/project-card";
 
-export function ProjectsGrid() {
-  const { data: projects } = useSuspenseQuery(convexQuery(api.projects.listVisible, {}));
+interface ProjectsGridProps {
+  /** Loader result carried across SSR hydration; spread only when defined. */
+  initialProjects?: FunctionReturnType<typeof api.projects.listVisible>;
+}
+
+export function ProjectsGrid({ initialProjects }: ProjectsGridProps) {
+  // initialData carries the loader result across SSR hydration: the server
+  // query-cache seed does not reach the client cache (no query dehydration
+  // is wired up), and a disconnected client's query promise never settles.
+  // Once connected, the live query result wins over the seeded value.
+  const { data: projects } = useSuspenseQuery({
+    ...convexQuery(api.projects.listVisible, {}),
+    ...(initialProjects !== undefined ? { initialData: initialProjects } : {}),
+  });
 
   return (
     <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8 lg:grid-cols-3">

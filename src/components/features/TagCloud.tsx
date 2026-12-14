@@ -1,11 +1,25 @@
 import { convexQuery } from "@convex-dev/react-query";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import type { FunctionReturnType } from "convex/server";
 import { api } from "../../../convex/_generated/api";
 import { Tag } from "lucide-react";
 
-export function TagCloud() {
-  const { data: tags } = useSuspenseQuery(convexQuery(api.blog.getTagsWithCounts, {}));
+interface TagCloudProps {
+  /** Loader result carried across SSR hydration; spread only when defined. */
+  initialTags?: FunctionReturnType<typeof api.blog.getTagsWithCounts>;
+}
+
+export function TagCloud({ initialTags }: TagCloudProps) {
+  // initialData carries the loader result across SSR hydration (seeded in
+  // the blog.index loader via degradeQuery): without it a disconnected or
+  // rejecting backend suspends this query forever / throws to the route
+  // error fallback. With it, degraded renders nothing (empty tags) and
+  // the live result wins once connected.
+  const { data: tags } = useSuspenseQuery({
+    ...convexQuery(api.blog.getTagsWithCounts, {}),
+    ...(initialTags !== undefined ? { initialData: initialTags } : {}),
+  });
 
   if (tags.length === 0) return null;
 

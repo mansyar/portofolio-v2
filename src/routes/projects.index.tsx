@@ -6,15 +6,25 @@ import { Terminal } from "lucide-react";
 import { Suspense } from "react";
 import { ProjectsGrid } from "../components/features/projects/ProjectsGrid";
 import { SectionSkeleton } from "../components/ui/section-skeleton";
+import { degradeQuery } from "../lib/convex/degrade-query";
 
 export const Route = createFileRoute("/projects/")({
   component: Projects,
   loader: async ({ context }) => {
-    await context.queryClient.ensureQueryData(convexQuery(api.projects.listVisible, {}));
+    // Return the result as loader data so it rides across SSR hydration as
+    // initialData (the server cache seed alone never reaches the client
+    // cache — a disconnected client's query promise never settles).
+    const { data } = await degradeQuery(
+      context.queryClient,
+      convexQuery(api.projects.listVisible, {}),
+      []
+    );
+    return { projects: data };
   },
 });
 
 function Projects() {
+  const { projects } = Route.useLoaderData();
   return (
     <div className="container flex flex-col gap-8 px-4 pt-10 pb-20 md:px-6">
       <Seo
@@ -34,7 +44,7 @@ function Projects() {
       </div>
 
       <Suspense fallback={<SectionSkeleton items={6} />}>
-        <ProjectsGrid />
+        <ProjectsGrid initialProjects={projects} />
       </Suspense>
     </div>
   );

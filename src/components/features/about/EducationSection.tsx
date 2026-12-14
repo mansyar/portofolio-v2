@@ -1,10 +1,19 @@
 import { convexQuery } from "@convex-dev/react-query";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { api } from "../../../../convex/_generated/api";
+import type { Doc } from "../../../../convex/_generated/dataModel";
 import { Timeline } from "../../ui/timeline";
 
-export function EducationSection() {
-  const { data: education } = useSuspenseQuery(convexQuery(api.resume.getEducation, {}));
+interface EducationSectionProps {
+  /** Loader result carried across SSR hydration; spread only when defined. */
+  initialEducation?: Doc<"education">[];
+}
+
+export function EducationSection({ initialEducation }: EducationSectionProps = {}) {
+  const { data: education } = useSuspenseQuery({
+    ...convexQuery(api.resume.getEducation, {}),
+    ...(initialEducation !== undefined ? { initialData: initialEducation } : {}),
+  });
 
   const eduItems = education.map((e) => ({
     _id: e._id,

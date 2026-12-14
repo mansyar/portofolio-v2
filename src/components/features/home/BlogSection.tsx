@@ -1,12 +1,27 @@
 import { convexQuery } from "@convex-dev/react-query";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import type { FunctionReturnType } from "convex/server";
 import { api } from "../../../../convex/_generated/api";
 import { BlogCard } from "../../ui/blog-card";
+import { HomeSectionErrorBoundary, useHomeSectionRecoveryKey } from "./HomeSectionErrorBoundary";
 
-export function BlogSection() {
-  const { data: latestPosts } = useSuspenseQuery(convexQuery(api.blog.listRecent, { limit: 3 }));
+type LatestPosts = FunctionReturnType<typeof api.blog.listRecent>;
 
+interface BlogSectionViewProps {
+  posts: LatestPosts;
+}
+
+interface BlogSectionProps {
+  /** Loader result carried across SSR hydration; spread only when defined. */
+  initialPosts?: LatestPosts;
+}
+
+interface BlogSectionWithDataProps {
+  initialPosts?: LatestPosts;
+}
+
+function BlogSectionView({ posts }: BlogSectionViewProps) {
   return (
     <section className="container px-4 md:px-6">
       <div className="mb-8 flex items-end justify-between">
@@ -23,8 +38,8 @@ export function BlogSection() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-        {latestPosts.length > 0 ? (
-          latestPosts.map((post) => (
+        {posts.length > 0 ? (
+          posts.map((post) => (
             <BlogCard
               key={post._id}
               title={post.title}
@@ -41,5 +56,28 @@ export function BlogSection() {
         )}
       </div>
     </section>
+  );
+}
+
+function BlogSectionWithData({ initialPosts }: BlogSectionWithDataProps) {
+  // Same hydration carry as SkillsSection: the loader result rides across
+  // SSR as initialData so a never-settling disconnected query renders the
+  // (possibly degraded) loader data instead of suspending forever. The
+  // live query result wins once connected.
+  const { data: latestPosts } = useSuspenseQuery({
+    ...convexQuery(api.blog.listRecent, { limit: 3 }),
+    ...(initialPosts !== undefined ? { initialData: initialPosts } : {}),
+  });
+  return <BlogSectionView posts={latestPosts} />;
+}
+
+export function BlogSection({ initialPosts }: BlogSectionProps) {
+  const recoveryKey = useHomeSectionRecoveryKey(
+    convexQuery(api.blog.listRecent, { limit: 3 }).queryKey
+  );
+  return (
+    <HomeSectionErrorBoundary fallback={<BlogSectionView posts={[]} />} resetKeys={[recoveryKey]}>
+      <BlogSectionWithData initialPosts={initialPosts} />
+    </HomeSectionErrorBoundary>
   );
 }

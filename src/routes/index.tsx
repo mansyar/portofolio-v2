@@ -2,7 +2,9 @@ import { Suspense } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { convexQuery } from "@convex-dev/react-query";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import type { FunctionReturnType } from "convex/server";
 import { api } from "../../convex/_generated/api";
+import { degradeQuery } from "../lib/convex/degrade-query";
 import { Button } from "../components/ui/button";
 import { TypingEffect } from "../components/ui/typing-effect";
 import { ArrowRight } from "lucide-react";
@@ -13,26 +15,54 @@ import { PixelCompanion } from "../components/features/home/PixelCompanion";
 import { TerminalSession } from "../components/features/home/TerminalSession";
 import { ProjectsSection } from "../components/features/home/ProjectsSection";
 import { BlogSection } from "../components/features/home/BlogSection";
+import {
+  HomeSectionErrorBoundary,
+  useHomeSectionRecoveryKey,
+} from "../components/features/home/HomeSectionErrorBoundary";
 import { SectionSkeleton } from "../components/ui/section-skeleton";
+
+type FeaturedProjects = FunctionReturnType<typeof api.projects.listFeatured>;
+
+interface TerminalSessionWithDataProps {
+  /** Loader result carried across SSR hydration; spread only when defined. */
+  initialProjects?: FeaturedProjects;
+}
 
 export const Route = createFileRoute("/")({
   component: App,
   loader: async ({ context }) => {
-    // PREFETCH WITHOUT AWAIT: Enables Streaming SSR.
-    // The server will send the shell (Header/Hero) immediately,
-    // and stream the lazy data as it resolves.
-    Promise.all([
-      context.queryClient.prefetchQuery(convexQuery(api.skills.listVisible, {})),
-      context.queryClient.prefetchQuery(convexQuery(api.projects.listFeatured, {})),
-      context.queryClient.prefetchQuery(convexQuery(api.blog.listRecent, { limit: 3 })),
+    // Bounded and parallel (degradeQuery's default 2000ms cap each, all
+    // three raced concurrently). Trade-off: App awaits this loader via
+    // useLoaderData, so on the degraded path the hero sits behind the
+    // router pending spinner for up to ~2s instead of streaming instantly;
+    // that bounded wait is what lets the sections render their empty
+    // states (below) rather than suspending forever. Results ride
+    // to the client as loader data (`initialData` in each reading
+    // component): a never-settling disconnected client query would
+    // otherwise suspend the sections forever and the section error
+    // boundaries would never fire. On the happy path this is a no-op
+    // beyond the prefetches it replaces — real data still wins once the
+    // client connects.
+    const [skills, featuredProjects, recentPosts] = await Promise.all([
+      degradeQuery(context.queryClient, convexQuery(api.skills.listVisible, {}), []),
+      degradeQuery(context.queryClient, convexQuery(api.projects.listFeatured, {}), []),
+      degradeQuery(context.queryClient, convexQuery(api.blog.listRecent, { limit: 3 }), []),
     ]);
+    return {
+      skills: skills.data,
+      featuredProjects: featuredProjects.data,
+      recentPosts: recentPosts.data,
+    };
   },
 });
 
-// Same prefetched featured query ProjectsSection reads; the terminal owns
-// its Suspense boundary so streaming titles never block the hero (NFR-1).
-function TerminalSessionWithData() {
-  const { data: featuredProjects } = useSuspenseQuery(convexQuery(api.projects.listFeatured, {}));
+// Same featured query ProjectsSection reads; the terminal owns its
+// Suspense boundary so streaming titles never block the hero (NFR-1).
+function TerminalSessionWithData({ initialProjects }: TerminalSessionWithDataProps) {
+  const { data: featuredProjects } = useSuspenseQuery({
+    ...convexQuery(api.projects.listFeatured, {}),
+    ...(initialProjects !== undefined ? { initialData: initialProjects } : {}),
+  });
   return (
     <TerminalSession
       projects={featuredProjects.map((project) => ({ id: project._id, title: project.title }))}
@@ -41,6 +71,10 @@ function TerminalSessionWithData() {
 }
 
 function App() {
+  const { skills, featuredProjects, recentPosts } = Route.useLoaderData();
+  const featuredRecoveryKey = useHomeSectionRecoveryKey(
+    convexQuery(api.projects.listFeatured, {}).queryKey
+  );
   return (
     <div className="animate-fade-in flex flex-col gap-16 pb-20 md:gap-24">
       <Seo
@@ -101,11 +135,16 @@ function App() {
                 <TerminalWindow title="ansyar@portfolio:~/about" className="shadow-2xl">
                   {/* The fallback reuses the session's 9-line viewport class so
                       streaming titles reserve the same height as the loop. */}
-                  <Suspense
-                    fallback={<div aria-hidden="true" className="terminal-session__viewport" />}
+                  <HomeSectionErrorBoundary
+                    fallback={<TerminalSession projects={[]} />}
+                    resetKeys={[featuredRecoveryKey]}
                   >
-                    <TerminalSessionWithData />
-                  </Suspense>
+                    <Suspense
+                      fallback={<div aria-hidden="true" className="terminal-session__viewport" />}
+                    >
+                      <TerminalSessionWithData initialProjects={featuredProjects} />
+                    </Suspense>
+                  </HomeSectionErrorBoundary>
                 </TerminalWindow>
               </div>
             </div>
@@ -115,17 +154,17 @@ function App() {
 
       {/* Skills Preview */}
       <Suspense fallback={<SectionSkeleton title="Technical Skills" items={4} columns={4} />}>
-        <SkillsSection />
+        <SkillsSection initialSkills={skills} />
       </Suspense>
 
       {/* Featured Projects */}
       <Suspense fallback={<SectionSkeleton title="Featured Projects" />}>
-        <ProjectsSection />
+        <ProjectsSection initialProjects={featuredProjects} />
       </Suspense>
 
       {/* Latest Blog */}
       <Suspense fallback={<SectionSkeleton title="Latest from Blog" />}>
-        <BlogSection />
+        <BlogSection initialPosts={recentPosts} />
       </Suspense>
 
       {/* CTA */}
