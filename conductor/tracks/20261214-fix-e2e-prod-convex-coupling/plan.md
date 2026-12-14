@@ -14,15 +14,15 @@
 - **Covers:** FR-1, FR-2, AC-2
 - **Touches:** `src/lib/convex/degrade-query.ts`, `src/routes/about.tsx`, `src/routes/blog.index.tsx`, `src/routes/blog.$slug.tsx`, `src/routes/projects.index.tsx`, `src/routes/projects.$slug.tsx`, `src/routes/skills.tsx`, `src/routes/uses.tsx`, `src/routes/__tests__/loader-degradation.test.tsx`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P1.T1: Shared degradation helper** — covers: FR-1
-  - [ ] **P1.T1.1: Wrap ensure/prefetch calls so query failures resolve to fallback instead of throwing**
-  - [ ] **P1.T1.2: Helper unit tests with a rejecting query client**
-- [ ] **P1.T2: Migrate the seven public loaders** — covers: FR-2
-  - [ ] **P1.T2.1: about, blog.index, blog.$slug, projects.index, projects.$slug, skills, uses use the helper**
-  - [ ] **P1.T2.2: Empty-state guards where components receive no data (esp. slug routes)**
-- [ ] **P1.T3: Loader regression tests** — covers: AC-2
+- [x] **P1.T1: Shared degradation helper** — covers: FR-1
+  - [x] **P1.T1.1: Wrap ensure/prefetch calls so query failures resolve to fallback instead of throwing**
+  - [x] **P1.T1.2: Helper unit tests with a rejecting query client**
+- [x] **P1.T2: Migrate the seven public loaders** — covers: FR-2
+  - [x] **P1.T2.1: about, blog.index, blog.$slug, projects.index, projects.$slug, skills, uses use the helper**
+  - [x] **P1.T2.2: Empty-state guards where components receive no data (esp. slug routes)**
+- [x] **P1.T3: Loader regression tests** — covers: AC-2
 
 ## Phase 2: Home sections empty states
 
