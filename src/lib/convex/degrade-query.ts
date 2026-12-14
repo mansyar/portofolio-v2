@@ -18,6 +18,12 @@ export interface DegradedQueryResult<TData> {
  * router's query client keeps the seeded fallback until a remount/retry,
  * matching how successfully prefetched data is treated.
  *
+ * `retry` is forced to `false`, overriding any caller-supplied value:
+ * loaders must degrade promptly instead of burning TanStack's default retry
+ * backoff (~1s+2s+4s) before the fallback is seeded — with an unreachable
+ * backend that delay alone can exceed UI/e2e timeouts. The happy path is
+ * unchanged: a successful first attempt returns real data exactly as before.
+ *
  * On success the real query result is returned with `degraded: false`, so
  * callers can distinguish "the backend says there is no such record" from
  * "the backend could not be reached" (used by the slug loaders).
@@ -28,7 +34,7 @@ export async function degradeQuery<TData, TQueryKey extends QueryKey>(
   fallback: TData
 ): Promise<DegradedQueryResult<TData>> {
   try {
-    const data = await queryClient.ensureQueryData(options);
+    const data = await queryClient.ensureQueryData({ ...options, retry: false });
     return { data, degraded: false };
   } catch {
     queryClient.setQueryData<TData>(options.queryKey, fallback);

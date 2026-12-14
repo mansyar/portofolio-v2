@@ -119,6 +119,26 @@ describe("degradeQuery helper", () => {
     expect(result).toEqual({ data: [], degraded: true });
     expect(queryClient.getQueryData(["helper-failure"])).toEqual([]);
   });
+
+  it("degrades after a single attempt even when retries are allowed", async () => {
+    // No retry:false client defaults here: degradeQuery must force a single
+    // attempt itself, despite a caller-supplied retry, so an unreachable
+    // backend degrades promptly instead of after the retry backoff.
+    const queryClient = new QueryClient();
+    const queryFn = vi.fn(async (): Promise<string[]> => {
+      throw new Error("backend unreachable");
+    });
+
+    const result = await degradeQuery(
+      queryClient,
+      { queryKey: ["helper-no-retry"], queryFn, retry: 3 },
+      []
+    );
+
+    expect(queryFn).toHaveBeenCalledTimes(1);
+    expect(result).toEqual({ data: [], degraded: true });
+    expect(queryClient.getQueryData(["helper-no-retry"])).toEqual([]);
+  });
 });
 
 describe("public loaders degrade when Convex rejects", () => {
