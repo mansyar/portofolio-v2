@@ -71,3 +71,46 @@ This evidence file is committed separately afterwards, per the brief's two-commi
 - Coverage floor in `vite.config.ts` untouched (59 lines / 47 functions); verification command collects no coverage.
 - Lint warnings (21) are pre-existing; `type-check`, `format:check`, and the 695-test unit suite are green. The only red stage is e2e, on the two specs above.
 - Recommended routing: a small Phase 1 follow-up for `degradeQuery` retry behaviour (+ unit coverage for the retry-disabled path), then re-dispatch Phase 3 verification (attempt budget: 1 of 3 exact-chain attempts used; 1 investigative e2e-only run logged above).
+
+## Rework attempt 1
+
+Ruled by the primary an in-contract defect (FR-1 helper must resolve to the fallback promptly; spec edge case "dummy URL must fail fast") and authorized as the smallest necessary deviation outside Phase 3 Touches. Dummy Convex URL unchanged (`http://127.0.0.1:9`).
+
+### Fix
+
+- **`src/lib/convex/degrade-query.ts`**: `ensureQueryData` is now called with `{ ...options, retry: false }`, merged over the caller's options so a caller-supplied retry cannot reintroduce the backoff delay. Doc comment updated: loaders must degrade promptly instead of burning TanStack's default retry backoff (~1s+2s+4s) before the fallback is seeded. Happy path unchanged — a successful first attempt behaves exactly as before.
+- **Regression coverage** (`src/routes/__tests__/loader-degradation.test.tsx`): new test under a default `QueryClient` (real default retry policy) where the caller passes `retry: 3` and the `queryFn` rejects. It proves single-attempt degradation: `queryFn` call count == 1, result `{ degraded: true }`, fallback seeded in cache. Targeted run `pnpm exec vitest run src/routes/__tests__/loader-degradation.test.tsx` → **14 passed (14)**.
+- **Home suspense (item 3) — left untouched, deliberately.** The e2e specs assert only static streamed shell on `/` (URL, `main`, hero h1 rendered outside the suspense sections, header links). Home section suspense queries render behind skeletons / `HomeSectionErrorBoundary` and their empty-state timing is not asserted, so forcing `retry: false` there is unnecessary for the failing specs and would expand scope beyond the authorized deviation. Router `QueryClient` global defaults, admin routes, e2e specs, and Playwright timeouts were not touched.
+- Code commit: `2d52bb5bee45b792ffd00ddf78c6027fcb23e4c1` (`fix(convex): force single-attempt degradation in degradeQuery loaders`).
+
+### Verification — rework attempt 1, run 1 of 2 — exit 1
+
+Exact command (foreground), with `VITE_CONVEX_URL` verified `UNSET` in the shell env beforehand (no `.env.local` in the worktree): `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm test:e2e`
+
+- `pnpm type-check`: passed.
+- `pnpm lint`: passed with the same pre-existing warnings — chain continued.
+- `pnpm format:check`: passed.
+- `pnpm test`: passed (full unit suite, including the new regression test).
+- `pnpm test:e2e`: **4 passed, 2 failed (32.7s)**, exit 1 — the same two specs as attempt 1:
+  - `e2e/navigation.spec.ts`: Projects h1 not visible within 5000ms; error-context `main` still `BOOTING_SYSTEM...` (router pending component during client-side navigation).
+  - `e2e/public-pages.spec.ts` (about): ProfileSection h1 not visible within 5000ms; error-context `main` contains only the `Experience`/`Education` skeleton h2s, no ProfileSection h1.
+
+Run 2 of the rework budget was **not** burned: the failure is deterministic and identical across three independent runs (attempt 1, the port-59998 investigative run, and this rework run), and no further change is authorized inside this rework's deviation list. Per instructions, stopping here rather than raising timeouts or weakening specs.
+
+### Updated mechanism assessment
+
+The fix is unit-proven (exactly one query attempt before degradation), yet the real build/browser still does not resolve the seeded fallbacks within 5s. Additional source checks this attempt:
+
+- The installed Convex HTTP client (`node_modules/convex/dist/esm/browser/http_client.js`) has **no internal fetch retry**: `getTimestampInner`/`queryInner` are single `fetch` calls, so a bad-port/closed-port failure rejects immediately server-side.
+- `playwright.config.ts` webServer runs `pnpm build && node .output/server/index.mjs` with `reuseExistingServer: false`, so the rebuilt fix was genuinely exercised.
+
+The remaining delay therefore sits outside TanStack's retry layer — most plausibly the client-side Convex query path (`convexClient.query` over the websocket watch, which may stay pending while reconnecting instead of rejecting) and/or how loader-seeded SSR data resolves suspense boundaries after hydration/streaming in the real build. This needs a primary ruling on a further deviation (e.g. a bounded wait/timeout race in `degradeQuery` or the client queryFn) before another verification attempt; it is not covered by rework items (1)/(3).
+
+### Rework files changed
+
+Committed in `2d52bb5bee45b792ffd00ddf78c6027fcb23e4c1`:
+
+- `src/lib/convex/degrade-query.ts` — forced `retry: false` + doc comment (deviation, authorized above)
+- `src/routes/__tests__/loader-degradation.test.tsx` — single-attempt regression test
+
+This section is committed separately afterwards (evidence-only commit), per the two-commit structure. Phase 3 status remains **failed** unless/until the full exact chain exits 0.
