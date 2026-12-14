@@ -31,12 +31,12 @@
 - **Covers:** FR-3, AC-3
 - **Touches:** `src/routes/index.tsx`, `src/components/features/home/SkillsSection.tsx`, `src/components/features/home/ProjectsSection.tsx`, `src/components/features/home/BlogSection.tsx`, home degradation tests
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P2.T1: Home query degradation** — covers: FR-3
-  - [ ] **P2.T1.1: Suspense sections render empty states on rejected queries; static shell intact**
-  - [ ] **P2.T1.2: TerminalSessionWithData tolerates missing featured projects**
-- [ ] **P2.T2: Home degradation tests** — covers: AC-3
+- [x] **P2.T1: Home query degradation** — covers: FR-3
+  - [x] **P2.T1.1: Suspense sections render empty states on rejected queries; static shell intact**
+  - [x] **P2.T1.2: TerminalSessionWithData tolerates missing featured projects**
+- [x] **P2.T2: Home degradation tests** — covers: AC-3
 
 ## Phase 3: Playwright dummy backend + docs + full gates
 
