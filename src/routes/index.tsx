@@ -32,8 +32,11 @@ export const Route = createFileRoute("/")({
   component: App,
   loader: async ({ context }) => {
     // Bounded and parallel (degradeQuery's default 2000ms cap each, all
-    // three raced concurrently — worst case ~2s when the backend is
-    // unreachable, so the static shell still streams first). Results ride
+    // three raced concurrently). Trade-off: App awaits this loader via
+    // useLoaderData, so on the degraded path the hero sits behind the
+    // router pending spinner for up to ~2s instead of streaming instantly;
+    // that bounded wait is what lets the sections render their empty
+    // states (below) rather than suspending forever. Results ride
     // to the client as loader data (`initialData` in each reading
     // component): a never-settling disconnected client query would
     // otherwise suspend the sections forever and the section error
