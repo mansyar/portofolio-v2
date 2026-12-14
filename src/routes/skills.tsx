@@ -7,6 +7,7 @@ import { Terminal } from "lucide-react";
 import { Suspense } from "react";
 import { SkillsGrid } from "../components/features/skills/SkillsGrid";
 import { SectionSkeleton } from "../components/ui/section-skeleton";
+import { degradeQuery } from "../lib/convex/degrade-query";
 
 type Category = "all" | "frontend" | "backend" | "devops" | "tools";
 
@@ -18,7 +19,7 @@ export const Route = createFileRoute("/skills")({
     };
   },
   loader: async ({ context }) => {
-    await context.queryClient.ensureQueryData(convexQuery(api.skills.listVisible, {}));
+    await degradeQuery(context.queryClient, convexQuery(api.skills.listVisible, {}), []);
   },
 });
 

@@ -8,6 +8,7 @@ import { Suspense } from "react";
 import { BlogContent, BLOG_PAGE_SIZE } from "../components/features/blog/BlogContent";
 import { SectionSkeleton } from "../components/ui/section-skeleton";
 import { TagCloud } from "../components/features/TagCloud";
+import { degradeQuery } from "../lib/convex/degrade-query";
 
 const blogSearchSchema = z.object({
   page: z.number().default(1),
@@ -26,14 +27,16 @@ export const Route = createFileRoute("/blog/")({
     const query = q?.trim() || undefined;
     // Seed the same query the listing reads. `useSuspenseQuery` then resolves on the
     // first render instead of falling back to the skeleton after hydration.
-    await context.queryClient.ensureQueryData(
+    await degradeQuery(
+      context.queryClient,
       convexQuery(api.blog.listPublished, {
         page,
         pageSize: BLOG_PAGE_SIZE,
         categorySlug: category,
         tagSlug: tag,
         query,
-      })
+      }),
+      { posts: [], hasNext: false, totalMatches: 0 }
     );
   },
 });

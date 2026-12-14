@@ -26,14 +26,20 @@ const MarkdownContent = lazy(() =>
 import { OptimizedImage } from "../components/ui/optimized-image";
 import { RelatedProjects } from "../components/features/RelatedProjects";
 import { ProjectCaseStudyMeta } from "../components/features/ProjectCaseStudyMeta";
+import { degradeQuery } from "../lib/convex/degrade-query";
 
 export const Route = createFileRoute("/projects/$slug")({
   component: ProjectDetail,
   loader: async ({ context, params: { slug } }) => {
-    const project = await context.queryClient.ensureQueryData(
-      convexQuery(api.projects.bySlug, { slug })
+    const { data: project, degraded } = await degradeQuery(
+      context.queryClient,
+      convexQuery(api.projects.bySlug, { slug }),
+      null
     );
-    if (!project) throw notFound();
+    // A null from a successful query is a genuine 404; null from a degraded
+    // load means the backend was unreachable, so the component renders its
+    // empty state from the seeded fallback instead.
+    if (!project && !degraded) throw notFound();
   },
   errorComponent: ({ error, reset }) => (
     <ErrorFallback error={error} reset={reset} title="PROJECT_FETCH_FAILED" />
@@ -44,7 +50,30 @@ function ProjectDetail() {
   const { slug } = Route.useParams();
   const { data: project } = useSuspenseQuery(convexQuery(api.projects.bySlug, { slug }));
 
-  if (!project) return null;
+  if (!project) {
+    return (
+      <div className="container px-4 pt-10 pb-20 md:px-6">
+        <Link
+          to="/projects"
+          className="mb-8 flex items-center gap-2 text-sm text-(--color-text-secondary) hover:text-(--color-ubuntu-orange) transition-colors font-mono"
+        >
+          <ChevronLeft size={16} />
+          <span>BACK_TO_PROJECTS</span>
+        </Link>
+        <h1 className="mb-4 text-4xl font-bold md:text-5xl">Project unavailable</h1>
+        <p className="max-w-2xl text-(--color-text-secondary)">
+          This project is temporarily unavailable. Please check back later, or browse the{" "}
+          <Link
+            to="/projects"
+            className="text-(--color-ubuntu-orange) underline underline-offset-4"
+          >
+            projects index
+          </Link>
+          .
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="container px-4 pt-10 pb-20 md:px-6">

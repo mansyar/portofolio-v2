@@ -18,12 +18,20 @@ import { useTheme } from "../hooks/useTheme";
 import { GiscusComments } from "../components/features/GiscusComments";
 import { ShareButtons } from "../components/features/ShareButtons";
 import { TableOfContents } from "../components/features/TableOfContents";
+import { degradeQuery } from "../lib/convex/degrade-query";
 
 export const Route = createFileRoute("/blog/$slug")({
   component: BlogPostDetail,
   loader: async ({ context, params: { slug } }) => {
-    const post = await context.queryClient.ensureQueryData(convexQuery(api.blog.bySlug, { slug }));
-    if (!post) throw notFound();
+    const { data: post, degraded } = await degradeQuery(
+      context.queryClient,
+      convexQuery(api.blog.bySlug, { slug }),
+      null
+    );
+    // A null from a successful query is a genuine 404; null from a degraded
+    // load means the backend was unreachable, so the component renders its
+    // empty state from the seeded fallback instead.
+    if (!post && !degraded) throw notFound();
   },
   errorComponent: ({ error, reset }) => (
     <ErrorFallback error={error} reset={reset} title="BLOG_POST_FETCH_FAILED" />
@@ -41,7 +49,27 @@ function BlogPostDetail() {
     return addHeadingIds(sanitized);
   }, [post]);
 
-  if (!post) return null;
+  if (!post) {
+    return (
+      <article className="container max-w-6xl px-4 pt-10 pb-20 md:px-6">
+        <Link
+          to="/blog"
+          className="mb-8 flex items-center gap-2 text-sm text-(--color-text-secondary) hover:text-(--color-ubuntu-orange) transition-colors font-mono"
+        >
+          <ChevronLeft size={16} />
+          <span>BACK_TO_LOGS</span>
+        </Link>
+        <h1 className="text-4xl font-bold md:text-5xl leading-tight">Post unavailable</h1>
+        <p className="mt-4 max-w-2xl text-(--color-text-secondary)">
+          This post is temporarily unavailable. Please check back later, or browse the{" "}
+          <Link to="/blog" className="text-(--color-ubuntu-orange) underline underline-offset-4">
+            blog index
+          </Link>
+          .
+        </p>
+      </article>
+    );
+  }
 
   const currentUrl = typeof window !== "undefined" ? window.location.href : "";
 

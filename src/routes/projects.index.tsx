@@ -6,11 +6,12 @@ import { Terminal } from "lucide-react";
 import { Suspense } from "react";
 import { ProjectsGrid } from "../components/features/projects/ProjectsGrid";
 import { SectionSkeleton } from "../components/ui/section-skeleton";
+import { degradeQuery } from "../lib/convex/degrade-query";
 
 export const Route = createFileRoute("/projects/")({
   component: Projects,
   loader: async ({ context }) => {
-    await context.queryClient.ensureQueryData(convexQuery(api.projects.listVisible, {}));
+    await degradeQuery(context.queryClient, convexQuery(api.projects.listVisible, {}), []);
   },
 });
 

@@ -7,14 +7,15 @@ import { ProfileSection } from "../components/features/about/ProfileSection";
 import { ExperienceSection } from "../components/features/about/ExperienceSection";
 import { EducationSection } from "../components/features/about/EducationSection";
 import { SectionSkeleton } from "../components/ui/section-skeleton";
+import { degradeQuery } from "../lib/convex/degrade-query";
 
 export const Route = createFileRoute("/about")({
   component: About,
   loader: async ({ context }) => {
     await Promise.all([
-      context.queryClient.ensureQueryData(convexQuery(api.resume.getProfile, {})),
-      context.queryClient.ensureQueryData(convexQuery(api.resume.getExperiences, {})),
-      context.queryClient.ensureQueryData(convexQuery(api.resume.getEducation, {})),
+      degradeQuery(context.queryClient, convexQuery(api.resume.getProfile, {}), null),
+      degradeQuery(context.queryClient, convexQuery(api.resume.getExperiences, {}), []),
+      degradeQuery(context.queryClient, convexQuery(api.resume.getEducation, {}), []),
     ]);
   },
 });
