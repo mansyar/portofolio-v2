@@ -1,12 +1,14 @@
 import { convexQuery } from "@convex-dev/react-query";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import type { FunctionReturnType } from "convex/server";
 import { api } from "../../../../convex/_generated/api";
 import { ProjectCard } from "../../ui/project-card";
+import { HomeSectionErrorBoundary } from "./HomeSectionErrorBoundary";
 
-export function ProjectsSection() {
-  const { data: featuredProjects } = useSuspenseQuery(convexQuery(api.projects.listFeatured, {}));
+type FeaturedProjects = FunctionReturnType<typeof api.projects.listFeatured>;
 
+function ProjectsSectionView({ projects }: { projects: FeaturedProjects }) {
   return (
     <section className="container px-4 md:px-6">
       <div className="mb-8 flex items-end justify-between">
@@ -23,8 +25,8 @@ export function ProjectsSection() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {featuredProjects.length > 0 ? (
-          featuredProjects.map((project) => (
+        {projects.length > 0 ? (
+          projects.map((project) => (
             <ProjectCard
               key={project._id}
               title={project.title}
@@ -48,5 +50,18 @@ export function ProjectsSection() {
         )}
       </div>
     </section>
+  );
+}
+
+function ProjectsSectionWithData() {
+  const { data: featuredProjects } = useSuspenseQuery(convexQuery(api.projects.listFeatured, {}));
+  return <ProjectsSectionView projects={featuredProjects} />;
+}
+
+export function ProjectsSection() {
+  return (
+    <HomeSectionErrorBoundary fallback={<ProjectsSectionView projects={[]} />}>
+      <ProjectsSectionWithData />
+    </HomeSectionErrorBoundary>
   );
 }

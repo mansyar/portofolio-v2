@@ -13,6 +13,7 @@ import { PixelCompanion } from "../components/features/home/PixelCompanion";
 import { TerminalSession } from "../components/features/home/TerminalSession";
 import { ProjectsSection } from "../components/features/home/ProjectsSection";
 import { BlogSection } from "../components/features/home/BlogSection";
+import { HomeSectionErrorBoundary } from "../components/features/home/HomeSectionErrorBoundary";
 import { SectionSkeleton } from "../components/ui/section-skeleton";
 
 export const Route = createFileRoute("/")({
@@ -101,11 +102,13 @@ function App() {
                 <TerminalWindow title="ansyar@portfolio:~/about" className="shadow-2xl">
                   {/* The fallback reuses the session's 9-line viewport class so
                       streaming titles reserve the same height as the loop. */}
-                  <Suspense
-                    fallback={<div aria-hidden="true" className="terminal-session__viewport" />}
-                  >
-                    <TerminalSessionWithData />
-                  </Suspense>
+                  <HomeSectionErrorBoundary fallback={<TerminalSession projects={[]} />}>
+                    <Suspense
+                      fallback={<div aria-hidden="true" className="terminal-session__viewport" />}
+                    >
+                      <TerminalSessionWithData />
+                    </Suspense>
+                  </HomeSectionErrorBoundary>
                 </TerminalWindow>
               </div>
             </div>

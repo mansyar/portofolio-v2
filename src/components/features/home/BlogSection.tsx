@@ -1,12 +1,14 @@
 import { convexQuery } from "@convex-dev/react-query";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import type { FunctionReturnType } from "convex/server";
 import { api } from "../../../../convex/_generated/api";
 import { BlogCard } from "../../ui/blog-card";
+import { HomeSectionErrorBoundary } from "./HomeSectionErrorBoundary";
 
-export function BlogSection() {
-  const { data: latestPosts } = useSuspenseQuery(convexQuery(api.blog.listRecent, { limit: 3 }));
+type LatestPosts = FunctionReturnType<typeof api.blog.listRecent>;
 
+function BlogSectionView({ posts }: { posts: LatestPosts }) {
   return (
     <section className="container px-4 md:px-6">
       <div className="mb-8 flex items-end justify-between">
@@ -23,8 +25,8 @@ export function BlogSection() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-        {latestPosts.length > 0 ? (
-          latestPosts.map((post) => (
+        {posts.length > 0 ? (
+          posts.map((post) => (
             <BlogCard
               key={post._id}
               title={post.title}
@@ -41,5 +43,18 @@ export function BlogSection() {
         )}
       </div>
     </section>
+  );
+}
+
+function BlogSectionWithData() {
+  const { data: latestPosts } = useSuspenseQuery(convexQuery(api.blog.listRecent, { limit: 3 }));
+  return <BlogSectionView posts={latestPosts} />;
+}
+
+export function BlogSection() {
+  return (
+    <HomeSectionErrorBoundary fallback={<BlogSectionView posts={[]} />}>
+      <BlogSectionWithData />
+    </HomeSectionErrorBoundary>
   );
 }
