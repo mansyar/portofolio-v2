@@ -5,7 +5,43 @@
 - **Branch:** `fix/20261214-fix-e2e-prod-convex-coupling`
 - **Range:** `a4af49d6423aab5617feba89243a3fdfa4fc5a2f..6734a10` (large volume: per-phase checkpoint ranges + cross-phase pass; `conductor/` excluded from code diff)
 - **Date:** 2026-12-14
-- **Verdict:** BLOCK (round 1)
+- **Verdict:** BLOCK (round 1) → **PASS WITH FINDINGS (round 2, final)**
+
+## Round 2 (delta re-review, `60aa206..58eb064` + primary N1 fix `1d28820`)
+
+Fresh reviewer session, delta range only. Dispositions, each citing new-code
+`file:line` and proving tests:
+
+- **F1 Fixed** — all six remaining loaders return loader data carried as
+  `initialData` (spread only when `!== undefined`); never-settling
+  empty-cache hydration tests + live-wins test prove no shadowing.
+- **F2 Fixed** — home loader runs three bounded `degradeQuery` calls in
+  parallel and returns `{skills, featuredProjects, recentPosts}`; sections
+  and terminal consume `initial*`.
+- **F3 Fixed** — boundary `resetKeys` + `useHomeSectionRecoveryKey` cache
+  subscription; recovery-without-remount test.
+- **F4 Fixed** — slug loaders `removeQueries({exact:true})` cached null
+  before `degradeQuery`; `notFound()` only on genuine null; twice-call +
+  recovery tests.
+- **F5 Fixed** — TagCloud seeded via parallel `degradeQuery([])` +
+  `initialTags`; rejecting-client test.
+- **F6 Fixed (delta scope)** — named props interfaces in changed lines.
+
+New findings from the delta:
+
+- **N1 (Low, `src/routes/index.tsx:33-52`) — fixed by primary** (`1d28820`):
+  loader comment corrected to state the bounded ≤2s pending trade-off
+  instead of claiming the shell streams untouched. Full chain re-run green
+  on the final state (712 unit, 6/6 e2e).
+- **N2 (Low, `HomeSectionErrorBoundary.tsx:34-47`) — deferred**:
+  `useHomeSectionRecoveryKey` resubscribes per render (fresh key arrays).
+  Churn only, no correctness impact. A ref-stabilized subscription was
+  attempted post-review and reverted after it looped in tests (stable
+  subscription keeps receiving cache events after each boundary reset);
+  filed as debt issue #50 with the loop-safe fix sketch.
+
+Requirements FR-2, FR-3, AC-1, AC-3, NFR-1, NFR-2 moved to covered in round
+2; all other rows unchanged. No new Critical/High/Medium.
 
 ## Summary
 
@@ -32,16 +68,16 @@ phase.
 | ID | Implemented by | Verified by | Status |
 | --- | --- | --- | --- |
 | FR-1 | P1.T1, P3 rework | loader-degradation tests 101-171 | covered |
-| FR-2 | P1.T2 | loader-degradation tests 174-309 | partial (F1, F4, F5) |
-| FR-3 | P2.T1 | home-degradation tests 87-132 | partial (F2, F3) |
+| FR-2 | P1.T2, R1.T1/T4/T5 | loader-degradation tests (hydration, slug recovery, TagCloud) | covered (round 2) |
+| FR-3 | P2.T1, R1.T2/T3 | home-degradation tests (never-settle, recovery) | covered (round 2) |
 | FR-4 | P3.T1 | `playwright.config.ts:25-32`, integrated run | covered |
 | FR-5 | P3.T2 | `client.test.ts:9-17` | covered |
 | NFR-1 | P3.T1 | integrated run (env unset → dummy) | covered |
-| NFR-2 | P1.T1, P2.T1 | home tests 134-149 | partial (never-settling home path, F2) |
+| NFR-2 | P1.T1, P2.T1, R1 | live-wins-over-initialData test; 712 unit | covered (round 2) |
 | NFR-3 | P3.T2 | `client.test.ts`, floor unchanged | covered |
-| AC-1 | P3.T1/T3 | e2e 6/6 | partial (headings only; F1/F2 content gaps) |
+| AC-1 | P3.T1/T3, R1 | e2e 6/6 + hydration tests | covered (round 2) |
 | AC-2 | P1.T3 | loader tests 174-272 | covered |
-| AC-3 | P2.T2 | home tests | partial (F2) |
+| AC-3 | P2.T2, R1.T2 | home tests (never-settle empty states) | covered (round 2) |
 | AC-4 | P3.T2 | client test | covered |
 | AC-5 | P3.T3 | `vite.config.ts:74-75` | covered |
 
@@ -119,14 +155,16 @@ backend/schema changes — untouched, per spec.
 
 ## Debt
 
-None accepted yet; F1–F6 dispositioned to Review Fixes Phase R1 (round 1 of
-2). No deferred findings at this round.
+F1–F6 fixed in Review Fixes Phase R1 and confirmed in round 2; N1 fixed by
+primary post-review (`1d28820`). N2 deferred as debt issue #50
+(`https://github.com/mansyar/portofolio-v2/issues/50`).
 
 ## History
 
 | Round | Verdict | Critical | High | Medium | Low | Fixed |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | BLOCK | 0 | 2 | 3 | 1 | — |
+| 2 | PASS WITH FINDINGS | 0 | 0 | 0 | 2 (N1, N2) | F1–F6; N1 by primary; N2 deferred (#50) |
 
 ## Doc sync
 
