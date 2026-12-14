@@ -58,11 +58,11 @@
 - **Covers:** F1, F2, F3, F4, F5, F6
 - **Touches:** `src/routes/blog.index.tsx`, `src/routes/blog.$slug.tsx`, `src/routes/projects.index.tsx`, `src/routes/projects.$slug.tsx`, `src/routes/skills.tsx`, `src/routes/uses.tsx`, `src/routes/index.tsx`, `src/components/features/home/SkillsSection.tsx`, `src/components/features/home/ProjectsSection.tsx`, `src/components/features/home/BlogSection.tsx`, `src/components/features/home/HomeSectionErrorBoundary.tsx`, `src/components/features/TagCloud.tsx`, reading components of the six loaders, `src/components/features/about/ProfileSection.tsx`, `src/components/features/about/ExperienceSection.tsx`, `src/components/features/about/EducationSection.tsx`, `src/routes/__tests__/loader-degradation.test.tsx`, `src/routes/__tests__/home-degradation.test.tsx`, `e2e/public-pages.spec.ts` (strengthening assertions only)
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm test:e2e`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **R1.T1: Hydration carry for six loaders** — covers: F1 (loader data → `initialData` per reading component, about pattern)
-- [ ] **R1.T2: Bound home queries + carry results** — covers: F2 (parallel bounded `degradeQuery` in home loader; sections + terminal read loader data)
-- [ ] **R1.T3: Boundary reset on recovery** — covers: F3
-- [ ] **R1.T4: Slug degraded-null cache fix** — covers: F4 (twice-call + recovery tests for both slug routes)
-- [ ] **R1.T5: TagCloud degradation** — covers: F5 (seed `[]` + carry, or empty-rendering boundary)
-- [ ] **R1.T6: Named props interfaces** — covers: F6
+- [x] **R1.T1: Hydration carry for six loaders** — covers: F1 (loader data → `initialData` per reading component, about pattern)
+- [x] **R1.T2: Bound home queries + carry results** — covers: F2 (parallel bounded `degradeQuery` in home loader; sections + terminal read loader data)
+- [x] **R1.T3: Boundary reset on recovery** — covers: F3
+- [x] **R1.T4: Slug degraded-null cache fix** — covers: F4 (twice-call + recovery tests for both slug routes)
+- [x] **R1.T5: TagCloud degradation** — covers: F5 (seed `[]` + carry, or empty-rendering boundary)
+- [x] **R1.T6: Named props interfaces** — covers: F6
