@@ -35,13 +35,16 @@
 - **Covers:** FR-4, AC-3
 - **Touches:** `src/lib/nav-destinations.ts`, `convex/sitemap.ts`, `src/lib/__tests__/nav-destinations.test.ts`, `src/components/layout/__tests__/mobile-nav.test.tsx`, `src/components/command-palette/__tests__/entries.test.ts`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test`
-- **Status:** pending
+- **Status:** verified
+- **Result:** `Resume` sits between `About` and `Skills` in `NAV_DESTINATIONS` (8 total) and therefore in the header row, mobile panel and palette page entries; `/resume` is in the sitemap `staticRoutes`; nav, mobile, palette and a11y pins updated to 8.
+- **Checkpoint:** `af99c0f`
+- **Evidence:** `conductor/tracks/20261215-add-resume-page/verification/phase-2.md`
 
-- [ ] **P2.T1: Add Resume destination and sitemap route** — covers: FR-4
-  - [ ] **P2.T1.1: `NAV_DESTINATIONS` gains `{ name: "Resume", path: "/resume" }` after About**
-  - [ ] **P2.T1.2: `staticRoutes` in `convex/sitemap.ts` includes `/resume`**
-- [ ] **P2.T2: Update pinned tests** — covers: AC-3
-  - [ ] **P2.T2.1: nav-destinations (length 8), mobile-nav, and palette entries tests reflect Resume**
+- [x] **P2.T1: Add Resume destination and sitemap route** — covers: FR-4
+  - [x] **P2.T1.1: `NAV_DESTINATIONS` gains `{ name: "Resume", path: "/resume" }` after About**
+  - [x] **P2.T1.2: `staticRoutes` in `convex/sitemap.ts` includes `/resume`**
+- [x] **P2.T2: Update pinned tests** — covers: AC-3
+  - [x] **P2.T2.1: nav-destinations (length 8), mobile-nav, and palette entries tests reflect Resume**
 
 ## Phase 3: E2E coverage and full gates
 

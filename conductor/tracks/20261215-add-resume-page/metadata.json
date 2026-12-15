@@ -6,7 +6,7 @@
   "priority": "medium",
   "depends_on": [],
   "created_at": "2026-12-15T05:50:38Z",
-  "updated_at": "2026-12-15T05:52:13Z",
+  "updated_at": "2026-12-15T10:16:00Z",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "feat/20261215-add-resume-page",
@@ -14,11 +14,11 @@
   "base_sha": "0044f60ffb41d228c94e9108eb08662c7b24dfcb",
   "progress": {
     "phases_total": 3,
-    "phases_verified": 1,
+    "phases_verified": 2,
     "tasks_total": 7,
-    "tasks_done": 3
+    "tasks_done": 5
   },
-  "last_checkpoint": "51c3d3c",
+  "last_checkpoint": "af99c0f",
   "review_verdict": null,
   "review_rounds": 0,
   "doc_sync": "pending",
