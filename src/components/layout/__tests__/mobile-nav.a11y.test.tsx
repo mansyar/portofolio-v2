@@ -90,7 +90,7 @@ describe("mobile navigation accessibility", () => {
     fireEvent.click(trigger);
 
     const links = within(panelOf(trigger)).getAllByRole("link");
-    expect(links).toHaveLength(7);
+    expect(links).toHaveLength(8);
 
     for (const link of links) {
       expect(link.className).toMatch(/\bmin-h-11\b/);

@@ -48,6 +48,7 @@ vi.mock("@tanstack/react-router", () => ({
 const DESTINATIONS: Array<{ name: string; href: string }> = [
   { name: "Home", href: "/" },
   { name: "About", href: "/about" },
+  { name: "Resume", href: "/resume" },
   { name: "Skills", href: "/skills" },
   { name: "Projects", href: "/projects" },
   { name: "Blog", href: "/blog" },
@@ -160,7 +161,7 @@ describe("mobile panel contents", () => {
     expect(exposedPanelLinks(openTrigger())).toHaveLength(0);
   });
 
-  it("lists exactly the seven destinations, in order, as in-app links", () => {
+  it("lists exactly the eight destinations, in order, as in-app links", () => {
     render(<Header />);
 
     const links = exposedPanelLinks(openMenu());

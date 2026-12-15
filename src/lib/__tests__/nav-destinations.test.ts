@@ -6,6 +6,7 @@ describe("NAV_DESTINATIONS", () => {
     expect(NAV_DESTINATIONS).toEqual([
       { name: "Home", path: "/" },
       { name: "About", path: "/about" },
+      { name: "Resume", path: "/resume" },
       { name: "Skills", path: "/skills" },
       { name: "Projects", path: "/projects" },
       { name: "Blog", path: "/blog" },
@@ -14,8 +15,8 @@ describe("NAV_DESTINATIONS", () => {
     ]);
   });
 
-  it("contains seven destinations", () => {
-    expect(NAV_DESTINATIONS).toHaveLength(7);
+  it("contains eight destinations", () => {
+    expect(NAV_DESTINATIONS).toHaveLength(8);
   });
 
   it("starts at Home on the root path and ends at Contact", () => {
