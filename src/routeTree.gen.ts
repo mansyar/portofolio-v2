@@ -17,6 +17,7 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FeedDotxmlRouteImport } from './routes/feed[.]xml'
 import { Route as HealthRouteImport } from './routes/health'
 import { Route as ProjectsRouteImport } from './routes/projects'
+import { Route as ResumeRouteImport } from './routes/resume'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SkillsRouteImport } from './routes/skills'
 import { Route as UsesRouteImport } from './routes/uses'
@@ -86,6 +87,11 @@ const HealthRoute = HealthRouteImport.update({
 const ProjectsRoute = ProjectsRouteImport.update({
   id: '/projects',
   path: '/projects',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResumeRoute = ResumeRouteImport.update({
+  id: '/resume',
+  path: '/resume',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -248,6 +254,7 @@ export interface FileRoutesByFullPath {
   '/feed.xml': typeof FeedDotxmlRoute
   '/health': typeof HealthRoute
   '/projects': typeof ProjectsRouteWithChildren
+  '/resume': typeof ResumeRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/skills': typeof SkillsRoute
   '/uses': typeof UsesRoute
@@ -285,6 +292,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/feed.xml': typeof FeedDotxmlRoute
   '/health': typeof HealthRoute
+  '/resume': typeof ResumeRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/skills': typeof SkillsRoute
   '/uses': typeof UsesRoute
@@ -326,6 +334,7 @@ export interface FileRoutesById {
   '/feed.xml': typeof FeedDotxmlRoute
   '/health': typeof HealthRoute
   '/projects': typeof ProjectsRouteWithChildren
+  '/resume': typeof ResumeRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/skills': typeof SkillsRoute
   '/uses': typeof UsesRoute
@@ -368,6 +377,7 @@ export interface FileRouteTypes {
     | '/feed.xml'
     | '/health'
     | '/projects'
+    | '/resume'
     | '/sitemap.xml'
     | '/skills'
     | '/uses'
@@ -405,6 +415,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/feed.xml'
     | '/health'
+    | '/resume'
     | '/sitemap.xml'
     | '/skills'
     | '/uses'
@@ -445,6 +456,7 @@ export interface FileRouteTypes {
     | '/feed.xml'
     | '/health'
     | '/projects'
+    | '/resume'
     | '/sitemap.xml'
     | '/skills'
     | '/uses'
@@ -486,6 +498,7 @@ export interface RootRouteChildren {
   FeedDotxmlRoute: typeof FeedDotxmlRoute
   HealthRoute: typeof HealthRoute
   ProjectsRoute: typeof ProjectsRouteWithChildren
+  ResumeRoute: typeof ResumeRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SkillsRoute: typeof SkillsRoute
   UsesRoute: typeof UsesRoute
@@ -548,6 +561,13 @@ declare module '@tanstack/react-router' {
       path: '/projects'
       fullPath: '/projects'
       preLoaderRoute: typeof ProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/resume': {
+      id: '/resume'
+      path: '/resume'
+      fullPath: '/resume'
+      preLoaderRoute: typeof ResumeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -850,6 +870,7 @@ const rootRouteChildren: RootRouteChildren = {
   FeedDotxmlRoute: FeedDotxmlRoute,
   HealthRoute: HealthRoute,
   ProjectsRoute: ProjectsRouteWithChildren,
+  ResumeRoute: ResumeRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SkillsRoute: SkillsRoute,
   UsesRoute: UsesRoute,

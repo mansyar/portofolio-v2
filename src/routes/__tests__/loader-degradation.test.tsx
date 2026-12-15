@@ -11,6 +11,7 @@ import { Route as BlogIndexRoute } from "../blog.index";
 import { Route as BlogSlugRoute } from "../blog.$slug";
 import { Route as ProjectsIndexRoute } from "../projects.index";
 import { Route as ProjectsSlugRoute } from "../projects.$slug";
+import { Route as ResumeRoute } from "../resume";
 import { Route as SkillsRoute } from "../skills";
 import { Route as UsesRoute } from "../uses";
 import { ProfileSection } from "../../components/features/about/ProfileSection";
@@ -84,6 +85,7 @@ const blogIndexLoader = loaderOf(BlogIndexRoute);
 const blogSlugLoader = loaderOf(BlogSlugRoute);
 const projectsIndexLoader = loaderOf(ProjectsIndexRoute);
 const projectsSlugLoader = loaderOf(ProjectsSlugRoute);
+const resumeLoader = loaderOf(ResumeRoute);
 const skillsLoader = loaderOf(SkillsRoute);
 const usesLoader = loaderOf(UsesRoute);
 
@@ -348,6 +350,30 @@ describe("public loaders degrade when Convex rejects", () => {
     expect(queryClient.getQueryData(convexQuery(api.skills.listVisible, {}).queryKey)).toEqual([]);
   });
 
+  it("resume resolves and seeds empty fallbacks for all five queries", async () => {
+    const queryClient = rejectingClient();
+
+    // All five degraded results ride across SSR as loader data; each fallback
+    // is also seeded under its query key for the matching section component.
+    await expect(resumeLoader({ context: { queryClient } })).resolves.toEqual({
+      profile: null,
+      experiences: [],
+      education: [],
+      certifications: [],
+      skills: [],
+    });
+
+    expect(queryClient.getQueryData(convexQuery(api.resume.getProfile, {}).queryKey)).toBeNull();
+    expect(queryClient.getQueryData(convexQuery(api.resume.getExperiences, {}).queryKey)).toEqual(
+      []
+    );
+    expect(queryClient.getQueryData(convexQuery(api.resume.getEducation, {}).queryKey)).toEqual([]);
+    expect(
+      queryClient.getQueryData(convexQuery(api.resume.getCertifications, {}).queryKey)
+    ).toEqual([]);
+    expect(queryClient.getQueryData(convexQuery(api.skills.listVisible, {}).queryKey)).toEqual([]);
+  });
+
   it("uses resolves and seeds the empty fallback", async () => {
     const queryClient = rejectingClient();
 
@@ -513,6 +539,32 @@ describe("reading components render from loader data on an empty client cache (F
 
     expect(screen.getByText("No skills found in this category.")).toBeInTheDocument();
     expect(screen.queryByText("skills-skeleton")).not.toBeInTheDocument();
+  });
+
+  it("resume renders every section empty state from loader data without suspending", () => {
+    loaderData.current = {
+      profile: null,
+      experiences: [],
+      education: [],
+      certifications: [],
+      skills: [],
+    };
+    const Resume = componentOf(ResumeRoute);
+
+    render(
+      <QueryClientProvider client={neverSettlingClient()}>
+        <Suspense fallback={<p>resume-skeleton</p>}>
+          <Resume />
+        </Suspense>
+      </QueryClientProvider>
+    );
+
+    expect(screen.getByRole("heading", { level: 1, name: "Full Name" })).toBeInTheDocument();
+    expect(screen.getByText("No experience data found.")).toBeInTheDocument();
+    expect(screen.getByText("No education data found.")).toBeInTheDocument();
+    expect(screen.getByText("No certifications data found.")).toBeInTheDocument();
+    expect(screen.getByText("No skills found in this category.")).toBeInTheDocument();
+    expect(screen.queryByText("resume-skeleton")).not.toBeInTheDocument();
   });
 
   it("uses content renders its empty state without suspending", () => {
