@@ -48,8 +48,8 @@ function ids(entries: readonly PaletteEntry[]): string[] {
 }
 
 describe("PAGE_ENTRIES", () => {
-  it("contains the seven static pages in nav order", () => {
-    expect(PAGE_ENTRIES).toHaveLength(7);
+  it("contains the eight static pages in nav order", () => {
+    expect(PAGE_ENTRIES).toHaveLength(8);
     expect(PAGE_ENTRIES.map((entry) => ({ title: entry.title, path: entry.path }))).toEqual(
       NAV_DESTINATIONS.map((destination) => ({
         title: destination.name,
@@ -171,7 +171,7 @@ describe("groupEntries", () => {
     const groups = groupEntries([...postEntries, ...projectEntries, ...PAGE_ENTRIES]);
     expect(groups.map((group) => group.label)).toEqual(["Pages", "Projects", "Blog posts"]);
     expect(groups.map((group) => group.id)).toEqual(["page", "project", "post"]);
-    expect(groups[0].entries).toHaveLength(7);
+    expect(groups[0].entries).toHaveLength(8);
     expect(groups[1].entries).toHaveLength(2);
     expect(groups[2].entries).toHaveLength(2);
   });
@@ -201,6 +201,6 @@ describe("groupEntries", () => {
     const groups = groupEntries(filterEntries(allEntries, "   "));
     expect(groups).toHaveLength(1);
     expect(groups[0].label).toBe("Pages");
-    expect(groups[0].entries).toHaveLength(7);
+    expect(groups[0].entries).toHaveLength(8);
   });
 });

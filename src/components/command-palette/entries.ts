@@ -54,6 +54,7 @@ const GROUP_ORDER: readonly { id: PaletteEntryKind; label: string }[] = [
 const PAGE_KEYWORDS: Record<string, readonly string[]> = {
   "/": ["home", "main", "start", "landing", "index"],
   "/about": ["about", "profile", "bio", "introduction", "who am i"],
+  "/resume": ["resume", "cv", "curriculum vitae", "work history", "employment"],
   "/skills": ["skills", "capabilities", "expertise", "technologies", "tech stack"],
   "/projects": ["projects", "work", "portfolio", "builds", "case studies"],
   "/blog": ["blog", "articles", "posts", "writing", "journal"],

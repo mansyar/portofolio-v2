@@ -10,6 +10,7 @@ export interface NavDestination {
 export const NAV_DESTINATIONS: NavDestination[] = [
   { name: "Home", path: "/" },
   { name: "About", path: "/about" },
+  { name: "Resume", path: "/resume" },
   { name: "Skills", path: "/skills" },
   { name: "Projects", path: "/projects" },
   { name: "Blog", path: "/blog" },

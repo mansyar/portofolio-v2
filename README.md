@@ -79,6 +79,7 @@ src/
 ├── routes/
 │   ├── index.tsx        # Home page
 │   ├── about.tsx        # About page (+ Resume download)
+│   ├── resume.tsx       # Public resume page (+ PDF download)
 │   ├── skills.tsx       # Skills page
 │   ├── projects.*.tsx   # Projects list & detail
 │   ├── blog.*.tsx       # Blog list & detail
