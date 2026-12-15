@@ -53,7 +53,10 @@
 - **Covers:** FR-5, FR-6, AC-4, AC-5, AC-6, NFR-1, NFR-2, NFR-3, NFR-4
 - **Touches:** `e2e/public-pages.spec.ts`, `e2e/navigation.spec.ts`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm test:e2e`
-- **Status:** pending
+- **Status:** verified
+- **Result:** `/resume` e2e covers structural markers and degraded empty states, header navigation reaches Resume, and the full gate chain (type-check, lint, format:check, unit 83/716, build + e2e 7/7) is green.
+- **Checkpoint:** `fb0c1f3`
+- **Evidence:** `conductor/tracks/20261215-add-resume-page/verification/phase-3.md`
 
-- [ ] **P3.T1: `/resume` e2e spec** — covers: AC-1, AC-2 (structural markers + degraded empty states)
-- [ ] **P3.T2: Nav e2e reaches Resume** — covers: AC-3 (header link lands on `/resume` with defined heading)
+- [x] **P3.T1: `/resume` e2e spec** — covers: AC-1, AC-2 (structural markers + degraded empty states)
+- [x] **P3.T2: Nav e2e reaches Resume** — covers: AC-3 (header link lands on `/resume` with defined heading)
