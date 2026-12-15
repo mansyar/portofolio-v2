@@ -53,3 +53,25 @@ test("blog page loads with structural markers", async ({ page }) => {
   // Degraded empty state from loader data (backend unreachable in e2e).
   await expect(page.getByText("No posts found.")).toBeVisible();
 });
+
+test("resume page loads with structural markers", async ({ page }) => {
+  await page.goto("/resume");
+
+  await expect(page).toHaveURL(/\/resume\/?$/);
+  await expect(page.getByRole("main")).toBeVisible();
+  // The heading is the profile name when data is present and its "Full Name"
+  // fallback otherwise, so either rendered text proves the page loaded.
+  await expect(
+    page.getByRole("heading", { level: 1, name: /Muhammad Ansyar Rafi Putra|Full Name/ })
+  ).toBeVisible();
+  // Section headings are structural markers, independent of live CMS data.
+  await expect(
+    page.getByRole("heading", { level: 2, name: "Certifications", exact: true })
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Skills", exact: true })).toBeVisible();
+  // Degraded empty states from loader data (backend unreachable in e2e).
+  await expect(page.getByText("No experience data found.")).toBeVisible();
+  await expect(page.getByText("No education data found.")).toBeVisible();
+  await expect(page.getByText("No certifications data found.")).toBeVisible();
+  await expect(page.getByText("No skills found in this category.")).toBeVisible();
+});
