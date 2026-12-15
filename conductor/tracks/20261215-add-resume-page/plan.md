@@ -14,16 +14,19 @@
 - **Covers:** FR-1, FR-2, FR-3, AC-1, AC-2
 - **Touches:** `src/routes/resume.tsx`, `src/components/features/resume/CertificationsSection.tsx`, `src/routes/__tests__/resume-page.test.tsx`, `src/routes/__tests__/loader-degradation.test.tsx`
 - **Verification:** `pnpm type-check && pnpm lint && pnpm format:check && pnpm test`
-- **Status:** pending
+- **Status:** verified
+- **Result:** `/resume` renders profile, experience, education, certifications, skills and the single PDF button; all five queries degrade to defined empty states.
+- **Checkpoint:** `51c3d3c`
+- **Evidence:** `conductor/tracks/20261215-add-resume-page/verification/phase-1.md`
 
-- [ ] **P1.T1: `/resume` route with degrading loader** — covers: FR-1, FR-2
-  - [ ] **P1.T1.1: Route file composes Seo, ProfileSection, ExperienceSection, EducationSection, SkillsGrid, CertificationsSection, DownloadResumeButton**
-  - [ ] **P1.T1.2: Loader uses degradeQuery for the five queries and returns loader data for SSR hydration**
-- [ ] **P1.T2: CertificationsSection component** — covers: FR-3
-  - [ ] **P1.T2.1: Renders visible certifications; defined empty-state copy when none**
-- [ ] **P1.T3: Resume unit + degradation tests** — covers: AC-1, AC-2
-  - [ ] **P1.T3.1: Page renders all sections with data; degraded loader resolves and renders empty states**
-  - [ ] **P1.T3.2: Extend loader-degradation coverage to the resume route**
+- [x] **P1.T1: `/resume` route with degrading loader** — covers: FR-1, FR-2
+  - [x] **P1.T1.1: Route file composes Seo, ProfileSection, ExperienceSection, EducationSection, SkillsGrid, CertificationsSection, DownloadResumeButton**
+  - [x] **P1.T1.2: Loader uses degradeQuery for the five queries and returns loader data for SSR hydration**
+- [x] **P1.T2: CertificationsSection component** — covers: FR-3
+  - [x] **P1.T2.1: Renders visible certifications; defined empty-state copy when none**
+- [x] **P1.T3: Resume unit + degradation tests** — covers: AC-1, AC-2
+  - [x] **P1.T3.1: Page renders all sections with data; degraded loader resolves and renders empty states**
+  - [x] **P1.T3.2: Extend loader-degradation coverage to the resume route**
 
 ## Phase 2: Navigation, palette, sitemap
 
