@@ -70,12 +70,12 @@ function Resume() {
         <CertificationsSection initialCertifications={certifications} />
       </Suspense>
 
-      <div className="container px-4 md:px-6">
+      <section className="container px-4 md:px-6">
         <h2 className="mb-8 text-3xl font-bold">Skills</h2>
         <Suspense fallback={<SectionSkeleton items={4} />}>
           <SkillsGrid category="all" initialSkills={skills} />
         </Suspense>
-      </div>
+      </section>
     </div>
   );
 }

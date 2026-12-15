@@ -57,3 +57,11 @@ Evidence of the phase-level runs lives in `verification/phase-1.md`, `verificati
 ## Working tree
 
 Clean at `11ff58b`.
+
+## Post-review re-verification
+
+After review finding F1 (`src/routes/resume.tsx` Skills wrapper `div` → `section`,
+see `phase-R1.md`), the affected layers were re-run at the fix commit:
+`pnpm type-check` 0, `pnpm lint` 0, `pnpm format:check` 0, `pnpm test` 0
+(83 files / 716 tests), `pnpm test:e2e` 0 (7 passed, 33.2s, rebuilding with the
+production build). Results are unchanged from the integrated pass above.
